@@ -54,7 +54,7 @@ function PageButton({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       style={[styles.button, disabled && styles.disabled]}
     >
       <Icon size={22} color={colors.primaryStrong} />

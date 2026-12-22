@@ -45,9 +45,7 @@ describe('recuperar a senha (H03)', () => {
     const unknown = await forgot(unknownEmail);
     expect(known.statusCode).toBe(202);
     expect(unknown.json()).toEqual(known.json());
-    expect(ctx.mailer.lastTo(user.email)?.text).toMatch(
-      /http:\/\/app\.test\/reset-password\?token=/,
-    );
+    expect(ctx.mailer.lastTo(user.email)?.text).toMatch(/http:\/\/app\.test\/reset\?token=/);
     expect(ctx.mailer.lastTo(unknownEmail)).toBeUndefined();
   });
 

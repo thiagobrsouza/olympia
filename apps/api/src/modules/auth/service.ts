@@ -241,7 +241,7 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
       const user = await findByEmail(email);
       if (!user) return;
       const token = await issueEmailToken(user.id, 'reset_password');
-      const url = `${appUrl}/reset-password?token=${token}`;
+      const url = `${appUrl}/reset?token=${token}`;
       await sendSafely(
         () => mailer.send(resetPasswordMessage(user.email, user.name, url)),
         'nova senha',

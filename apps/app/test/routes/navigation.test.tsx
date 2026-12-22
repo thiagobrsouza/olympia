@@ -1,46 +1,14 @@
 import { screen } from '@testing-library/react-native';
-import { Slot } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
-import AuthLayout from '../../app/(auth)/_layout';
-import LoginScreen from '../../app/(auth)/login';
-import TabsLayout from '../../app/(tabs)/_layout';
-import ExercisesScreen from '../../app/(tabs)/exercises';
-import FoodsScreen from '../../app/(tabs)/foods';
-import HomeScreen from '../../app/(tabs)/index';
-import ProfileScreen from '../../app/(tabs)/profile';
-import OnboardingLayout from '../../app/onboarding/_layout';
-import OnboardingGoalScreen from '../../app/onboarding/goal';
-import OnboardingProfileScreen from '../../app/onboarding/profile';
-import OnboardingTargetsScreen from '../../app/onboarding/targets';
-import { SessionProvider, type Session } from '../../src/features/session/session';
-import { ToastProvider } from '../../src/ui';
+import type { Session } from '../../src/features/session/session';
+import { createFakeClient } from '../fake-client';
+import { appRoutes } from './app-routes';
 
-function routesFor(session: Session) {
-  return {
-    _layout: () => (
-      <SessionProvider initialSession={session}>
-        <ToastProvider>
-          <Slot />
-        </ToastProvider>
-      </SessionProvider>
-    ),
-    '(auth)/_layout': AuthLayout,
-    '(auth)/login': LoginScreen,
-    'onboarding/_layout': OnboardingLayout,
-    'onboarding/profile': OnboardingProfileScreen,
-    'onboarding/goal': OnboardingGoalScreen,
-    'onboarding/targets': OnboardingTargetsScreen,
-    '(tabs)/_layout': TabsLayout,
-    '(tabs)/index': HomeScreen,
-    '(tabs)/foods': FoodsScreen,
-    '(tabs)/exercises': ExercisesScreen,
-    '(tabs)/profile': ProfileScreen,
-  };
-}
+const routesFor = (session: Session) => appRoutes({ session, client: createFakeClient() });
 
 const signedIn = (onboardingStep: 'profile' | 'goal' | 'targets' | 'done'): Session => ({
   status: 'signedIn',
-  user: { name: 'Ana', onboardingStep },
+  user: { name: 'Ana', email: 'ana@exemplo.com', emailVerified: true, onboardingStep },
 });
 
 beforeEach(() => {

@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { VerifyEmailBanner } from '../../src/features/auth/VerifyEmailBanner';
 import { HealthStatus } from '../../src/features/health/HealthStatus';
 import { messages } from '../../src/i18n/pt-BR';
 import { colors, fonts, fontSizes, space } from '../../src/theme';
@@ -10,6 +11,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
+        <VerifyEmailBanner />
         <Image
           source={require('../../assets/brand/logo.svg')}
           style={styles.logo}

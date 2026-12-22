@@ -1,0 +1,174 @@
+// Cliente HTTP fino da API (ADR-006). Token de acesso só em memória; refresh token no
+// SecureStore (nativo) ou em cookie HttpOnly (web). Renova sozinho quando recebe 401.
+import type { RegisterInput } from '@olympia/shared';
+import { ApiError } from './errors';
+import type { TokenStore } from './token-store';
+
+export type OnboardingStep = 'profile' | 'goal' | 'targets' | 'done';
+
+export interface Me {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  onboardingStep: OnboardingStep;
+  consents: { kind: 'terms' | 'health_data'; version: string; acceptedAt: string }[];
+}
+
+interface Options {
+  baseUrl: string;
+  /** "web" usa cookie para o refresh token; qualquer outro valor usa o TokenStore. */
+  platform: string;
+  store: TokenStore;
+  fetchImpl?: typeof fetch;
+}
+
+interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  /** Envia o token de acesso e tenta renovar a sessão uma vez em caso de 401. */
+  auth?: boolean;
+}
+
+interface SessionTokens {
+  accessToken: string;
+  refreshToken?: string;
+}
+
+export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }: Options) {
+  const web = platform === 'web';
+  let accessToken: string | null = null;
+  let refreshing: Promise<boolean> | null = null;
+  let onUnauthorized: (() => void) | null = null;
+
+  async function send(path: string, { method = 'GET', body, auth = true }: RequestOptions) {
+    const headers: Record<string, string> = { 'x-client': web ? 'web' : 'native' };
+    if (body !== undefined) headers['content-type'] = 'application/json';
+    if (auth && accessToken) headers.authorization = `Bearer ${accessToken}`;
+    try {
+      return await fetchImpl(`${baseUrl}/api/v1${path}`, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        credentials: web ? 'include' : 'omit',
+      });
+    } catch {
+      throw ApiError.network();
+    }
+  }
+
+  async function keep(tokens: SessionTokens) {
+    accessToken = tokens.accessToken;
+    if (!web && tokens.refreshToken) await store.set(tokens.refreshToken);
+  }
+
+  async function forget() {
+    accessToken = null;
+    if (!web) await store.clear();
+  }
+
+  /** Troca o refresh token por um novo par. Uma renovação por vez (a API detecta reuso). */
+  function refreshSession(): Promise<boolean> {
+    refreshing ??= (async () => {
+      const refreshToken = web ? undefined : await store.get();
+      if (!web && !refreshToken) return false;
+      const response = await send('/auth/refresh', {
+        method: 'POST',
+        body: web ? undefined : { refreshToken },
+        auth: false,
+      });
+      if (!response.ok) {
+        await forget();
+        return false;
+      }
+      await keep((await response.json()) as SessionTokens);
+      return true;
+    })().finally(() => {
+      refreshing = null;
+    });
+    return refreshing;
+  }
+
+  async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    let response = await send(path, options);
+    if (response.status === 401 && options.auth !== false) {
+      if (await refreshSession()) {
+        response = await send(path, options);
+      } else {
+        onUnauthorized?.();
+      }
+    }
+    if (!response.ok) throw await ApiError.fromResponse(response);
+    if (response.status === 204 || response.status === 202) {
+      return (response.status === 202 ? await response.json() : undefined) as T;
+    }
+    return (await response.json()) as T;
+  }
+
+  return {
+    request,
+
+    /** Chamado quando a sessão expira de vez (o app volta para a tela de entrar). */
+    setUnauthorizedHandler(handler: (() => void) | null) {
+      onUnauthorized = handler;
+    },
+
+    /** Recupera a sessão guardada ao abrir o app (H02: continua logado por até 30 dias). */
+    restore: () => refreshSession(),
+
+    register: (input: RegisterInput) =>
+      request<{ message: string }>('/auth/register', { method: 'POST', body: input, auth: false }),
+
+    async login(email: string, password: string): Promise<void> {
+      const tokens = await request<SessionTokens>('/auth/login', {
+        method: 'POST',
+        body: { email, password },
+        auth: false,
+      });
+      await keep(tokens);
+    },
+
+    /** Sai: revoga a sessão no servidor (se der) e apaga os tokens do aparelho. */
+    async logout(): Promise<void> {
+      try {
+        const refreshToken = web ? undefined : await store.get();
+        await request<void>('/auth/logout', {
+          method: 'POST',
+          body: web ? undefined : { refreshToken },
+        });
+      } catch {
+        // Sem conexão: a sessão local é apagada mesmo assim e expira sozinha no servidor.
+      } finally {
+        await forget();
+      }
+    },
+
+    me: () => request<Me>('/me'),
+
+    verifyEmail: (token: string) =>
+      request<void>('/auth/verify-email', { method: 'POST', body: { token }, auth: false }),
+
+    resendVerification: (email: string) =>
+      request<{ message: string }>('/auth/resend-verification', {
+        method: 'POST',
+        body: { email },
+        auth: false,
+      }),
+
+    forgotPassword: (email: string) =>
+      request<{ message: string }>('/auth/forgot-password', {
+        method: 'POST',
+        body: { email },
+        auth: false,
+      }),
+
+    resetPassword: (token: string, password: string) =>
+      request<void>('/auth/reset-password', {
+        method: 'POST',
+        body: { token, password },
+        auth: false,
+      }),
+  };
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>;

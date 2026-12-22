@@ -31,7 +31,7 @@ export function TextField({
       <TextInput
         accessibilityLabel={label}
         accessibilityHint={error ?? helper}
-        accessibilityState={{ disabled: !editable }}
+        aria-disabled={!editable}
         editable={editable}
         placeholderTextColor={colors.textMuted}
         onFocus={(event) => {

@@ -1,11 +1,12 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { Pressable, Text } from 'react-native';
 import { resolveRedirect, SessionProvider, useSession, type Session } from './session';
+import { createFakeClient } from '../../../test/fake-client';
 import { usesSidebar } from '../shell/navigation';
 
 const signedIn = (onboardingStep: 'profile' | 'goal' | 'targets' | 'done'): Session => ({
   status: 'signedIn',
-  user: { name: 'Ana', onboardingStep },
+  user: { name: 'Ana', email: 'ana@exemplo.com', emailVerified: true, onboardingStep },
 });
 
 describe('resolveRedirect (guarda de rota)', () => {
@@ -43,10 +44,10 @@ describe('SessionProvider', () => {
     );
   }
 
-  it('começa sem login e permite trocar a sessão', async () => {
+  it('permite trocar a sessão', async () => {
     const user = userEvent.setup();
     await render(
-      <SessionProvider>
+      <SessionProvider initialSession={{ status: 'signedOut' }} client={createFakeClient()}>
         <Probe />
       </SessionProvider>,
     );

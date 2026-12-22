@@ -42,7 +42,11 @@ export function EmptyState({
           {description}
         </Text>
       )}
-      {action && <Button label={action.label} onPress={action.onPress} />}
+      {action && (
+        <View style={styles.action}>
+          <Button label={action.label} onPress={action.onPress} />
+        </View>
+      )}
     </View>
   );
 }
@@ -65,7 +69,11 @@ export function ErrorState({ message = messages.ui.genericError, onRetry }: Erro
       <Text tone="muted" style={styles.centerText} accessibilityRole="alert">
         {message}
       </Text>
-      {onRetry && <Button label={messages.common.tryAgain} onPress={onRetry} variant="secondary" />}
+      {onRetry && (
+        <View style={styles.action}>
+          <Button label={messages.common.tryAgain} onPress={onRetry} variant="secondary" />
+        </View>
+      )}
     </View>
   );
 }
@@ -73,6 +81,7 @@ export function ErrorState({ message = messages.ui.genericError, onRetry }: Erro
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', gap: space.sm, padding: space.md },
   centerText: { textAlign: 'center', maxWidth: 360 },
+  action: { alignItems: 'center', alignSelf: 'stretch' },
   illustration: {
     width: 88,
     height: 88,

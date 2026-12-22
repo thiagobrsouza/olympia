@@ -14,6 +14,7 @@ export const emailSchema = z
   .string({ error: 'Informe seu e-mail.' })
   .trim()
   .toLowerCase()
+  .min(1, 'Informe seu e-mail.')
   .pipe(z.email({ error: 'Esse e-mail não parece válido.' }).max(254));
 
 export const newPasswordSchema = z

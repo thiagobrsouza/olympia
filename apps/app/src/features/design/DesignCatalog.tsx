@@ -26,6 +26,8 @@ import {
 } from '../../ui';
 
 const t = messages.design;
+/** Pessoa fictícia para simular a navegação sem a API. */
+const DEMO_USER = { name: 'Ana', email: 'ana@exemplo.com', emailVerified: true };
 const typography: TextVariant[] = [
   'display',
   'title',
@@ -80,14 +82,14 @@ export function DesignCatalog() {
             label={t.needsOnboarding}
             variant="secondary"
             onPress={() =>
-              simulate({ status: 'signedIn', user: { name: 'Ana', onboardingStep: 'goal' } })
+              simulate({ status: 'signedIn', user: { ...DEMO_USER, onboardingStep: 'goal' } })
             }
           />
           <Button
             label={t.onboarded}
             variant="secondary"
             onPress={() =>
-              simulate({ status: 'signedIn', user: { name: 'Ana', onboardingStep: 'done' } })
+              simulate({ status: 'signedIn', user: { ...DEMO_USER, onboardingStep: 'done' } })
             }
           />
         </View>

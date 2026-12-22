@@ -1,0 +1,51 @@
+// Árvore de rotas real do app para testes com renderRouter (mesmos arquivos de app/).
+import { Stack } from 'expo-router';
+import AuthLayout from '../../app/(auth)/_layout';
+import ForgotRoute from '../../app/(auth)/forgot';
+import LoginRoute from '../../app/(auth)/login';
+import RegisterRoute from '../../app/(auth)/register';
+import ResetRoute from '../../app/reset';
+import TabsLayout from '../../app/(tabs)/_layout';
+import ExercisesScreen from '../../app/(tabs)/exercises';
+import FoodsScreen from '../../app/(tabs)/foods';
+import HomeScreen from '../../app/(tabs)/index';
+import ProfileRoute from '../../app/(tabs)/profile';
+import PrivacyRoute from '../../app/legal/privacy';
+import TermsRoute from '../../app/legal/terms';
+import OnboardingLayout from '../../app/onboarding/_layout';
+import OnboardingGoalScreen from '../../app/onboarding/goal';
+import OnboardingProfileScreen from '../../app/onboarding/profile';
+import OnboardingTargetsScreen from '../../app/onboarding/targets';
+import VerifyEmailRoute from '../../app/verify-email';
+import { SessionProvider, type Session } from '../../src/features/session/session';
+import type { ApiClient } from '../../src/lib/api';
+import { ToastProvider } from '../../src/ui';
+
+export function appRoutes(options: { session?: Session; client?: ApiClient } = {}) {
+  return {
+    _layout: () => (
+      <SessionProvider initialSession={options.session} client={options.client}>
+        <ToastProvider>
+          <Stack screenOptions={{ headerShown: false }} />
+        </ToastProvider>
+      </SessionProvider>
+    ),
+    '(auth)/_layout': AuthLayout,
+    '(auth)/login': LoginRoute,
+    '(auth)/register': RegisterRoute,
+    '(auth)/forgot': ForgotRoute,
+    reset: ResetRoute,
+    'onboarding/_layout': OnboardingLayout,
+    'onboarding/profile': OnboardingProfileScreen,
+    'onboarding/goal': OnboardingGoalScreen,
+    'onboarding/targets': OnboardingTargetsScreen,
+    '(tabs)/_layout': TabsLayout,
+    '(tabs)/index': HomeScreen,
+    '(tabs)/foods': FoodsScreen,
+    '(tabs)/exercises': ExercisesScreen,
+    '(tabs)/profile': ProfileRoute,
+    'verify-email': VerifyEmailRoute,
+    'legal/terms': TermsRoute,
+    'legal/privacy': PrivacyRoute,
+  };
+}

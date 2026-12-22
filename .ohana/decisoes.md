@@ -308,3 +308,11 @@
 - **Decisão:** O `run test` lê o `npm audit --json` e **falha em qualquer alerta alto ou crítico** que não esteja em `audit-exceptions.json`. Cada exceção tem ID do alerta, caminho, motivo e data de revisão (`reviewBy`, hoje +90 dias). Exceção vencida volta a falhar. Só se aceitam exceções de ferramentas de build/teste, nunca de código de produção.
 - **Alternativas consideradas:** `--audit-level=critical` (esconderia alertas novos e reais); `overrides` forçados (quebram o build iOS e os testes web); rebaixar o Expo (contraria a constituição e a stack).
 - **Consequências:** A verificação continua ativa e visível; as exceções aparecem como aviso a cada `run test`. Revisar a cada atualização do SDK do Expo.
+
+### ADR-032: Rotas do Expo Router sem tipagem gerada
+- **Data:** 2026-12-22
+- **Status:** Aceita (2026-12-22)
+- **Contexto:** A opção experimental `typedRoutes` gera `.expo/types/router.d.ts` só quando o servidor de desenvolvimento roda. O arquivo fica fora do git, desatualiza quando rotas mudam e faz o `run test` dar resultados diferentes em cada máquina. No SDK 58 ele também nomeia o Início como `/index` em vez de `/`.
+- **Decisão:** Desligar `typedRoutes`. As rotas são garantidas pelos testes de navegação (`apps/app/test/routes/`), que abrem cada caminho de verdade.
+- **Alternativas consideradas:** Gerar os tipos antes do `typecheck` (exige subir o Metro na CLI, lento e frágil); manter e versionar o arquivo gerado (desatualiza fácil).
+- **Consequências:** Um caminho digitado errado só é pego pelos testes, não pelo compilador.

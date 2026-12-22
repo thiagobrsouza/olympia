@@ -144,7 +144,8 @@ flowchart TD
 |---|---|---|---|---|
 | 1 | Entrar | `/(auth)/login` | Logo, e-mail e senha, "Entrar com Google", links para criar conta e recuperar senha | H02, H04 |
 | 2 | Criar conta | `/(auth)/register` | Nome, e-mail, senha, confirmação de idade, 2 aceites separados | H01 |
-| 3 | Recuperar senha / nova senha | `/(auth)/forgot`, `/(auth)/reset` | Campo de e-mail; formulário de nova senha via link | H03 |
+| 3 | Recuperar senha / nova senha | `/(auth)/forgot`, `/reset` | Campo de e-mail; formulário de nova senha via link (`/reset` fica fora do grupo de login: o link funciona mesmo com alguém logado) | H03 |
+| 3b | Confirmar e-mail | `/verify-email` | Confirma o e-mail pelo link recebido (fora do grupo de login: funciona logado ou não); link vencido oferece reenvio | H01 |
 | 4 | Termos e privacidade | `/legal/terms`, `/legal/privacy` | Textos versionados | H01, H17 |
 | 5 | Onboarding: meus dados | `/onboarding/profile` | Sexo, nascimento, altura, peso, nível de atividade (passo 1 de 3) | H05 |
 | 6 | Onboarding: objetivo | `/onboarding/goal` | 4 cartões de objetivo (passo 2 de 3) | H06 |

@@ -21,7 +21,8 @@ export function Checkbox({ label, checked, onChange, disabled = false, error }: 
         accessibilityRole="checkbox"
         accessibilityLabel={label}
         accessibilityHint={error}
-        accessibilityState={{ checked, disabled }}
+        aria-checked={checked}
+        aria-disabled={disabled}
         style={[styles.row, disabled && styles.disabled]}
       >
         <View

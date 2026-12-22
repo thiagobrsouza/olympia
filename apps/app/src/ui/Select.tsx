@@ -43,7 +43,8 @@ export function Select<T extends string>({
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${selected?.label ?? placeholder}`}
         accessibilityHint={error}
-        accessibilityState={{ disabled, expanded: open }}
+        aria-disabled={disabled}
+        aria-expanded={open}
         style={[
           styles.trigger,
           { borderColor: error ? colors.danger : colors.border },
@@ -84,7 +85,8 @@ export function Select<T extends string>({
                     }}
                     accessibilityRole="radio"
                     accessibilityLabel={item.label}
-                    accessibilityState={{ selected: isSelected, checked: isSelected }}
+                    aria-selected={isSelected}
+                    aria-checked={isSelected}
                     style={({ pressed }) => [styles.option, pressed && styles.optionPressed]}
                   >
                     <View style={styles.optionText}>

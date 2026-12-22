@@ -3,6 +3,8 @@ import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 import RootLayout from '../../app/_layout';
 import HomeScreen from '../../app/(tabs)/index';
+import { SessionProvider } from '../../src/features/session/session';
+import { createFakeClient } from '../fake-client';
 
 const okFetch = () => {
   global.fetch = jest.fn(() =>
@@ -13,7 +15,11 @@ const okFetch = () => {
 describe('Tela inicial (olá mundo)', () => {
   it('mostra a marca e o status vindo da API', async () => {
     okFetch();
-    await render(<HomeScreen />);
+    await render(
+      <SessionProvider initialSession={{ status: 'signedOut' }} client={createFakeClient()}>
+        <HomeScreen />
+      </SessionProvider>,
+    );
     expect(screen.getByRole('header', { name: 'Olympia' })).toBeOnTheScreen();
     expect(await screen.findByText('API ok · banco ok')).toBeOnTheScreen();
   });
