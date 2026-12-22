@@ -24,12 +24,14 @@ export function WeightChart({ points }: { points: WeightPoint[] }) {
   const max = Math.ceil(Math.max(...weights) + 1);
   const times = points.map((point) => Date.parse(`${point.date}T00:00:00Z`));
   const start = times[0]!;
-  const span = Math.max(times[times.length - 1]! - start, 1);
+  const span = times[times.length - 1]! - start;
   const plotW = Math.max(width - PAD.left - PAD.right, 1);
   const plotH = HEIGHT - PAD.top - PAD.bottom;
-  const x = (time: number) => PAD.left + ((time - start) / span) * plotW;
+  // Tudo no mesmo dia: espaça os pontos por igual em vez de empilhá-los.
+  const x = (index: number) =>
+    PAD.left + (span > 0 ? (times[index]! - start) / span : index / (points.length - 1)) * plotW;
   const y = (kg: number) => PAD.top + ((max - kg) / (max - min)) * plotH;
-  const coords = points.map((point, index) => [x(times[index]!), y(point.weightKg)] as const);
+  const coords = points.map((point, index) => [x(index), y(point.weightKg)] as const);
   const shortDate = (date: string) => formatBrDate(date).slice(0, 5);
 
   return (
