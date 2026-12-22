@@ -1,0 +1,59 @@
+// Regras de conta compartilhadas entre a API e o app (mesmas validações e mensagens nos dois lados).
+import { z } from 'zod';
+
+/** Versão atual dos Termos de Uso e da Política de Privacidade (ADR-017: nova versão pede novo aceite). */
+export const TERMS_VERSION = '2026-12-22';
+
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 128;
+
+/** Prazo para usar o app sem confirmar o e-mail (H01). */
+export const EMAIL_VERIFICATION_GRACE_DAYS = 7;
+
+export const emailSchema = z
+  .string({ error: 'Informe seu e-mail.' })
+  .trim()
+  .toLowerCase()
+  .pipe(z.email({ error: 'Esse e-mail não parece válido.' }).max(254));
+
+export const newPasswordSchema = z
+  .string({ error: 'Crie uma senha.' })
+  .min(PASSWORD_MIN_LENGTH, `A senha precisa ter pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`)
+  .max(PASSWORD_MAX_LENGTH, `A senha pode ter no máximo ${PASSWORD_MAX_LENGTH} caracteres.`);
+
+export const registerSchema = z.object({
+  name: z
+    .string({ error: 'Diga como quer ser chamado.' })
+    .trim()
+    .min(1, 'Diga como quer ser chamado.')
+    .max(80, 'Use no máximo 80 caracteres.'),
+  email: emailSchema,
+  password: newPasswordSchema,
+  isAdult: z.literal(true, { error: 'O Olympia é só para maiores de 18 anos.' }),
+  acceptTerms: z.literal(true, { error: 'Aceite os Termos de Uso para continuar.' }),
+  acceptHealthData: z.literal(true, {
+    error: 'Autorize o tratamento dos dados de saúde para continuar.',
+  }),
+  termsVersion: z.string().max(32),
+});
+
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z
+    .string({ error: 'Informe sua senha.' })
+    .min(1, 'Informe sua senha.')
+    .max(PASSWORD_MAX_LENGTH),
+});
+
+export const emailOnlySchema = z.object({ email: emailSchema });
+
+/** Token de link enviado por e-mail (43 caracteres base64url). */
+export const linkTokenSchema = z.string().min(20).max(200);
+
+export const resetPasswordSchema = z.object({
+  token: linkTokenSchema,
+  password: newPasswordSchema,
+});
+
+export type RegisterInput = z.input<typeof registerSchema>;
+export type LoginInput = z.input<typeof loginSchema>;

@@ -11,6 +11,8 @@ export interface ProblemDetails {
   status: number;
   detail?: string;
   errors?: { field: string; message: string }[];
+  /** Código estável para o app decidir o que mostrar (ex.: "email_not_verified"). */
+  code?: string;
 }
 
 const TITLES: Record<number, string> = {

@@ -1,0 +1,292 @@
+// Regras de conta e sessão (H01–H03, ADR-007). As rotas só traduzem HTTP para estas funções.
+import { randomUUID } from 'node:crypto';
+import { EMAIL_VERIFICATION_GRACE_DAYS } from '@olympia/shared';
+import { and, eq, gt, isNull, sql } from 'drizzle-orm';
+import type { FastifyBaseLogger } from 'fastify';
+import type { Database } from '../../db/client.ts';
+import {
+  consents,
+  emailTokens,
+  refreshTokens,
+  users,
+  type EmailTokenKind,
+} from '../../db/schema.ts';
+import type { Mailer } from '../../lib/mail/mailer.ts';
+import { resetPasswordMessage, verifyEmailMessage } from '../../lib/mail/templates.ts';
+import type { AccessTokens } from '../../lib/security/access-token.ts';
+import {
+  hashPassword,
+  simulatePasswordCheck,
+  verifyPassword,
+} from '../../lib/security/password.ts';
+import { generateToken, hashToken } from '../../lib/security/tokens.ts';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const REFRESH_TOKEN_TTL_MS = 30 * DAY_MS;
+export const EMAIL_LINK_TTL_MS = 30 * 60 * 1000;
+const VERIFICATION_GRACE_MS = EMAIL_VERIFICATION_GRACE_DAYS * DAY_MS;
+
+/** Passo do onboarding. Até a tabela de perfil existir (T023), toda conta começa no passo 1. */
+export type OnboardingStep = 'profile' | 'goal' | 'targets' | 'done';
+
+export interface Session {
+  accessToken: string;
+  refreshToken: string;
+  userId: string;
+}
+
+export type LoginResult = Session | 'invalid' | 'email_not_verified';
+export type RefreshResult = Session | 'invalid' | 'email_not_verified';
+
+interface Deps {
+  database: Database;
+  mailer: Mailer;
+  accessTokens: AccessTokens;
+  appUrl: string;
+  log: FastifyBaseLogger;
+}
+
+type UserRow = typeof users.$inferSelect;
+
+export function createAuthService({ database, mailer, accessTokens, appUrl, log }: Deps) {
+  const { db } = database;
+
+  const findByEmail = async (email: string) =>
+    (await db.select().from(users).where(eq(users.email, email)).limit(1))[0];
+
+  /** Conta sem e-mail confirmado depois do prazo de 7 dias precisa confirmar para entrar (H01). */
+  const blockedByVerification = (user: UserRow) =>
+    !user.emailVerifiedAt && Date.now() - user.createdAt.getTime() > VERIFICATION_GRACE_MS;
+
+  /** Falha no envio não derruba a operação: a pessoa pode pedir o e-mail de novo. */
+  async function sendSafely(send: () => Promise<void>, what: string) {
+    try {
+      await send();
+    } catch (err) {
+      log.error({ err }, `Falha ao enviar e-mail de ${what}`);
+    }
+  }
+
+  /** Invalida os links anteriores do mesmo tipo e cria um novo (uso único, 30 min). */
+  async function issueEmailToken(userId: string, kind: EmailTokenKind) {
+    const token = generateToken();
+    await db.transaction(async (tx) => {
+      await tx
+        .update(emailTokens)
+        .set({ usedAt: new Date() })
+        .where(
+          and(
+            eq(emailTokens.userId, userId),
+            eq(emailTokens.kind, kind),
+            isNull(emailTokens.usedAt),
+          ),
+        );
+      await tx.insert(emailTokens).values({
+        userId,
+        kind,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(Date.now() + EMAIL_LINK_TTL_MS),
+      });
+    });
+    return token;
+  }
+
+  /** Marca o link como usado de forma atômica; devolve o dono ou null (inválido, vencido ou usado). */
+  async function consumeEmailToken(kind: EmailTokenKind, token: string) {
+    const [row] = await db
+      .update(emailTokens)
+      .set({ usedAt: new Date() })
+      .where(
+        and(
+          eq(emailTokens.tokenHash, hashToken(token)),
+          eq(emailTokens.kind, kind),
+          isNull(emailTokens.usedAt),
+          gt(emailTokens.expiresAt, new Date()),
+        ),
+      )
+      .returning({ userId: emailTokens.userId });
+    return row?.userId ?? null;
+  }
+
+  async function sendVerification(user: Pick<UserRow, 'id' | 'email' | 'name'>) {
+    const token = await issueEmailToken(user.id, 'verify_email');
+    const url = `${appUrl}/verify-email?token=${token}`;
+    await sendSafely(
+      () => mailer.send(verifyEmailMessage(user.email, user.name, url)),
+      'confirmação',
+    );
+  }
+
+  async function createSession(userId: string, familyId: string = randomUUID()): Promise<Session> {
+    const refreshToken = generateToken();
+    await db.insert(refreshTokens).values({
+      userId,
+      familyId,
+      tokenHash: hashToken(refreshToken),
+      expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
+    });
+    return { accessToken: await accessTokens.sign(userId), refreshToken, userId };
+  }
+
+  const revokeFamily = (familyId: string) =>
+    db
+      .update(refreshTokens)
+      .set({ revokedAt: new Date() })
+      .where(and(eq(refreshTokens.familyId, familyId), isNull(refreshTokens.revokedAt)));
+
+  return {
+    /**
+     * Cria a conta com os aceites versionados e envia a confirmação. Se o e-mail já existe,
+     * não faz nada (a resposta é a mesma, para não revelar contas), mas gasta o mesmo tempo.
+     */
+    async register(input: {
+      name: string;
+      email: string;
+      password: string;
+      termsVersion: string;
+    }): Promise<void> {
+      const passwordHash = await hashPassword(input.password);
+      if (await findByEmail(input.email)) return;
+      let created: UserRow | undefined;
+      try {
+        created = await db.transaction(async (tx) => {
+          const [user] = await tx
+            .insert(users)
+            .values({ name: input.name, email: input.email, passwordHash })
+            .returning();
+          await tx.insert(consents).values([
+            { userId: user!.id, kind: 'terms', version: input.termsVersion },
+            { userId: user!.id, kind: 'health_data', version: input.termsVersion },
+          ]);
+          return user;
+        });
+      } catch (err) {
+        // Dois cadastros simultâneos com o mesmo e-mail: o segundo vira "já existe".
+        if ((err as { cause?: { code?: string } }).cause?.code === '23505') return;
+        throw err;
+      }
+      await sendVerification(created!);
+    },
+
+    async resendVerification(email: string): Promise<void> {
+      const user = await findByEmail(email);
+      if (user && !user.emailVerifiedAt) await sendVerification(user);
+    },
+
+    async verifyEmail(token: string): Promise<boolean> {
+      const userId = await consumeEmailToken('verify_email', token);
+      if (!userId) return false;
+      await db
+        .update(users)
+        .set({ emailVerifiedAt: new Date(), updatedAt: new Date() })
+        .where(and(eq(users.id, userId), isNull(users.emailVerifiedAt)));
+      return true;
+    },
+
+    async login(email: string, password: string): Promise<LoginResult> {
+      const user = await findByEmail(email);
+      const ok = user
+        ? await verifyPassword(user.passwordHash, password)
+        : await simulatePasswordCheck(password);
+      if (!user || !ok) return 'invalid';
+      if (blockedByVerification(user)) return 'email_not_verified';
+      return createSession(user.id);
+    },
+
+    /** Rotação: cada refresh token vale uma vez. Reuso de um token já trocado revoga a família. */
+    async refresh(token: string): Promise<RefreshResult> {
+      const [current] = await db
+        .select()
+        .from(refreshTokens)
+        .where(eq(refreshTokens.tokenHash, hashToken(token)))
+        .limit(1);
+      if (!current) return 'invalid';
+      if (current.revokedAt) {
+        await revokeFamily(current.familyId);
+        return 'invalid';
+      }
+      if (current.expiresAt.getTime() <= Date.now()) return 'invalid';
+
+      const [rotated] = await db
+        .update(refreshTokens)
+        .set({ revokedAt: new Date() })
+        .where(and(eq(refreshTokens.id, current.id), isNull(refreshTokens.revokedAt)))
+        .returning({ id: refreshTokens.id });
+      if (!rotated) {
+        await revokeFamily(current.familyId);
+        return 'invalid';
+      }
+
+      const [user] = await db.select().from(users).where(eq(users.id, current.userId)).limit(1);
+      if (!user) return 'invalid';
+      if (blockedByVerification(user)) {
+        await revokeFamily(current.familyId);
+        return 'email_not_verified';
+      }
+      return createSession(user.id, current.familyId);
+    },
+
+    /** Encerra a sessão do aparelho (a família do refresh token), só se for da própria pessoa. */
+    async logout(userId: string, token: string | undefined): Promise<void> {
+      if (!token) return;
+      const [current] = await db
+        .select({ familyId: refreshTokens.familyId })
+        .from(refreshTokens)
+        .where(and(eq(refreshTokens.tokenHash, hashToken(token)), eq(refreshTokens.userId, userId)))
+        .limit(1);
+      if (current) await revokeFamily(current.familyId);
+    },
+
+    async forgotPassword(email: string): Promise<void> {
+      const user = await findByEmail(email);
+      if (!user) return;
+      const token = await issueEmailToken(user.id, 'reset_password');
+      const url = `${appUrl}/reset-password?token=${token}`;
+      await sendSafely(
+        () => mailer.send(resetPasswordMessage(user.email, user.name, url)),
+        'nova senha',
+      );
+    },
+
+    /** Troca a senha pelo link e encerra todas as sessões abertas (H03). */
+    async resetPassword(token: string, password: string): Promise<boolean> {
+      const userId = await consumeEmailToken('reset_password', token);
+      if (!userId) return false;
+      const passwordHash = await hashPassword(password);
+      await db.transaction(async (tx) => {
+        await tx
+          .update(users)
+          .set({ passwordHash, updatedAt: new Date() })
+          .where(eq(users.id, userId));
+        await tx
+          .update(refreshTokens)
+          .set({ revokedAt: new Date() })
+          .where(and(eq(refreshTokens.userId, userId), isNull(refreshTokens.revokedAt)));
+      });
+      return true;
+    },
+
+    async getMe(userId: string) {
+      const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+      if (!user) return null;
+      const accepted = await db
+        .select({ kind: consents.kind, version: consents.version, acceptedAt: consents.acceptedAt })
+        .from(consents)
+        .where(eq(consents.userId, userId))
+        .orderBy(sql`${consents.acceptedAt} desc`);
+      return {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        emailVerified: user.emailVerifiedAt !== null,
+        onboardingStep: 'profile' as OnboardingStep,
+        consents: accepted.map((consent) => ({
+          ...consent,
+          acceptedAt: consent.acceptedAt.toISOString(),
+        })),
+      };
+    },
+  };
+}
+
+export type AuthService = ReturnType<typeof createAuthService>;

@@ -14,6 +14,10 @@ import {
 } from 'fastify-type-provider-zod';
 import type { Config } from './config.ts';
 import type { Database } from './db/client.ts';
+import { createSmtpMailer, type Mailer } from './lib/mail/mailer.ts';
+import { createAccessTokens } from './lib/security/access-token.ts';
+import { authRoutes } from './modules/auth/routes.ts';
+import { createAuthService } from './modules/auth/service.ts';
 import { healthRoutes } from './modules/health/routes.ts';
 import { registerErrorHandlers } from './plugins/errors.ts';
 
@@ -31,13 +35,23 @@ export const REDACTED_PATHS = [
   '*.email',
 ];
 
+/** "40 segundos" ou "12 minutos", para a mensagem de muitas tentativas. */
+export function retryText(ttlMs: number): string {
+  const seconds = Math.ceil(ttlMs / 1000);
+  if (seconds < 60) return `${seconds} segundos`;
+  const minutes = Math.ceil(seconds / 60);
+  return minutes === 1 ? '1 minuto' : `${minutes} minutos`;
+}
+
 export interface AppDependencies {
   config: Config;
   database: Database;
   logger?: FastifyServerOptions['logger'];
+  /** Envio de e-mail; padrão: SMTP da configuração. Os testes usam a versão em memória. */
+  mailer?: Mailer;
 }
 
-export async function buildApp({ config, database, logger }: AppDependencies) {
+export async function buildApp({ config, database, logger, mailer }: AppDependencies) {
   const app = Fastify({
     logger: logger ?? {
       level: config.logLevel,
@@ -48,6 +62,14 @@ export async function buildApp({ config, database, logger }: AppDependencies) {
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
+  app.decorateRequest('userId', '');
+
+  // Lista de rotas registradas (usada pelo teste de isolamento para achar rotas com :id).
+  const routeList: { method: string; url: string }[] = [];
+  app.addHook('onRoute', (route) => {
+    for (const method of [route.method].flat()) routeList.push({ method, url: route.url });
+  });
+  app.decorate('routeList', routeList);
   registerErrorHandlers(app);
 
   const isDev = config.env === 'development';
@@ -57,12 +79,10 @@ export async function buildApp({ config, database, logger }: AppDependencies) {
   await app.register(rateLimit, {
     max: 100,
     timeWindow: '1 minute',
+    // O plugin lança este objeto; o tratador de erros (plugins/errors.ts) monta o problem+json.
     errorResponseBuilder: (_request, context) => ({
       statusCode: 429,
-      type: 'about:blank',
-      title: 'Muitas tentativas',
-      status: 429,
-      detail: `Muitas tentativas, tenta de novo em ${Math.ceil(context.ttl / 1000)} segundos.`,
+      message: `Muitas tentativas, tenta de novo em ${retryText(context.ttl)}.`,
     }),
   });
 
@@ -85,9 +105,27 @@ export async function buildApp({ config, database, logger }: AppDependencies) {
   }
 
   await app.register(healthRoutes(database));
-  // Rotas de negócio entram aqui com o prefixo /api/v1, uma por funcionalidade.
+
+  // Rotas de negócio: prefixo /api/v1, uma por funcionalidade.
+  const accessTokens = createAccessTokens(config.jwtSecret);
+  const auth = createAuthService({
+    database,
+    mailer: mailer ?? createSmtpMailer(config.smtp),
+    accessTokens,
+    appUrl: config.appUrl,
+    log: app.log,
+  });
+  await app.register(authRoutes({ auth, accessTokens, corsOrigins: config.corsOrigins }), {
+    prefix: '/api/v1',
+  });
 
   return app;
 }
 
 export type App = Awaited<ReturnType<typeof buildApp>>;
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    routeList: { method: string; url: string }[];
+  }
+}

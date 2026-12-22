@@ -30,3 +30,12 @@ Vitest + PostgreSQL do compose com banco de teste por worker (API e shared, [ADR
 - Uma tarefa só está pronta quando todos os testes e verificações passam pelo comando de teste da CLI do projeto.
 - Mantenha a cobertura de código mínima de 80% e faça o comando de teste falhar abaixo disso.
 - Nunca desative, pule ou apague um teste para fazê-lo passar. Se um teste estiver errado, explique e corrija.
+
+## Teste de isolamento por usuário (T020)
+
+Toda rota que recebe um id de recurso (`/recurso/:id`) precisa provar que outra pessoa recebe **404**, sem revelar que o recurso existe (ADR-008/009).
+
+- Helper: `apps/api/test/isolation.ts` (`expectIsolated`).
+- Registro: `ISOLATION_CASES` em `apps/api/test/isolation.test.ts`. Cada funcionalidade nova com `:id` adiciona um caso dizendo como criar o recurso e quais rotas testar.
+- Rede de segurança: o teste lista as rotas registradas na API e **falha** se alguma rota com `:id` não estiver coberta.
+- Rotas de conta (`/me`, sair) têm testes próprios de isolamento no mesmo arquivo.

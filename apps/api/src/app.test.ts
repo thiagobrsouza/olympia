@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { createTestApp, testConfig } from '../test/helpers.ts';
-import { buildApp } from './app.ts';
+import { buildApp, retryText } from './app.ts';
 import { createDatabase } from './db/client.ts';
 
 describe('aplicação (integração com PostgreSQL real)', () => {
@@ -81,6 +81,8 @@ describe('aplicação (integração com PostgreSQL real)', () => {
     }
     expect(last?.statusCode).toBe(429);
     expect(last?.json()).toMatchObject({ status: 429, title: 'Muitas tentativas' });
+    expect(last?.json().detail).toBe('Muitas tentativas, tenta de novo em 1 minuto.');
+    expect(last?.headers['content-type']).toContain('application/problem+json');
   });
 
   it('envia cabeçalhos de segurança (helmet)', async () => {
@@ -126,5 +128,13 @@ describe('aplicação com o banco fora do ar', () => {
     expect(response.statusCode).toBe(200);
     await app.close();
     await database.close();
+  });
+});
+
+describe('retryText', () => {
+  it('fala em segundos ou minutos', () => {
+    expect(retryText(30_000)).toBe('30 segundos');
+    expect(retryText(60_000)).toBe('1 minuto');
+    expect(retryText(14 * 60_000 + 1)).toBe('15 minutos');
   });
 });
