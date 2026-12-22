@@ -45,6 +45,8 @@ const configSchema = z
     /** true = TLS direto (porta 465); false = STARTTLS quando o servidor oferecer. */
     SMTP_SECURE: z.stringbool().default(false),
     MAIL_FROM: z.string().default('Olympia <nao-responda@olympia.local>'),
+    /** Client IDs OAuth do Google aceitos no ID token (web, Android, iOS), separados por vírgula. */
+    GOOGLE_CLIENT_IDS: z.string().default(''),
   })
   .transform((env, ctx) => {
     let databaseUrl = env.DATABASE_URL;
@@ -73,6 +75,9 @@ const configSchema = z
       jwtSecret: env.JWT_SECRET,
       encryptionKey: Buffer.from(env.ENCRYPTION_KEY, 'base64'),
       appUrl: env.APP_URL.replace(/\/$/, ''),
+      googleClientIds: env.GOOGLE_CLIENT_IDS.split(',')
+        .map((id) => id.trim())
+        .filter(Boolean),
       smtp: {
         host: env.SMTP_HOST,
         port: env.SMTP_PORT,

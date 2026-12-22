@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { loginSchema, registerSchema, resetPasswordSchema, TERMS_VERSION } from './auth.ts';
+import {
+  deleteAccountRequestSchema,
+  googleSignInSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  TERMS_VERSION,
+} from './auth.ts';
 
 const valid = {
   name: '  Ana Souza ',
@@ -42,5 +49,24 @@ describe('loginSchema e resetPasswordSchema', () => {
     const token = 'x'.repeat(43);
     expect(resetPasswordSchema.safeParse({ token, password: 'curta' }).success).toBe(false);
     expect(resetPasswordSchema.safeParse({ token, password: 'boa-senha' }).success).toBe(true);
+  });
+});
+
+describe('Google e exclusão de conta (H04, H17)', () => {
+  it('ID token do Google é obrigatório', () => {
+    expect(googleSignInSchema.safeParse({ idToken: 'abc' }).success).toBe(true);
+    expect(googleSignInSchema.safeParse({ idToken: '' }).error?.issues[0]?.message).toBe(
+      'Não deu para entrar com o Google.',
+    );
+  });
+
+  it('excluir pede a senha ou um novo login no Google', () => {
+    expect(deleteAccountRequestSchema.safeParse({ password: 'x' }).success).toBe(true);
+    expect(deleteAccountRequestSchema.safeParse({ googleIdToken: 'y' }).success).toBe(true);
+    const empty = deleteAccountRequestSchema.safeParse({ password: '' });
+    expect(empty.error?.issues[0]).toMatchObject({
+      path: ['password'],
+      message: 'Informe sua senha.',
+    });
   });
 });

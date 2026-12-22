@@ -68,6 +68,27 @@ export const deleteAccountSchema = z.object({
 });
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 
+/** ID token que o app recebe do Google (H04). */
+export const googleIdTokenSchema = z
+  .string({ error: 'Não deu para entrar com o Google.' })
+  .min(1, 'Não deu para entrar com o Google.')
+  .max(4096);
+
+export const googleSignInSchema = z.object({ idToken: googleIdTokenSchema });
+export type GoogleSignInInput = z.infer<typeof googleSignInSchema>;
+
+/** Corpo de DELETE /me: senha, ou novo login no Google para conta sem senha (H17). */
+export const deleteAccountRequestSchema = z
+  .object({
+    password: z.string().max(PASSWORD_MAX_LENGTH).optional(),
+    googleIdToken: googleIdTokenSchema.optional(),
+  })
+  .refine((body) => Boolean(body.password) || Boolean(body.googleIdToken), {
+    path: ['password'],
+    message: 'Informe sua senha.',
+  });
+export type DeleteAccountRequest = z.infer<typeof deleteAccountRequestSchema>;
+
 export const CONSENT_KINDS = ['terms', 'health_data'] as const;
 export type ConsentKind = (typeof CONSENT_KINDS)[number];
 

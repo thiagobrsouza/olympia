@@ -14,6 +14,7 @@ import {
 } from 'fastify-type-provider-zod';
 import type { Config } from './config.ts';
 import type { Database } from './db/client.ts';
+import { createGoogleVerifier, type GoogleVerifier } from './lib/google/id-token.ts';
 import { createSmtpMailer, type Mailer } from './lib/mail/mailer.ts';
 import { createAccessTokens } from './lib/security/access-token.ts';
 import { authRoutes } from './modules/auth/routes.ts';
@@ -76,9 +77,11 @@ export interface AppDependencies {
   logger?: FastifyServerOptions['logger'];
   /** Envio de e-mail; padrão: SMTP da configuração. Os testes usam a versão em memória. */
   mailer?: Mailer;
+  /** Verificador do ID token do Google; null desliga, ausente usa o real se houver Client ID. */
+  google?: GoogleVerifier | null;
 }
 
-export async function buildApp({ config, database, logger, mailer }: AppDependencies) {
+export async function buildApp({ config, database, logger, mailer, google }: AppDependencies) {
   const app = Fastify({
     logger: logger ?? {
       level: config.logLevel,
@@ -154,9 +157,18 @@ export async function buildApp({ config, database, logger, mailer }: AppDependen
     appUrl: config.appUrl,
     log: app.log,
   });
-  await app.register(authRoutes({ auth, accessTokens, corsOrigins: config.corsOrigins }), {
-    prefix: '/api/v1',
-  });
+  const googleVerifier =
+    google !== undefined
+      ? google
+      : config.googleClientIds.length > 0
+        ? createGoogleVerifier({ clientIds: config.googleClientIds })
+        : null;
+  await app.register(
+    authRoutes({ auth, accessTokens, corsOrigins: config.corsOrigins, google: googleVerifier }),
+    {
+      prefix: '/api/v1',
+    },
+  );
   const cipher = createFieldCipher(config.encryptionKey);
   const profile = createProfileService({ database, cipher });
   await app.register(profileRoutes({ profile, accessTokens }), { prefix: '/api/v1' });

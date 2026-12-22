@@ -1,6 +1,7 @@
 import { TERMS_VERSION } from '@olympia/shared';
 import { eq } from 'drizzle-orm';
 import { buildApp, type App } from '../src/app.ts';
+import { createFakeGoogleVerifier } from '../src/lib/google/id-token.ts';
 import { createDatabase } from '../src/db/client.ts';
 import { users } from '../src/db/schema.ts';
 import { createMemoryMailer } from '../src/lib/mail/mailer.ts';
@@ -21,11 +22,14 @@ export async function createTestApp() {
   const config = testConfig();
   const database = createDatabase(config.databaseUrl, { max: 2 });
   const mailer = createMemoryMailer();
-  const app = await buildApp({ config, database, logger: false, mailer });
+  const google = createFakeGoogleVerifier();
+  const app = await buildApp({ config, database, logger: false, mailer, google });
   return {
     app,
     database,
     mailer,
+    /** Tokens do Google aceitos nos testes: `google.identities[token] = {...}`. */
+    google,
     async close() {
       await app.close();
       await database.close();

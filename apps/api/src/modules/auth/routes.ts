@@ -1,7 +1,8 @@
 // Rotas de conta e sessão: /api/v1/auth/* e /api/v1/me (H01–H03). Contratos em .ohana/plano.md §4.
 import {
   consentInputSchema,
-  deleteAccountSchema,
+  deleteAccountRequestSchema,
+  googleSignInSchema,
   emailOnlySchema,
   linkTokenSchema,
   loginSchema,
@@ -12,6 +13,7 @@ import {
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
+import type { GoogleIdentity, GoogleVerifier } from '../../lib/google/id-token.ts';
 import { ACCESS_TOKEN_TTL_SECONDS, type AccessTokens } from '../../lib/security/access-token.ts';
 import { requireAuth } from '../../plugins/authenticate.ts';
 import { problem } from '../../plugins/errors.ts';
@@ -39,6 +41,8 @@ const meResponse = z.object({
   name: z.string(),
   email: z.string(),
   emailVerified: z.boolean(),
+  /** false: conta só com Google (confirma a exclusão com o Google). */
+  hasPassword: z.boolean(),
   onboardingStep: z.enum(['profile', 'goal', 'targets', 'done']),
   consents: z.array(
     z.object({
@@ -53,6 +57,7 @@ const sessionResponse = z.object({
   expiresIn: z.number(),
   refreshToken: z.string().optional(),
 });
+const googleSessionResponse = sessionResponse.extend({ needsConsent: z.boolean() });
 const clientHeader = z.object({ 'x-client': z.enum(['native', 'web']).default('native') });
 /** Corpo opcional: na web o token vem do cookie e a requisição pode ir sem corpo. */
 const refreshBody = z.object({ refreshToken: z.string().max(200).optional() }).nullish();
@@ -76,9 +81,11 @@ interface Deps {
   auth: AuthService;
   accessTokens: AccessTokens;
   corsOrigins: string[];
+  /** null: login com Google não configurado (sem GOOGLE_CLIENT_IDS). */
+  google: GoogleVerifier | null;
 }
 
-export function authRoutes({ auth, accessTokens, corsOrigins }: Deps) {
+export function authRoutes({ auth, accessTokens, corsOrigins, google }: Deps) {
   return async function plugin(fastify: FastifyInstance) {
     const app = fastify.withTypeProvider<ZodTypeProvider>();
     const authenticate = requireAuth(accessTokens);
@@ -111,6 +118,17 @@ export function authRoutes({ auth, accessTokens, corsOrigins }: Deps) {
       if (origin && !corsOrigins.includes(origin)) return undefined;
       return request.cookies[REFRESH_COOKIE];
     };
+
+    const GOOGLE_FAILED = 'Não deu para entrar com o Google.';
+    const googleUnavailable = (reply: FastifyReply) =>
+      reply
+        .code(503)
+        .type('application/problem+json')
+        .send(
+          problem(503, 'Entrar com o Google ainda não está disponível. Use e-mail e senha.', {
+            code: 'google_unavailable',
+          }),
+        );
 
     const unverified = (reply: FastifyReply) =>
       reply
@@ -209,6 +227,53 @@ export function authRoutes({ auth, accessTokens, corsOrigins }: Deps) {
         }
         if (result === 'email_not_verified') return unverified(reply);
         return sendSession(reply, request.headers['x-client'], result);
+      },
+    );
+
+    app.post(
+      '/auth/google',
+      {
+        config: authRateLimit(false),
+        schema: {
+          tags: ['auth'],
+          summary: 'Entra com o Google pelo ID token (H04); cria ou vincula a conta.',
+          headers: clientHeader,
+          body: googleSignInSchema,
+          response: {
+            200: googleSessionResponse,
+            400: problemResponse,
+            401: problemResponse,
+            409: problemResponse,
+            503: problemResponse,
+          },
+        },
+      },
+      async (request, reply) => {
+        if (!google) return googleUnavailable(reply);
+        const identity = await google.verify(request.body.idToken);
+        if (!identity) {
+          return reply
+            .code(401)
+            .type('application/problem+json')
+            .send(problem(401, GOOGLE_FAILED, { code: 'google_failed' }));
+        }
+        const result = await auth.googleSignIn(identity);
+        if (result === 'conflict') {
+          return reply
+            .code(409)
+            .type('application/problem+json')
+            .send(
+              problem(
+                409,
+                'Este e-mail já está ligado a outra conta Google. Entre com e-mail e senha.',
+                { code: 'google_conflict' },
+              ),
+            );
+        }
+        return {
+          ...sendSession(reply, request.headers['x-client'], result),
+          needsConsent: result.needsConsent,
+        };
       },
     );
 
@@ -349,7 +414,7 @@ export function authRoutes({ auth, accessTokens, corsOrigins }: Deps) {
           tags: ['conta'],
           summary: 'Exclui a conta e todos os dados, de forma definitiva (H17).',
           security: [{ bearerAuth: [] }],
-          body: deleteAccountSchema,
+          body: deleteAccountRequestSchema,
           response: {
             204: z.null().describe('Sem conteúdo'),
             400: problemResponse,
@@ -359,7 +424,32 @@ export function authRoutes({ auth, accessTokens, corsOrigins }: Deps) {
         },
       },
       async (request, reply) => {
-        const result = await auth.deleteAccount(request.userId, request.body.password);
+        const { password, googleIdToken } = request.body;
+        let confirmation: { password: string } | { google: GoogleIdentity };
+        if (googleIdToken) {
+          if (!google) return googleUnavailable(reply);
+          const identity = await google.verify(googleIdToken);
+          if (!identity) {
+            return reply
+              .code(403)
+              .type('application/problem+json')
+              .send(problem(403, `${GOOGLE_FAILED} Nada foi apagado.`, { code: 'google_failed' }));
+          }
+          confirmation = { google: identity };
+        } else {
+          confirmation = { password: password! };
+        }
+        const result = await auth.deleteAccount(request.userId, confirmation);
+        if (result === 'google_mismatch') {
+          return reply
+            .code(403)
+            .type('application/problem+json')
+            .send(
+              problem(403, 'Entre com a mesma conta Google desta conta. Nada foi apagado.', {
+                code: 'google_mismatch',
+              }),
+            );
+        }
         if (result === 'wrong_password') {
           return reply
             .code(403)

@@ -1,6 +1,6 @@
 // Regras de conta e sessão (H01–H03, ADR-007). As rotas só traduzem HTTP para estas funções.
 import { randomUUID } from 'node:crypto';
-import { EMAIL_VERIFICATION_GRACE_DAYS, type ConsentKind } from '@olympia/shared';
+import { EMAIL_VERIFICATION_GRACE_DAYS, TERMS_VERSION, type ConsentKind } from '@olympia/shared';
 import { and, eq, gt, isNull, sql } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
 import type { Database } from '../../db/client.ts';
@@ -12,6 +12,7 @@ import {
   users,
   type EmailTokenKind,
 } from '../../db/schema.ts';
+import type { GoogleIdentity } from '../../lib/google/id-token.ts';
 import type { Mailer } from '../../lib/mail/mailer.ts';
 import {
   accountDeletedMessage,
@@ -42,7 +43,13 @@ export interface Session {
 
 export type LoginResult = Session | 'invalid' | 'email_not_verified';
 export type RefreshResult = Session | 'invalid' | 'email_not_verified';
-export type DeleteAccountResult = 'deleted' | 'wrong_password' | 'password_required';
+export type DeleteAccountResult =
+  'deleted' | 'wrong_password' | 'password_required' | 'google_mismatch';
+/** `needsConsent`: ainda não aceitou os termos vigentes (primeiro acesso pelo Google). */
+export type GoogleSignInResult = (Session & { needsConsent: boolean }) | 'conflict';
+
+/** Como a pessoa confirma a exclusão: senha, ou novo login no Google (conta sem senha). */
+export type DeleteConfirmation = { password: string } | { google: GoogleIdentity };
 
 interface Deps {
   database: Database;
@@ -134,6 +141,16 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
     return { accessToken: await accessTokens.sign(userId), refreshToken, userId };
   }
 
+  /** Aceitou os dois termos da versão vigente (ADR-017)? */
+  async function hasCurrentConsents(userId: string) {
+    const rows = await db
+      .select({ kind: consents.kind })
+      .from(consents)
+      .where(and(eq(consents.userId, userId), eq(consents.version, TERMS_VERSION)));
+    const kinds = new Set(rows.map((row) => row.kind));
+    return kinds.has('terms') && kinds.has('health_data');
+  }
+
   const revokeFamily = (familyId: string) =>
     db
       .update(refreshTokens)
@@ -197,6 +214,48 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
       if (!user || !ok) return 'invalid';
       if (blockedByVerification(user)) return 'email_not_verified';
       return createSession(user.id);
+    },
+
+    /**
+     * Entrar com Google (H04). Pelo `sub` do Google; senão, vincula a conta com o mesmo
+     * e-mail (o Google já verificou o e-mail); senão, cria a conta sem senha, que ainda
+     * precisa dos aceites. Conta já vinculada a outro Google não é tomada.
+     */
+    async googleSignIn(identity: GoogleIdentity): Promise<GoogleSignInResult> {
+      let [user] = await db.select().from(users).where(eq(users.googleSub, identity.sub)).limit(1);
+      if (!user) {
+        const existing = await findByEmail(identity.email);
+        if (existing?.googleSub) return 'conflict';
+        if (existing) {
+          [user] = await db
+            .update(users)
+            .set({
+              googleSub: identity.sub,
+              emailVerifiedAt: existing.emailVerifiedAt ?? new Date(),
+              updatedAt: new Date(),
+            })
+            .where(eq(users.id, existing.id))
+            .returning();
+        } else {
+          try {
+            [user] = await db
+              .insert(users)
+              .values({
+                name: identity.name,
+                email: identity.email,
+                googleSub: identity.sub,
+                emailVerifiedAt: new Date(),
+              })
+              .returning();
+          } catch (err) {
+            // Duas entradas ao mesmo tempo: a outra criou a conta.
+            if ((err as { cause?: { code?: string } }).cause?.code === '23505') return 'conflict';
+            throw err;
+          }
+        }
+      }
+      const session = await createSession(user!.id);
+      return { ...session, needsConsent: !(await hasCurrentConsents(user!.id)) };
     },
 
     /** Rotação: cada refresh token vale uma vez. Reuso de um token já trocado revoga a família. */
@@ -276,12 +335,22 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
      * Exclui a conta de vez (H17, ADR-017): confirma a senha, apaga o usuário (o banco apaga
      * em cascata tudo o que é dele) e avisa por e-mail.
      */
-    async deleteAccount(userId: string, password: string): Promise<DeleteAccountResult> {
+    async deleteAccount(
+      userId: string,
+      confirmation: DeleteConfirmation,
+    ): Promise<DeleteAccountResult> {
       const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
       if (!user) return 'deleted';
-      // Conta só com Google confirma com novo login no Google (T046/T047).
-      if (!user.passwordHash) return 'password_required';
-      if (!(await verifyPassword(user.passwordHash, password))) return 'wrong_password';
+      if ('google' in confirmation) {
+        // O novo login no Google precisa ser da mesma conta Google vinculada.
+        if (!user.googleSub || confirmation.google.sub !== user.googleSub) return 'google_mismatch';
+      } else {
+        // Conta só com Google confirma com novo login no Google.
+        if (!user.passwordHash) return 'password_required';
+        if (!(await verifyPassword(user.passwordHash, confirmation.password))) {
+          return 'wrong_password';
+        }
+      }
       await db.delete(users).where(eq(users.id, userId));
       await sendSafely(() => mailer.send(accountDeletedMessage(user.email, user.name)), 'exclusão');
       return 'deleted';
@@ -310,6 +379,7 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
         name: user.name,
         email: user.email,
         emailVerified: user.emailVerifiedAt !== null,
+        hasPassword: user.passwordHash !== null,
         onboardingStep: (profile?.step as OnboardingStep | undefined) ?? 'profile',
         consents: accepted.map((consent) => ({
           ...consent,

@@ -304,7 +304,7 @@ Base `/api/v1`. JSON em UTF-8. Datas de dia em `YYYY-MM-DD` (o app converte para
 | POST | `/auth/verify-email` | `{token}` | `204` | 400 (inválido/expirado) |
 | POST | `/auth/resend-verification` | `{email}` | `202` | 429 |
 | POST | `/auth/login` | `{email, password}` + `X-Client: native\|web` | `200 {accessToken, expiresIn, user, refreshToken?}` (web: refresh em cookie) | 401, 403, 429 |
-| POST | `/auth/google` | `{idToken}` + `X-Client` | `200` igual ao login; `needsConsent:true` se for o primeiro acesso | 401 |
+| POST | `/auth/google` | `{idToken}` + `X-Client` | `200` igual ao login + `needsConsent` (true enquanto faltar aceitar os termos vigentes). Acha pelo `sub` do Google; senão vincula a conta com o mesmo e-mail; senão cria a conta sem senha e com e-mail verificado | 400, 401 `google_failed`, 409 `google_conflict` (e-mail já ligado a outro Google), 503 `google_unavailable` (sem `GOOGLE_CLIENT_IDS`) |
 | POST | `/auth/refresh` | `{refreshToken}` (nativo) ou cookie (web) | `200 {accessToken, refreshToken?}` (rotação; reuso revoga a família) | 401 |
 | POST | `/auth/logout` 🔒 | refresh atual | `204` | — |
 | POST | `/auth/forgot-password` | `{email}` | `202` (sempre) | 429 |
@@ -314,9 +314,9 @@ Base `/api/v1`. JSON em UTF-8. Datas de dia em `YYYY-MM-DD` (o app converte para
 
 | Método | Caminho | Entrada | Saída | Erros |
 |---|---|---|---|---|
-| GET | `/me` 🔒 | — | `{id, name, email, emailVerified, onboardingStep, consents[]}` | 401 |
+| GET | `/me` 🔒 | — | `{id, name, email, emailVerified, hasPassword, onboardingStep, consents[]}` | 401 |
 | POST | `/me/consents` 🔒 | `{kind, version}` (só a versão vigente) | `201` | 400 |
-| DELETE | `/me` 🔒 | `{password}` (`{googleIdToken}` entra com T046) | `204` (apaga tudo, envia e-mail, limpa o cookie) | 400, 403 `wrong_password` (não 401, para o app não tentar renovar a sessão), 409 `google_reauth_required`; limite de 5 tentativas a cada 15 min |
+| DELETE | `/me` 🔒 | `{password}` ou `{googleIdToken}` (novo login na mesma conta Google) | `204` (apaga tudo, envia e-mail, limpa o cookie) | 400, 403 `wrong_password` (não 401, para o app não tentar renovar a sessão), 403 `google_failed`/`google_mismatch`, 409 `google_reauth_required`; limite de 5 tentativas a cada 15 min |
 
 ### Perfil, metas e check-ins (H05, H06, H15, H16)
 
