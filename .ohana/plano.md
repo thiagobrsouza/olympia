@@ -315,8 +315,8 @@ Base `/api/v1`. JSON em UTF-8. Datas de dia em `YYYY-MM-DD` (o app converte para
 | Método | Caminho | Entrada | Saída | Erros |
 |---|---|---|---|---|
 | GET | `/me` 🔒 | — | `{id, name, email, emailVerified, onboardingStep, consents[]}` | 401 |
-| POST | `/me/consents` 🔒 | `{kind, version}` | `201` | 400 |
-| DELETE | `/me` 🔒 | `{password}` ou `{googleIdToken}` | `204` (apaga tudo, envia e-mail) | 401 |
+| POST | `/me/consents` 🔒 | `{kind, version}` (só a versão vigente) | `201` | 400 |
+| DELETE | `/me` 🔒 | `{password}` (`{googleIdToken}` entra com T046) | `204` (apaga tudo, envia e-mail, limpa o cookie) | 400, 403 `wrong_password` (não 401, para o app não tentar renovar a sessão), 409 `google_reauth_required`; limite de 5 tentativas a cada 15 min |
 
 ### Perfil, metas e check-ins (H05, H06, H15, H16)
 

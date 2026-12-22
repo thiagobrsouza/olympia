@@ -78,7 +78,7 @@
 
 - [x] **T041** API de check-ins (CRUD, variações, recálculo de metas, primeiro não pode ser excluído). · H15, H16 · Dep: T024 · **Pronto quando:** critérios da H15/H16 testados. ✔ CRUD com variações (anterior e primeiro), metas automáticas recalculadas, atividade do mais recente vai para o perfil, primeiro só editável; isolamento e cifragem testados.
 - [x] **T042** App: Check-in, Histórico e evolução (gráfico de peso), aviso de 30 dias no Início e no Perfil. · H15, H16 · Dep: T041, T035 · **Pronto quando:** testes de tela. ✔ `/profile/check-in` (criar e editar; o primeiro sem excluir), `/profile/history` com gráfico SVG e variações, aviso de 30 dias no Início e no Perfil.
-- [ ] **T043** API `DELETE /me` (confirmação, cascata, e-mail) + `POST /me/consents`. · H17 · Dep: T018 · **Pronto quando:** teste prova que nenhuma linha do usuário sobra em nenhuma tabela.
+- [x] **T043** API `DELETE /me` (confirmação, cascata, e-mail) + `POST /me/consents`. · H17 · Dep: T018 · **Pronto quando:** teste prova que nenhuma linha do usuário sobra em nenhuma tabela. ✔ Confirmação por senha (403 `wrong_password`), cascata conferida em todas as tabelas com `user_id`/`owner_id`, e-mail de confirmação; aceite só da versão vigente. Conta só com Google: 409 até a T046.
 - [ ] **T044** App: Perfil, Privacidade e excluir conta. · H17 · Dep: T043, T042 · **Pronto quando:** testes de tela.
 
 ## Fase 9: Offline, Google e dados de exemplo (demonstrável: usar sem internet; entrar com Google)

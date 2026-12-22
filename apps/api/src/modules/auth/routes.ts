@@ -1,5 +1,7 @@
 // Rotas de conta e sessão: /api/v1/auth/* e /api/v1/me (H01–H03). Contratos em .ohana/plano.md §4.
 import {
+  consentInputSchema,
+  deleteAccountSchema,
   emailOnlySchema,
   linkTokenSchema,
   loginSchema,
@@ -316,6 +318,70 @@ export function authRoutes({ auth, accessTokens, corsOrigins }: Deps) {
             .send(problem(401, 'Sua sessão expirou. Entra de novo, por favor.'));
         }
         return me;
+      },
+    );
+
+    app.post(
+      '/me/consents',
+      {
+        preHandler: authenticate,
+        schema: {
+          tags: ['conta'],
+          summary: 'Registra um aceite da versão vigente dos termos (ADR-017).',
+          security: [{ bearerAuth: [] }],
+          body: consentInputSchema,
+          response: { 201: z.null().describe('Sem conteúdo'), 400: problemResponse },
+        },
+      },
+      async (request, reply) => {
+        await auth.acceptConsent(request.userId, request.body.kind, request.body.version);
+        return reply.code(201).send(null);
+      },
+    );
+
+    app.delete(
+      '/me',
+      {
+        preHandler: authenticate,
+        // Limite por IP: confirmar com a senha não pode virar tentativa sem fim.
+        config: authRateLimit(false),
+        schema: {
+          tags: ['conta'],
+          summary: 'Exclui a conta e todos os dados, de forma definitiva (H17).',
+          security: [{ bearerAuth: [] }],
+          body: deleteAccountSchema,
+          response: {
+            204: z.null().describe('Sem conteúdo'),
+            400: problemResponse,
+            403: problemResponse,
+            409: problemResponse,
+          },
+        },
+      },
+      async (request, reply) => {
+        const result = await auth.deleteAccount(request.userId, request.body.password);
+        if (result === 'wrong_password') {
+          return reply
+            .code(403)
+            .type('application/problem+json')
+            .send(problem(403, 'Senha incorreta. Nada foi apagado.', { code: 'wrong_password' }));
+        }
+        if (result === 'password_required') {
+          return reply
+            .code(409)
+            .type('application/problem+json')
+            .send(
+              problem(
+                409,
+                'Esta conta entra com o Google; confirme entrando de novo com o Google.',
+                {
+                  code: 'google_reauth_required',
+                },
+              ),
+            );
+        }
+        clearRefreshCookie(reply);
+        return reply.code(204).send(null);
       },
     );
   };

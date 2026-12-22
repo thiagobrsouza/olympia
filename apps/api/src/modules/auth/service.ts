@@ -1,6 +1,6 @@
 // Regras de conta e sessão (H01–H03, ADR-007). As rotas só traduzem HTTP para estas funções.
 import { randomUUID } from 'node:crypto';
-import { EMAIL_VERIFICATION_GRACE_DAYS } from '@olympia/shared';
+import { EMAIL_VERIFICATION_GRACE_DAYS, type ConsentKind } from '@olympia/shared';
 import { and, eq, gt, isNull, sql } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
 import type { Database } from '../../db/client.ts';
@@ -13,7 +13,11 @@ import {
   type EmailTokenKind,
 } from '../../db/schema.ts';
 import type { Mailer } from '../../lib/mail/mailer.ts';
-import { resetPasswordMessage, verifyEmailMessage } from '../../lib/mail/templates.ts';
+import {
+  accountDeletedMessage,
+  resetPasswordMessage,
+  verifyEmailMessage,
+} from '../../lib/mail/templates.ts';
 import type { AccessTokens } from '../../lib/security/access-token.ts';
 import {
   hashPassword,
@@ -38,6 +42,7 @@ export interface Session {
 
 export type LoginResult = Session | 'invalid' | 'email_not_verified';
 export type RefreshResult = Session | 'invalid' | 'email_not_verified';
+export type DeleteAccountResult = 'deleted' | 'wrong_password' | 'password_required';
 
 interface Deps {
   database: Database;
@@ -265,6 +270,26 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
           .where(and(eq(refreshTokens.userId, userId), isNull(refreshTokens.revokedAt)));
       });
       return true;
+    },
+
+    /**
+     * Exclui a conta de vez (H17, ADR-017): confirma a senha, apaga o usuário (o banco apaga
+     * em cascata tudo o que é dele) e avisa por e-mail.
+     */
+    async deleteAccount(userId: string, password: string): Promise<DeleteAccountResult> {
+      const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+      if (!user) return 'deleted';
+      // Conta só com Google confirma com novo login no Google (T046/T047).
+      if (!user.passwordHash) return 'password_required';
+      if (!(await verifyPassword(user.passwordHash, password))) return 'wrong_password';
+      await db.delete(users).where(eq(users.id, userId));
+      await sendSafely(() => mailer.send(accountDeletedMessage(user.email, user.name)), 'exclusão');
+      return 'deleted';
+    },
+
+    /** Novo aceite versionado (ADR-017). */
+    async acceptConsent(userId: string, kind: ConsentKind, version: string): Promise<void> {
+      await db.insert(consents).values({ userId, kind, version });
     },
 
     async getMe(userId: string) {

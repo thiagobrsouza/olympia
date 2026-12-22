@@ -58,3 +58,22 @@ export const resetPasswordSchema = z.object({
 
 export type RegisterInput = z.input<typeof registerSchema>;
 export type LoginInput = z.input<typeof loginSchema>;
+
+/** Confirmar a exclusão da conta com a senha (H17). */
+export const deleteAccountSchema = z.object({
+  password: z
+    .string({ error: 'Informe sua senha.' })
+    .min(1, 'Informe sua senha.')
+    .max(PASSWORD_MAX_LENGTH),
+});
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
+
+export const CONSENT_KINDS = ['terms', 'health_data'] as const;
+export type ConsentKind = (typeof CONSENT_KINDS)[number];
+
+/** Novo aceite (ADR-017): só a versão vigente dos termos. */
+export const consentInputSchema = z.object({
+  kind: z.enum(CONSENT_KINDS, { error: 'Escolha o aceite.' }),
+  version: z.literal(TERMS_VERSION, { error: 'Esta versão dos termos não está mais em vigor.' }),
+});
+export type ConsentInput = z.infer<typeof consentInputSchema>;
