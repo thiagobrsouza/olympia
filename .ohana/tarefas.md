@@ -28,7 +28,7 @@
 
 ## Fase 2: Design system e casca de navegação (demonstrável: catálogo `/_design` e abas)
 
-- [ ] **T011** Componentes base: Button (primário, secundário, fantasma, perigo), TextField, Select, Checkbox, Card, Badge, PageHeader, Toast, ConfirmModal, EmptyState, ErrorState, Loading, Pagination; acessíveis (rótulos, foco, 44 pt). · H: todas · Dep: T007 · **Pronto quando:** testes RNTL de cada componente (variantes, desabilitado, acessibilidade).
+- [x] **T011** Componentes base: Button (primário, secundário, fantasma, perigo), TextField, Select, Checkbox, Card, Badge, PageHeader, Toast, ConfirmModal, EmptyState, ErrorState, Loading, Pagination; acessíveis (rótulos, foco, 44 pt). · H: todas · Dep: T007 · **Pronto quando:** testes RNTL de cada componente (variantes, desabilitado, acessibilidade). ✔ Feito: Text, Button (4 variantes, carregando), TextField, Select (modal), Checkbox, Card, Badge, PageHeader, Toast (provider), ConfirmModal, Loading/EmptyState/ErrorState, DataList, Pagination em `src/ui`; ícones Lucide; tokens `primarySoft`, `dangerSoft`, `overlay`; 37 testes.
 - [ ] **T012** Catálogo `/_design` (só em dev) com cores, tipografia, espaçamentos e todos os componentes. · Dep: T011 · **Pronto quando:** rota existe em dev e é bloqueada em produção (teste).
 - [ ] **T013** Navegação: grupos `(auth)`, `onboarding`, `(tabs)` (Início, Alimentos, Exercícios, Perfil); barra lateral na web ≥ 1024 px; guarda de rota por sessão. · Dep: T011 · **Pronto quando:** testes de navegação para usuário sem sessão, com sessão sem onboarding e com onboarding.
 

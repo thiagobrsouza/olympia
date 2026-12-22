@@ -13,6 +13,12 @@ export const colors = {
   textMuted: '#5E6B64',
   textOnPrimary: '#FFFFFF',
   border: '#EDE6DA',
+  /** Fundo suave da marca (ilustrações de estado vazio, destaques). */
+  primarySoft: '#FDEBDD',
+  /** Fundo suave de erro. */
+  dangerSoft: '#FDE7E7',
+  /** Véu escuro atrás de modais. */
+  overlay: 'rgba(31, 42, 36, 0.4)',
   success: '#15803D',
   warning: '#B45309',
   danger: '#DC2626',
