@@ -1,0 +1,367 @@
+#!/usr/bin/env node
+// CLI do projeto Olympia. Uso: ./run <comando> (Linux/macOS) ou .\run <comando> (Windows).
+// Node puro, sem dependências (ADR-020). Mensagens em português.
+
+import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { createInterface } from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const IS_WINDOWS = process.platform === 'win32';
+const REQUIRED_NODE_MAJOR = 26;
+const DEV_COMPOSE = ['-f', 'compose.yaml'];
+const PROD_COMPOSE = ['-f', 'compose.prod.yaml', '--env-file', '.env'];
+
+const color = (code) => (text) => (process.stdout.isTTY ? `\x1b[${code}m${text}\x1b[0m` : text);
+const bold = color('1');
+const green = color('32');
+const red = color('31');
+const yellow = color('33');
+const dim = color('2');
+
+class CliError extends Error {
+  constructor(message, hint) {
+    super(message);
+    this.hint = hint;
+  }
+}
+
+const step = (message) => console.log(`\n${bold('›')} ${message}`);
+const ok = (message) => console.log(`${green('✔')} ${message}`);
+const warn = (message) => console.log(`${yellow('!')} ${message}`);
+
+// ---------------------------------------------------------------------------
+// Execução de processos
+// ---------------------------------------------------------------------------
+
+/** No Windows, npm/npx são .cmd e precisam do shell: monta a linha com aspas (evita DEP0190). */
+function prepare(cmd, args) {
+  if (!IS_WINDOWS || cmd === 'wsl') return { file: cmd, args, shell: false };
+  const quote = (arg) => (/[\s"&|<>^{}]/.test(arg) ? `"${arg.replaceAll('"', '\\"')}"` : arg);
+  return { file: [cmd, ...args].map(quote).join(' '), args: [], shell: true };
+}
+
+/** Executa um comando herdando a saída. Lança CliError se falhar. */
+function exec(cmd, args, { env, cwd = ROOT, hint } = {}) {
+  console.log(dim(`$ ${[cmd, ...args].join(' ')}`));
+  const p = prepare(cmd, args);
+  const result = spawnSync(p.file, p.args, {
+    cwd,
+    stdio: 'inherit',
+    shell: p.shell,
+    env: { ...process.env, ...env },
+  });
+  if (result.error)
+    throw new CliError(`Não foi possível executar "${cmd}": ${result.error.message}`, hint);
+  if (result.status !== 0)
+    throw new CliError(
+      `O comando "${[cmd, ...args].join(' ')}" falhou (código ${result.status}).`,
+      hint,
+    );
+}
+
+/** Executa sem mostrar a saída e devolve { ok, stdout }. */
+function probe(cmd, args) {
+  const p = prepare(cmd, args);
+  const result = spawnSync(p.file, p.args, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    shell: p.shell,
+    timeout: 60_000,
+  });
+  return { ok: result.status === 0, stdout: (result.stdout ?? '').trim() };
+}
+
+const npm = (args, opts) => exec('npm', args, opts);
+
+// ---------------------------------------------------------------------------
+// Docker (nativo ou via WSL, ADR-029)
+// ---------------------------------------------------------------------------
+
+let dockerCache;
+function docker() {
+  if (dockerCache) return dockerCache;
+  if (probe('docker', ['version', '--format', '{{.Server.Version}}']).ok) {
+    dockerCache = ['docker'];
+  } else if (
+    IS_WINDOWS &&
+    probe('wsl', ['-e', 'docker', 'version', '--format', '{{.Server.Version}}']).ok
+  ) {
+    dockerCache = ['wsl', '-e', 'docker'];
+  } else {
+    throw new CliError(
+      'Docker não encontrado ou parado.',
+      IS_WINDOWS
+        ? 'Instale o Docker Engine no WSL (Ubuntu) ou o Docker Desktop e garanta que o serviço esteja rodando (no WSL: "sudo service docker start").'
+        : 'Instale o Docker Engine e garanta que o serviço esteja rodando ("sudo systemctl start docker").',
+    );
+  }
+  return dockerCache;
+}
+
+function compose(fileArgs, args) {
+  const [cmd, ...base] = docker();
+  exec(cmd, [...base, 'compose', ...fileArgs, ...args]);
+}
+
+/** Sobe banco e Mailpit de desenvolvimento e espera o banco ficar saudável. */
+function ensureDevServices() {
+  ensureEnvFile();
+  step('Subindo banco de dados e Mailpit (Docker)');
+  compose(DEV_COMPOSE, ['up', '-d', '--wait', 'db', 'mailpit']);
+  ok('Serviços de desenvolvimento no ar.');
+}
+
+// ---------------------------------------------------------------------------
+// Ambiente (.env)
+// ---------------------------------------------------------------------------
+
+function ensureEnvFile() {
+  const envPath = join(ROOT, '.env');
+  if (existsSync(envPath)) return;
+  const examplePath = join(ROOT, '.env.example');
+  if (!existsSync(examplePath)) throw new CliError('Arquivo .env.example não encontrado.');
+  copyFileSync(examplePath, envPath);
+  // Gera segredos locais aleatórios para não usar valores de exemplo.
+  const content = readFileSync(envPath, 'utf8')
+    .replace(/^JWT_SECRET=.*$/m, `JWT_SECRET=${randomBytes(48).toString('base64url')}`)
+    .replace(/^ENCRYPTION_KEY=.*$/m, `ENCRYPTION_KEY=${randomBytes(32).toString('base64')}`)
+    .replace(
+      /^POSTGRES_PASSWORD=.*$/m,
+      `POSTGRES_PASSWORD=${randomBytes(18).toString('base64url')}`,
+    );
+  writeFileSync(envPath, content);
+  ok('Arquivo .env criado a partir do .env.example, com segredos locais gerados.');
+}
+
+function checkNode() {
+  const major = Number(process.versions.node.split('.')[0]);
+  if (major < REQUIRED_NODE_MAJOR) {
+    throw new CliError(
+      `Node.js ${process.versions.node} encontrado; é preciso o ${REQUIRED_NODE_MAJOR} ou mais novo.`,
+      'Instale o Node.js 26 LTS (https://nodejs.org) ou use "nvm use" na raiz do projeto.',
+    );
+  }
+  ok(`Node.js ${process.versions.node}`);
+}
+
+async function confirm(question) {
+  if (process.argv.includes('--yes') || process.argv.includes('-y')) return true;
+  if (!process.stdin.isTTY) return false;
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await rl.question(`${yellow('?')} ${question} (s/N) `);
+  rl.close();
+  return /^s(im)?$/i.test(answer.trim());
+}
+
+// ---------------------------------------------------------------------------
+// Comandos
+// ---------------------------------------------------------------------------
+
+const commands = {
+  help: {
+    description: 'Lista os comandos (padrão sem argumentos).',
+    run: () => printHelp(),
+  },
+  setup: {
+    description: 'Prepara tudo do zero: pré-requisitos, dependências, .env, banco e dados.',
+    run: () => {
+      step('Verificando pré-requisitos');
+      checkNode();
+      const [, ...viaWsl] = docker();
+      ok(`Docker disponível${viaWsl.length ? ' (via WSL)' : ''}`);
+      ensureEnvFile();
+      step('Instalando dependências');
+      npm([existsSync(join(ROOT, 'package-lock.json')) ? 'ci' : 'install']);
+      ensureDevServices();
+      commands['db:migrate'].run({ skipServices: true });
+      commands['db:seed'].run({ skipServices: true });
+      console.log(`\n${green(bold('Tudo pronto!'))} Rode ${bold('run dev')} para começar.`);
+    },
+  },
+  dev: {
+    description: 'Modo desenvolvimento: banco no Docker, API e app com recarga automática.',
+    run: async () => {
+      ensureDevServices();
+      commands['db:migrate'].run({ skipServices: true });
+      step('Iniciando API (http://localhost:3000) e app Expo (tecle "w" para abrir a web)');
+      await runParallel([
+        ['api', 'npm', ['run', 'dev', '-w', '@olympia/api']],
+        ['app', 'npm', ['run', 'dev', '-w', '@olympia/app']],
+      ]);
+    },
+  },
+  start: {
+    description: 'Sobe a aplicação completa no Docker, como em produção (http://localhost:8080).',
+    run: () => {
+      ensureEnvFile();
+      step('Construindo e subindo os contêineres de produção');
+      compose(PROD_COMPOSE, ['up', '-d', '--build', '--wait']);
+      ok('Aplicação no ar em http://localhost:8080 (API em /api/v1, saúde em /health).');
+    },
+  },
+  stop: {
+    description: 'Derruba os contêineres locais (desenvolvimento e produção local).',
+    run: () => {
+      compose(DEV_COMPOSE, ['down']);
+      if (existsSync(join(ROOT, '.env'))) compose(PROD_COMPOSE, ['down']);
+      ok('Contêineres parados. Os dados do banco continuam nos volumes.');
+    },
+  },
+  logs: {
+    description: 'Mostra os logs dos contêineres (use --prod para os de produção).',
+    run: () =>
+      compose(process.argv.includes('--prod') ? PROD_COMPOSE : DEV_COMPOSE, [
+        'logs',
+        '-f',
+        '--tail',
+        '200',
+      ]),
+  },
+  test: {
+    description: 'Roda TUDO: formatação, lint, tipos, testes com cobertura (mín. 80%) e auditoria.',
+    run: () => {
+      step('1/5 Formatação (Prettier)');
+      npm(['run', 'format:check'], { hint: 'Rode "run format" para corrigir.' });
+      step('2/5 Linter (ESLint)');
+      npm(['run', 'lint:eslint']);
+      step('3/5 Tipos (TypeScript)');
+      npm(['run', 'typecheck']);
+      step('4/5 Testes e cobertura');
+      ensureDevServices();
+      npm(['run', 'test:coverage', '--workspaces', '--if-present']);
+      step('5/5 Auditoria de dependências (npm audit)');
+      npm(['audit', '--audit-level=high'], {
+        hint: 'Atualize a dependência vulnerável ou registre a exceção em .ohana/decisoes.md.',
+      });
+      console.log(`\n${green(bold('Todas as verificações passaram.'))}`);
+    },
+  },
+  lint: {
+    description: 'Roda o linter (ESLint) e a checagem de tipos (TypeScript).',
+    run: () => {
+      npm(['run', 'lint:eslint']);
+      npm(['run', 'typecheck']);
+      ok('Lint e tipos sem problemas.');
+    },
+  },
+  format: {
+    description: 'Formata o código com o Prettier.',
+    run: () => npm(['run', 'format']),
+  },
+  build: {
+    description: 'Gera os artefatos de produção (API, web) e as imagens Docker.',
+    run: () => {
+      step('Compilando os pacotes');
+      npm(['run', 'build', '--workspaces', '--if-present']);
+      ensureEnvFile();
+      step('Construindo as imagens Docker');
+      compose(PROD_COMPOSE, ['build']);
+      ok('Build concluído.');
+    },
+  },
+  'build:android': {
+    description: 'Gera o APK Android localmente (precisa de Android SDK e JDK).',
+    run: () => {
+      const javaOk = probe('java', ['-version']).ok;
+      const sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
+      if (!javaOk || !sdk) {
+        throw new CliError(
+          'Para gerar o APK é preciso o JDK 17+ e o Android SDK.',
+          'Instale o Android Studio (gratuito), defina ANDROID_HOME e confira com "java -version".',
+        );
+      }
+      npm(['run', 'build:android', '-w', '@olympia/app']);
+    },
+  },
+  'db:migrate': {
+    description: 'Aplica as migrações do banco.',
+    run: ({ skipServices } = {}) => {
+      if (!skipServices) ensureDevServices();
+      step('Aplicando migrações');
+      npm(['run', 'db:migrate', '-w', '@olympia/api']);
+    },
+  },
+  'db:seed': {
+    description: 'Carrega o catálogo oficial (TACO) e os dados de exemplo (só em desenvolvimento).',
+    run: ({ skipServices } = {}) => {
+      if (!skipServices) ensureDevServices();
+      step('Carregando dados iniciais');
+      npm(['run', 'db:seed', '-w', '@olympia/api']);
+    },
+  },
+  'db:reset': {
+    description: 'Apaga e recria o banco LOCAL do zero (pede confirmação; --yes para pular).',
+    run: async () => {
+      const yes = await confirm(
+        'Isso APAGA todos os dados do banco local de desenvolvimento. Continuar?',
+      );
+      if (!yes) {
+        warn('Cancelado. Nada foi apagado.');
+        return;
+      }
+      compose(DEV_COMPOSE, ['down', '--volumes']);
+      ensureDevServices();
+      commands['db:migrate'].run({ skipServices: true });
+      commands['db:seed'].run({ skipServices: true });
+      ok('Banco recriado.');
+    },
+  },
+};
+
+function printHelp() {
+  const usage = IS_WINDOWS ? '.\\run <comando>' : './run <comando>';
+  console.log(`${bold('Olympia')}: CLI do projeto\n\nUso: ${usage}\n\nComandos:`);
+  const width = Math.max(...Object.keys(commands).map((name) => name.length));
+  for (const [name, { description }] of Object.entries(commands)) {
+    console.log(`  ${bold(name.padEnd(width))}  ${description}`);
+  }
+  console.log(`\nDocumentação completa no README.md.`);
+}
+
+/** Roda processos em paralelo; encerra todos se um sair ou com Ctrl+C. */
+function runParallel(processes) {
+  return new Promise((resolve, reject) => {
+    const children = processes.map(([, cmd, args]) => {
+      const p = prepare(cmd, args);
+      return spawn(p.file, p.args, { cwd: ROOT, stdio: 'inherit', shell: p.shell });
+    });
+    const stopAll = () => children.forEach((child) => !child.killed && child.kill());
+    process.on('SIGINT', () => {
+      stopAll();
+      resolve();
+    });
+    children.forEach((child, index) =>
+      child.on('exit', (code) => {
+        stopAll();
+        if (code && code !== 0)
+          reject(new CliError(`O processo "${processes[index][0]}" terminou com erro (${code}).`));
+        else resolve();
+      }),
+    );
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Entrada
+// ---------------------------------------------------------------------------
+
+const name = process.argv[2] ?? 'help';
+const command = commands[name];
+
+if (!command) {
+  console.error(`${red('✖')} Comando desconhecido: "${name}".`);
+  console.error(`  Rode ${bold(IS_WINDOWS ? '.\\run help' : './run help')} para ver os comandos.`);
+  process.exit(1);
+}
+
+try {
+  await command.run();
+} catch (error) {
+  console.error(`\n${red('✖')} ${error.message}`);
+  if (error.hint) console.error(`  ${yellow('Dica:')} ${error.hint}`);
+  process.exit(1);
+}
