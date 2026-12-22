@@ -216,6 +216,7 @@ export function createFakeClient(overrides: Partial<Record<keyof ApiClient, jest
     updateMealTemplate: jest.fn().mockResolvedValue(fakeMealTemplate()),
     deleteMealTemplate: jest.fn().mockResolvedValue(undefined),
     logMealTemplate: jest.fn().mockResolvedValue({ foodLogs: [fakeFoodLog()] }),
+    deleteAccount: jest.fn().mockResolvedValue(undefined),
     listCheckIns: jest.fn().mockResolvedValue([fakeCheckIn()]),
     getCheckIn: jest.fn().mockResolvedValue(fakeCheckIn()),
     createCheckIn: jest

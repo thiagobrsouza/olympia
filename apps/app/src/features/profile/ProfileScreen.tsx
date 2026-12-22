@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { History, LogOut, Scale, SlidersHorizontal } from 'lucide-react-native';
+import { History, LogOut, Scale, ShieldCheck, SlidersHorizontal } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -69,6 +69,13 @@ export function ProfileScreen() {
           icon={History}
           variant="secondary"
           onPress={() => router.push('/profile/history')}
+          fullWidth
+        />
+        <Button
+          label={messages.privacy.entry}
+          icon={ShieldCheck}
+          variant="secondary"
+          onPress={() => router.push('/profile/privacy')}
           fullWidth
         />
         <Button

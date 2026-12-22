@@ -30,6 +30,7 @@ import ProfileStackLayout from '../../app/profile/_layout';
 import MyDataRoute from '../../app/profile/data';
 import CheckInRoute from '../../app/profile/check-in';
 import HistoryRoute from '../../app/profile/history';
+import ProfilePrivacyRoute from '../../app/profile/privacy';
 import VerifyEmailRoute from '../../app/verify-email';
 import { SessionProvider, type Session } from '../../src/features/session/session';
 import type { ApiClient } from '../../src/lib/api';
@@ -62,6 +63,7 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     'profile/data': MyDataRoute,
     'profile/check-in': CheckInRoute,
     'profile/history': HistoryRoute,
+    'profile/privacy': ProfilePrivacyRoute,
     'exercises/_layout': ExercisesStackLayout,
     'exercises/[id]': ExerciseRoute,
     'foods/_layout': FoodsStackLayout,

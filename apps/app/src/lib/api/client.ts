@@ -333,6 +333,12 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
 
     me: () => request<Me>('/me'),
 
+    /** Exclui a conta de vez (H17) e apaga a sessão local. */
+    async deleteAccount(password: string): Promise<void> {
+      await request<void>('/me', { method: 'DELETE', body: { password } });
+      await forget();
+    },
+
     verifyEmail: (token: string) =>
       request<void>('/auth/verify-email', { method: 'POST', body: { token }, auth: false }),
 
