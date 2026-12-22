@@ -46,7 +46,7 @@
 ## Fase 4: Perfil, objetivo e metas (demonstrável: onboarding completo com metas calculadas)
 
 - [x] **T022** Shared: GET, meta por objetivo, macros, água, MET, validações de faixa (Zod) de perfil e check-in. · H05, H06, H15 · Dep: T004 · **Pronto quando:** exemplo da H06 (1.780 / 2.759 / 128 / 77 / 389 / 2.800) é teste verde. ✔ Feito: TMB, gasto diário, meta por objetivo (nunca abaixo da TMB), macros, água, gasto do treino por MET, idade e data no fuso de SP, vencimento do check-in; schemas Zod de perfil, medidas, metas e check-in com mensagens em português; exemplo da H06 é teste verde.
-- [~] **T023** Migrações `profiles` e `check_ins` (campos criptografados). · H05, H16 · Dep: T014, T015 · **Pronto quando:** teste confirma que o banco guarda os campos ilegíveis sem a chave.
+- [x] **T023** Migrações `profiles` e `check_ins` (campos criptografados). · H05, H16 · Dep: T014, T015 · **Pronto quando:** teste confirma que o banco guarda os campos ilegíveis sem a chave. ✔ Feito: migração `0002_profile` com `profiles` (sexo e nascimento cifrados, metas e modo auto/manual, passo do onboarding) e `check_ins` (peso e medidas cifrados), restrições e cascata; teste lê o banco cru e prova que os campos não aparecem e não abrem com outra chave.
 - [ ] **T024** API `GET/PUT /profile` (18+, primeiro check-in), `PUT /profile/targets`, `POST /profile/targets/auto`. · H05, H06 · Dep: T022, T023 · **Pronto quando:** critérios da H05/H06 testados + isolamento.
 - [ ] **T025** App: onboarding (meus dados → objetivo → minhas metas), retomada de onde parou, edição em Perfil > Meus dados e metas. · H05, H06 · Dep: T021, T024 · **Pronto quando:** testes de tela do onboarding e da edição de metas.
 

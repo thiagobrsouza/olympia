@@ -36,7 +36,14 @@ describe('migrações do zero', () => {
 
     try {
       await runMigrations(freshUrl);
-      expect(await tables()).toEqual(['consents', 'email_tokens', 'refresh_tokens', 'users']);
+      expect(await tables()).toEqual([
+        'check_ins',
+        'consents',
+        'email_tokens',
+        'profiles',
+        'refresh_tokens',
+        'users',
+      ]);
 
       // E-mail sem diferenciar maiúsculas, aceites só dos tipos previstos e cascata na exclusão.
       const [user] = await fresh.sql<{ id: string }[]>`
@@ -57,7 +64,7 @@ describe('migrações do zero', () => {
       );
       expect(await tables()).toEqual([]);
       await runMigrations(freshUrl);
-      expect(await tables()).toHaveLength(4);
+      expect(await tables()).toHaveLength(6);
     } finally {
       await fresh.close();
       await admin.sql.unsafe(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
