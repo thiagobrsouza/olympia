@@ -36,7 +36,9 @@ export const heightSchema = range(HEIGHT_RANGE_CM.min, HEIGHT_RANGE_CM.max, 'cm'
   error: 'Use centímetros inteiros.',
 });
 export const weightSchema = range(WEIGHT_RANGE_KG.min, WEIGHT_RANGE_KG.max, 'kg');
-export const activityLevelSchema = z.enum(ACTIVITY_LEVELS, { error: 'Escolha um nível de atividade.' });
+export const activityLevelSchema = z.enum(ACTIVITY_LEVELS, {
+  error: 'Escolha um nível de atividade.',
+});
 export const goalSchema = z.enum(GOALS, { error: 'Escolha um objetivo.' });
 export const sexSchema = z.enum(BIOLOGICAL_SEXES, { error: 'Escolha uma opção.' });
 

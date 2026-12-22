@@ -3,7 +3,13 @@
 export const BIOLOGICAL_SEXES = ['male', 'female'] as const;
 export type BiologicalSex = (typeof BIOLOGICAL_SEXES)[number];
 
-export const ACTIVITY_LEVELS = ['sedentary', 'light', 'moderate', 'intense', 'very_active'] as const;
+export const ACTIVITY_LEVELS = [
+  'sedentary',
+  'light',
+  'moderate',
+  'intense',
+  'very_active',
+] as const;
 export type ActivityLevel = (typeof ACTIVITY_LEVELS)[number];
 
 export const GOALS = ['lose', 'maintain', 'gain', 'recomp'] as const;

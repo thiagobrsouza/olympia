@@ -18,7 +18,10 @@ import { createSmtpMailer, type Mailer } from './lib/mail/mailer.ts';
 import { createAccessTokens } from './lib/security/access-token.ts';
 import { authRoutes } from './modules/auth/routes.ts';
 import { createAuthService } from './modules/auth/service.ts';
+import { profileRoutes } from './modules/profile/routes.ts';
+import { createProfileService } from './modules/profile/service.ts';
 import { healthRoutes } from './modules/health/routes.ts';
+import { createFieldCipher } from './lib/security/field-cipher.ts';
 import { registerErrorHandlers } from './plugins/errors.ts';
 
 /** Campos que nunca podem aparecer nos logs (ADR-016). */
@@ -118,6 +121,11 @@ export async function buildApp({ config, database, logger, mailer }: AppDependen
   await app.register(authRoutes({ auth, accessTokens, corsOrigins: config.corsOrigins }), {
     prefix: '/api/v1',
   });
+  const profile = createProfileService({
+    database,
+    cipher: createFieldCipher(config.encryptionKey),
+  });
+  await app.register(profileRoutes({ profile, accessTokens }), { prefix: '/api/v1' });
 
   return app;
 }

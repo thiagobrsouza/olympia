@@ -35,6 +35,43 @@ describe('isolamento por usuário (ADR-008/009)', () => {
     expect(response.body).not.toContain(ana.email);
   });
 
+  it('perfil e metas: cada pessoa vê e altera só os próprios', async () => {
+    const ana = await createUser(ctx);
+    const bia = await createUser(ctx);
+    const profile = {
+      sex: 'female',
+      birthDate: '1990-03-15',
+      heightCm: 165,
+      weightKg: 61,
+      activityLevel: 'light',
+      goal: 'maintain',
+    };
+    await ctx.app.inject({
+      method: 'PUT',
+      url: '/api/v1/profile',
+      headers: bearer(ana.accessToken),
+      payload: profile,
+    });
+    const asBia = (method: 'GET' | 'PUT' | 'POST', url: string, payload?: object) =>
+      ctx.app.inject({
+        method,
+        url: `/api/v1${url}`,
+        headers: bearer(bia.accessToken),
+        ...(payload ? { payload } : {}),
+      });
+    expect((await asBia('GET', '/profile')).statusCode).toBe(404);
+    const targets = { kcal: 1800, proteinG: 100, carbsG: 200, fatG: 60, waterMl: 2000 };
+    expect((await asBia('PUT', '/profile/targets', targets)).statusCode).toBe(404);
+    expect((await asBia('POST', '/profile/targets/auto')).statusCode).toBe(404);
+
+    const own = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/v1/profile',
+      headers: bearer(ana.accessToken),
+    });
+    expect(own.json()).toMatchObject({ heightCm: 165, weightKg: 61, targetsMode: 'auto' });
+  });
+
   it('sair com o refresh token de outra pessoa não encerra a sessão dela', async () => {
     const ana = await createUser(ctx);
     const bia = await createUser(ctx);

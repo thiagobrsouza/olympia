@@ -7,6 +7,7 @@ import type { Database } from '../../db/client.ts';
 import {
   consents,
   emailTokens,
+  profiles,
   refreshTokens,
   users,
   type EmailTokenKind,
@@ -274,12 +275,17 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
         .from(consents)
         .where(eq(consents.userId, userId))
         .orderBy(sql`${consents.acceptedAt} desc`);
+      const [profile] = await db
+        .select({ step: profiles.onboardingStep })
+        .from(profiles)
+        .where(eq(profiles.userId, userId))
+        .limit(1);
       return {
         id: user.id,
         name: user.name,
         email: user.email,
         emailVerified: user.emailVerifiedAt !== null,
-        onboardingStep: 'profile' as OnboardingStep,
+        onboardingStep: (profile?.step as OnboardingStep | undefined) ?? 'profile',
         consents: accepted.map((consent) => ({
           ...consent,
           acceptedAt: consent.acceptedAt.toISOString(),
