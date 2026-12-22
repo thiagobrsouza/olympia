@@ -1,5 +1,147 @@
 # Olympia
 
-Sistema web e mobile para controle de gasto calórico, alimentação e treino.
+Sistema web e mobile para controle de gasto calórico, alimentação e treino: anote o que comeu, a água que bebeu e o treino que fez, e acompanhe suas metas e sua evolução. Os alimentos vêm da base oficial TACO (NEPA/UNICAMP).
 
-> Em construção. Especificação em [`.ohana/`](.ohana/), plano técnico em [`.ohana/plano.md`](.ohana/plano.md) e andamento em [`.ohana/tarefas.md`](.ohana/tarefas.md).
+> **Estado atual:** Fundação concluída (esqueleto que anda: tela → API → banco). As funcionalidades entram fase a fase. Andamento em [`.ohana/tarefas.md`](.ohana/tarefas.md).
+
+## Pré-requisitos
+
+| Ferramenta | Versão | Observação |
+|---|---|---|
+| [Node.js](https://nodejs.org) | 26 LTS | Fixado em `.nvmrc` |
+| Docker + Docker Compose | Engine 29+ / Compose v2+ | No Windows: Docker Engine no **WSL2** (detectado automaticamente) ou Docker Desktop |
+| Git | qualquer recente | |
+| Android Studio (JDK 17+ e Android SDK) | opcional | Só para gerar o APK (`run build:android`) |
+
+### Windows com Docker no WSL
+
+A CLI usa `wsl -e docker` quando o `docker` não está no PATH do Windows. O WSL desliga a distribuição quando fica ocioso, e o Docker cai junto. O `run dev` e o `run test` mantêm o WSL ativo enquanto rodam. Para o `run start` (que sobe e devolve o terminal) continuar no ar, desligue o desligamento por ociosidade em `%UserProfile%\.wslconfig`:
+
+```ini
+[wsl2]
+vmIdleTimeout=-1
+
+[general]
+instanceIdleTimeout=-1
+```
+
+Depois rode `wsl --shutdown` uma vez para aplicar.
+
+## Começando
+
+Windows (PowerShell):
+
+```powershell
+.\run setup
+.\run dev
+```
+
+Linux/macOS:
+
+```sh
+./run setup
+./run dev
+```
+
+- O `setup` confere os pré-requisitos, instala as dependências, cria o `.env` (com segredos locais aleatórios), sobe o banco, aplica as migrações e carrega os dados iniciais.
+- O `dev` sobe o banco e o Mailpit no Docker e roda a API (http://localhost:3000) e o Expo com recarga automática. No terminal do Expo, tecle **w** para abrir a web (http://localhost:8081) ou leia o QR code com o **Expo Go** no celular.
+
+> No celular, troque `EXPO_PUBLIC_API_URL` no `.env` pelo IP da sua máquina na rede local (ex.: `http://192.168.0.17:3000`).
+
+## Comandos (`run`)
+
+| Comando | O que faz |
+|---|---|
+| `help` | Lista os comandos (padrão sem argumentos). |
+| `setup` | Prepara tudo do zero: pré-requisitos, dependências, `.env`, banco e dados iniciais. |
+| `dev` | Desenvolvimento: banco e Mailpit no Docker; API e app com recarga automática. |
+| `start` | Sobe a aplicação completa no Docker, como em produção (http://localhost:8080). |
+| `stop` | Derruba os contêineres locais (desenvolvimento e produção local). Os dados ficam nos volumes. |
+| `logs` | Mostra os logs dos contêineres (`--prod` para os de produção). |
+| `test` | Roda **todas** as verificações: formatação, lint, tipos, testes com cobertura mínima de 80% e auditoria de dependências. Sai com erro se algo falhar. |
+| `lint` | Linter (ESLint) e checagem de tipos (TypeScript). |
+| `format` | Formata o código com o Prettier. |
+| `build` | Gera a web estática e as imagens Docker de produção. |
+| `build:android` | Gera o APK Android localmente (precisa de Android SDK e JDK). |
+| `db:migrate` | Aplica as migrações do banco. |
+| `db:seed` | Carrega o catálogo oficial (TACO) e os dados de exemplo (só em desenvolvimento). |
+| `db:reset` | Apaga e recria o banco **local** do zero (pede confirmação; `--yes` para pular). |
+
+Todo comando sai com código diferente de zero quando algo falha.
+
+## Endereços em desenvolvimento
+
+| Serviço | Endereço |
+|---|---|
+| App web (Expo) | http://localhost:8081 |
+| API | http://localhost:3000 (`/health`, `/api/v1/...`) |
+| Documentação da API (OpenAPI) | http://localhost:3000/docs |
+| Mailpit (e-mails enviados) | http://localhost:8026 |
+| PostgreSQL | `localhost:5442` (credenciais no `.env`) |
+| Produção local (`run start`) | http://localhost:8080 |
+
+## Testes e qualidade
+
+`run test` executa, em ordem, e para no primeiro erro:
+
+1. **Prettier** (checagem de formatação);
+2. **ESLint**;
+3. **TypeScript** (`tsc --noEmit` em todos os pacotes);
+4. **Testes com cobertura** (mínimo de 80% por pacote):
+   - `packages/shared`: Vitest;
+   - `apps/api`: Vitest com **PostgreSQL real**, um banco isolado por worker no contêiner do `compose.yaml`;
+   - `apps/app`: Jest + jest-expo + React Native Testing Library;
+5. **Auditoria de dependências**: falha em vulnerabilidade alta ou crítica, exceto as registradas com justificativa e prazo em [`audit-exceptions.json`](audit-exceptions.json) (ADR-031).
+
+## Estrutura
+
+```text
+run, run.cmd          atalhos da CLI (Linux/macOS e Windows)
+scripts/run.mjs       implementação da CLI (Node puro)
+apps/api/             API Fastify (TypeScript nativo no Node 26)
+  src/modules/        uma pasta por funcionalidade (rotas, serviço, repositório, schemas, testes)
+  drizzle/            migrações SQL versionadas
+  test/               bancos de teste e utilitários
+apps/app/             app Expo (Android, iOS e web)
+  app/                telas (Expo Router)
+  src/theme/          tokens do design system
+  src/i18n/pt-BR.ts   todos os textos da interface
+  assets/brand/       logo (placeholder: substitua logo.svg mantendo o nome)
+packages/shared/      cálculos e validações compartilhados entre API e app
+deploy/Caddyfile      servidor web de produção (HTTPS automático)
+compose.yaml          desenvolvimento (banco + Mailpit)
+compose.prod.yaml     produção (banco + API + web)
+.ohana/               especificação, decisões (ADR), plano e tarefas
+```
+
+## Variáveis de ambiente
+
+Todas estão em [`.env.example`](.env.example), com comentários. O `run setup` cria o `.env` e gera `JWT_SECRET`, `ENCRYPTION_KEY` e `POSTGRES_PASSWORD` aleatórios. **Nunca versione o `.env`.**
+
+| Variável | Uso |
+|---|---|
+| `NODE_ENV`, `LOG_LEVEL` | Ambiente e nível dos logs (JSON) |
+| `HOST`, `PORT` | Endereço da API |
+| `CORS_ORIGINS` | Origens do app autorizadas (separadas por vírgula) |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DB_HOST`, `DB_PORT` | Banco (ou `DATABASE_URL`) |
+| `JWT_SECRET` | Assinatura dos tokens de acesso |
+| `ENCRYPTION_KEY` | Chave AES-256 dos dados de saúde. **Guarde uma cópia segura**: sem ela, esses dados ficam ilegíveis |
+| `SMTP_HOST`, `SMTP_PORT`, `MAILPIT_*` | E-mail (Mailpit em desenvolvimento) |
+| `EXPO_PUBLIC_API_URL` | Endereço da API visto pelo app (vai para o build; nunca coloque segredos em `EXPO_PUBLIC_*`) |
+| `PUBLIC_URL`, `SITE_ADDRESS`, `WEB_BIND`, `WEB_PORT`, `WEB_HTTPS_PORT` | Produção (`run start` / VPS) |
+
+## Produção (VPS com Docker)
+
+1. Clone o repositório no servidor e crie o `.env` (permissão `600`) a partir do `.env.example`, com segredos fortes.
+2. Defina `NODE_ENV=production`, `PUBLIC_URL=https://seu.dominio`, `SITE_ADDRESS=seu.dominio`, `WEB_BIND=0.0.0.0`, `WEB_PORT=80` e `WEB_HTTPS_PORT=443`.
+3. Rode `./run start`. O Caddy obtém o certificado HTTPS sozinho.
+
+O guia completo (backup diário e atualização) entra na fase de Entrega.
+
+## Documentação do projeto
+
+- Especificação: [`.ohana/specs/`](.ohana/specs/)
+- Decisões (ADR): [`.ohana/decisoes.md`](.ohana/decisoes.md)
+- Plano técnico: [`.ohana/plano.md`](.ohana/plano.md)
+- Tarefas e andamento: [`.ohana/tarefas.md`](.ohana/tarefas.md)
+- Mudanças: [`CHANGELOG.md`](CHANGELOG.md)

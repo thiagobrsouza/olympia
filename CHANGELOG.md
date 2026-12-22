@@ -8,4 +8,4 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 ### Adicionado
 
 - Especificação, decisões (ADR), plano técnico e tarefas em `.ohana/`.
-- Fundação do projeto (em andamento).
+- Fundação: CLI `run`, monorepo (API Fastify, app Expo, pacote shared), PostgreSQL 18 com migrações, testes com cobertura mínima de 80%, Docker de desenvolvimento e produção, tela "olá mundo" ponta a ponta.

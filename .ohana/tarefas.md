@@ -13,7 +13,7 @@
 - [~] Fase 4: execução.
 - [ ] Fase 5: entrega.
 
-## Fase 1: Fundação ("esqueleto que anda")
+## Fase 1: Fundação ("esqueleto que anda") ✔ concluída em 2026-12-22, aguardando aprovação do responsável
 
 - [x] **T001** Repositório git: `git init` (branch `main`), `.gitignore`, `.gitattributes` (LF; CRLF só em `.cmd`), `.editorconfig`, `.nvmrc` (26), `README.md` inicial, `CHANGELOG.md`, remoto `origin`. · H: — · Dep: — · **Pronto quando:** `git status` limpo após o primeiro commit; `git remote -v` mostra o GitHub. ✔ Feito: git init (main), arquivos base, remoto origin; identidade local "Thiago Souza"; pasta do kit `ohana/` ignorada.
 - [x] **T002** CLI `run`: `scripts/run.mjs` + atalhos `run` e `run.cmd`; `help` (padrão), verificação de pré-requisitos (Node 26, Docker nativo **ou via WSL**), mensagens em português, saída ≠ 0 em erro. · Dep: T001 · **Pronto quando:** `.\run` e `.\run help` listam todos os comandos; comando desconhecido sai com código 1 e dica. ✔ Feito: `scripts/run.mjs` + `run`/`run.cmd`; help, pré-requisitos, Docker nativo ou via WSL; testado no PowerShell (help = 0, comando inválido = 1).
@@ -24,7 +24,7 @@
 - [x] **T007** `apps/app` esqueleto Expo SDK 58 + Expo Router + web; tokens de tema (03-design), fontes Inter/Poppins, `i18n/pt-BR.ts`, logo placeholder; tela inicial "olá mundo" que chama `/health` e mostra "API ok · banco ok"; Jest + jest-expo + RNTL com cobertura de 80%. · Dep: T003, T006 · **Pronto quando:** teste de tela passa; `run dev` abre a web mostrando o status vindo da API e do banco. ✔ Feito: Expo SDK 58 + Router + web, tokens com teste de contraste WCAG, Inter/Poppins, textos centralizados, logo placeholder via expo-image; tela chama `/health` e mostra "API ok · banco ok" (verificado no navegador). 18 testes, cobertura 100% linhas. React fixado por `overrides`; auditoria com exceções (ADR-031).
 - [x] **T008** Docker de produção: Dockerfile da API (multi-stage, não-root, healthcheck), Dockerfile web (build estático + Caddy), `compose.prod.yaml`, `deploy/Caddyfile`. · Dep: T006, T007 · **Pronto quando:** `run build` gera as imagens e `run start` sobe tudo; `http://localhost:8080/health` responde e a web abre em `http://localhost:8080`. ✔ Feito: imagens API (Node 26 alpine, não-root, migra e sobe, healthcheck) e web (export Expo + Caddy com cabeçalhos de segurança); `run build` e `run start` verificados, web e `/health` ok em http://localhost:8080. Imagens: API 379 MB, web 107 MB.
 - [x] **T009** CLI completa: `setup`, `start`, `dev`, `test`, `lint`, `build`, `stop`, `logs`, `format`, `db:migrate`, `db:seed`, `db:reset`; `.env.example` completo; `run test` = format check + lint + tipos + testes com cobertura + `npm audit`. · Dep: T002–T008 · **Pronto quando:** cada comando executado ao menos uma vez com sucesso nesta máquina (saídas no resumo da fase). ✔ Feito: os 14 comandos executados nesta máquina (help, setup, dev, start, stop, logs, test, lint, format, build, build:android, db:migrate, db:seed, db:reset); `run test` = Prettier + ESLint + tsc + testes com cobertura + auditoria com exceções (ADR-031).
-- [ ] **T010** Documentação da fundação: README (pré-requisitos, comandos, estrutura, variáveis), `erDiagram` copiado para `specs/06-dados.md`, caminho do logo na spec 04, ADR-029. · Dep: T009 · **Pronto quando:** README cobre todos os comandos da CLI.
+- [x] **T010** Documentação da fundação: README (pré-requisitos, comandos, estrutura, variáveis), `erDiagram` copiado para `specs/06-dados.md`, caminho do logo na spec 04, ADR-029. · Dep: T009 · **Pronto quando:** README cobre todos os comandos da CLI. ✔ Feito: README completo (pré-requisitos, WSL, comandos, endereços, testes, estrutura, variáveis, produção); erDiagram em `specs/06-dados.md`; caminho do logo na spec 04; ADR-029 a 031.
 
 ## Fase 2: Design system e casca de navegação (demonstrável: catálogo `/_design` e abas)
 
@@ -101,7 +101,7 @@
 
 ## Bloqueios e pendências do responsável
 
-1. ~~Docker~~: resolvido. Docker Engine no WSL (Ubuntu), acessado pela CLI via `wsl docker`.
+1. Docker: resolvido (Docker Engine no WSL, acessado via `wsl -e docker`). **Pendente:** desativar o desligamento por ociosidade do WSL em `%UserProfile%\.wslconfig` (ver README), senão o `run start` cai quando o terminal fecha.
 2. Credenciais OAuth do Google e SMTP de produção: necessárias só para produção (T047, T049).
 3. Autorizar o download da planilha pública da TACO (NEPA/UNICAMP): T026.
 4. Revisão jurídica dos Termos de Uso e da Política de Privacidade (rascunho na T021).

@@ -8,7 +8,7 @@ Não, vou gerar com o prompt do kit
 
 ## Caminho do logo no projeto
 
-assets/brand/logo.svg
+`apps/app/assets/brand/logo.svg` (o app empacota os assets a partir da sua pasta; hoje é um placeholder: substitua o arquivo mantendo o nome)
 
 ## Personalidade da marca
 
