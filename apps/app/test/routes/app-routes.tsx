@@ -32,6 +32,7 @@ import CheckInRoute from '../../app/profile/check-in';
 import HistoryRoute from '../../app/profile/history';
 import ProfilePrivacyRoute from '../../app/profile/privacy';
 import VerifyEmailRoute from '../../app/verify-email';
+import ConsentRoute from '../../app/consent';
 import { OfflineBanner } from '../../src/features/offline/OfflineBanner';
 import { SessionProvider, type Session } from '../../src/features/session/session';
 import type { ApiClient } from '../../src/lib/api';
@@ -52,6 +53,7 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     '(auth)/register': RegisterRoute,
     '(auth)/forgot': ForgotRoute,
     reset: ResetRoute,
+    consent: ConsentRoute,
     'onboarding/_layout': OnboardingLayout,
     'onboarding/profile': OnboardingProfileScreen,
     'onboarding/goal': OnboardingGoalScreen,

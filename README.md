@@ -129,6 +129,16 @@ Todas estão em [`.env.example`](.env.example), com comentários. O `run setup` 
 | `SMTP_HOST`, `SMTP_PORT`, `MAILPIT_*` | E-mail (Mailpit em desenvolvimento) |
 | `EXPO_PUBLIC_API_URL` | Endereço da API visto pelo app (vai para o build; nunca coloque segredos em `EXPO_PUBLIC_*`) |
 | `PUBLIC_URL`, `SITE_ADDRESS`, `WEB_BIND`, `WEB_PORT`, `WEB_HTTPS_PORT` | Produção (`run start` / VPS) |
+| `GOOGLE_CLIENT_IDS`, `EXPO_PUBLIC_GOOGLE_*_CLIENT_ID` | Entrar com Google (opcional; veja abaixo) |
+
+### Entrar com Google (opcional)
+
+Sem Client ID, o botão "Entrar com Google" avisa que não está disponível e o resto funciona normalmente. Para ligar (gratuito):
+
+1. No [Google Cloud Console](https://console.cloud.google.com/apis/credentials), crie um projeto e configure a tela de consentimento OAuth (tipo "Externo", escopos `openid`, `email` e `profile`).
+2. Crie um **ID do cliente OAuth** do tipo **Aplicativo da Web**. Em "Origens JavaScript autorizadas" e "URIs de redirecionamento autorizados", coloque o endereço do app (dev: `http://localhost:8081`; produção: o `PUBLIC_URL`).
+3. Para o APK, crie também um ID do tipo **Android**, com o pacote do app e a impressão digital SHA-1 da chave de assinatura.
+4. No `.env`: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` e `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` com os IDs, e `GOOGLE_CLIENT_IDS` com todos eles separados por vírgula (a API só aceita tokens emitidos para esses IDs). Reinicie o `run dev`.
 
 ## Produção (VPS com Docker)
 

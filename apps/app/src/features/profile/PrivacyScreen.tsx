@@ -10,6 +10,7 @@ import { colors, space } from '../../theme';
 import { Button, Card, ErrorState, Loading, PageHeader, Text, TextField, useToast } from '../../ui';
 import { FormAlert } from '../auth/AuthLayout';
 import { errorMessage } from '../auth/form';
+import { GoogleButton } from '../auth/google';
 import { useSession } from '../session/session';
 import { formatBrDate } from './format';
 
@@ -81,14 +82,17 @@ export function PrivacyScreen() {
             fullWidth
           />
         </Card>
-        <DeleteAccount />
+        <DeleteAccount withPassword={state.status !== 'ready' || state.me.hasPassword} />
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-/** Excluir a conta (H17): mostra o que será apagado e confirma com a senha. */
-function DeleteAccount() {
+/**
+ * Excluir a conta (H17): mostra o que será apagado e confirma com a senha, ou com um novo
+ * login no Google quando a conta não tem senha.
+ */
+function DeleteAccount({ withPassword }: { withPassword: boolean }) {
   const { client, setSession } = useSession();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -105,14 +109,18 @@ function DeleteAccount() {
       return;
     }
     setError(undefined);
+    await remove({ password: parsed.data.password });
+  }
+
+  async function remove(confirmation: { password: string } | { googleIdToken: string }) {
     setBusy(true);
     try {
-      await client.deleteAccount(parsed.data.password);
+      await client.deleteAccount(confirmation);
       toast.show(t.deleted);
       setSession({ status: 'signedOut' });
     } catch (failure) {
       // Senha errada fica no campo; o resto, num aviso geral.
-      if (failure instanceof ApiError && failure.code === 'wrong_password') {
+      if (failure instanceof ApiError && failure.code === 'wrong_password' && withPassword) {
         setError(failure.detail);
       } else {
         setAlert(errorMessage(failure));
@@ -138,17 +146,30 @@ function DeleteAccount() {
             <Text key={item}>{`• ${item}`}</Text>
           ))}
           <Text variant="caption">{t.backups}</Text>
-          <TextField
-            label={t.password}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoComplete="current-password"
-            error={error}
-            required
-          />
+          {withPassword ? (
+            <TextField
+              label={t.password}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoComplete="current-password"
+              error={error}
+              required
+            />
+          ) : (
+            <Text>{messages.google.deleteHint}</Text>
+          )}
           {alert && <FormAlert tone="danger" message={alert} />}
-          <Button label={t.confirm} variant="danger" onPress={confirm} loading={busy} fullWidth />
+          {withPassword ? (
+            <Button label={t.confirm} variant="danger" onPress={confirm} loading={busy} fullWidth />
+          ) : (
+            <GoogleButton
+              label={messages.google.confirmDelete}
+              variant="danger"
+              onIdToken={(googleIdToken) => remove({ googleIdToken })}
+              onError={setAlert}
+            />
+          )}
           <Button
             label={t.cancel}
             variant="ghost"

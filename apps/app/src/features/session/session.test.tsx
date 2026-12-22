@@ -29,6 +29,18 @@ describe('resolveRedirect (guarda de rota)', () => {
     expect(resolveRedirect(signedIn('done'), 'onboarding')).toBe('/');
   });
 
+  it('sem os aceites vigentes (Google): só a tela de aceites; com eles, ela some', () => {
+    const pending: Session = {
+      status: 'signedIn',
+      user: { ...(signedIn('done') as { user: object }).user, needsConsent: true } as never,
+    };
+    expect(resolveRedirect(pending, 'consent')).toBeNull();
+    expect(resolveRedirect(pending, 'app')).toBe('/consent');
+    expect(resolveRedirect(pending, 'onboarding')).toBe('/consent');
+    expect(resolveRedirect(signedIn('goal'), 'consent')).toBe('/onboarding/goal');
+    expect(resolveRedirect(signedIn('done'), 'consent')).toBe('/');
+  });
+
   it('enquanto carrega, não redireciona', () => {
     expect(resolveRedirect({ status: 'loading' }, 'app')).toBeNull();
   });

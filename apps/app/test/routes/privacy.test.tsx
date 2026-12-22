@@ -47,7 +47,7 @@ describe('Privacidade (H17)', () => {
 
     await user.type(screen.getByLabelText('Sua senha, para confirmar'), 'senha-forte-1');
     await user.press(screen.getByRole('button', { name: 'Excluir definitivamente' }));
-    expect(client.deleteAccount).toHaveBeenCalledWith('senha-forte-1');
+    expect(client.deleteAccount).toHaveBeenCalledWith({ password: 'senha-forte-1' });
     expect(await screen.findByText('Sua conta foi excluída.')).toBeOnTheScreen();
     expect(await screen.findByRole('header', { name: 'Entrar' })).toBeOnTheScreen();
   });

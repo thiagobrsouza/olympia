@@ -1,6 +1,7 @@
 // Cliente HTTP fino da API (ADR-006). Token de acesso só em memória; refresh token no
 // SecureStore (nativo) ou em cookie HttpOnly (web). Renova sozinho quando recebe 401.
 import type {
+  ConsentInput,
   ActivityLevel,
   FoodCategory,
   FoodInput,
@@ -66,6 +67,8 @@ export interface Me {
   name: string;
   email: string;
   emailVerified: boolean;
+  /** false: conta só com Google (confirma a exclusão com o Google). */
+  hasPassword: boolean;
   onboardingStep: OnboardingStep;
   consents: { kind: 'terms' | 'health_data'; version: string; acceptedAt: string }[];
 }
@@ -436,9 +439,26 @@ export function createApiClient({
 
     me: () => request<Me>('/me'),
 
-    /** Exclui a conta de vez (H17) e apaga a sessão local. */
-    async deleteAccount(password: string): Promise<void> {
-      await request<void>('/me', { method: 'DELETE', body: { password } });
+    /** Entra com o ID token do Google (H04). `needsConsent`: falta aceitar os termos. */
+    async googleSignIn(idToken: string): Promise<{ needsConsent: boolean }> {
+      const result = await request<SessionTokens & { needsConsent: boolean }>('/auth/google', {
+        method: 'POST',
+        body: { idToken },
+        auth: false,
+      });
+      await keep(result);
+      return { needsConsent: result.needsConsent };
+    },
+
+    /** Aceite versionado dos termos (ADR-017). */
+    acceptConsent: (input: ConsentInput) =>
+      request<void>('/me/consents', { method: 'POST', body: input }),
+
+    /** Exclui a conta de vez (H17) e apaga a sessão local. Sem senha: novo login no Google. */
+    async deleteAccount(
+      confirmation: { password: string } | { googleIdToken: string },
+    ): Promise<void> {
+      await request<void>('/me', { method: 'DELETE', body: confirmation });
       await forget();
     },
 

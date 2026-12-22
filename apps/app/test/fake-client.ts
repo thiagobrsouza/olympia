@@ -1,4 +1,4 @@
-import { todayInSaoPaulo } from '@olympia/shared';
+import { TERMS_VERSION, todayInSaoPaulo } from '@olympia/shared';
 import type {
   ApiClient,
   CheckIn,
@@ -19,8 +19,13 @@ export const fakeMe = (overrides: Partial<Me> = {}): Me => ({
   name: 'Ana Souza',
   email: 'ana@exemplo.com',
   emailVerified: true,
+  hasPassword: true,
   onboardingStep: 'profile',
-  consents: [],
+  // Termos vigentes aceitos no cadastro.
+  consents: [
+    { kind: 'terms', version: TERMS_VERSION, acceptedAt: '2026-12-22T15:00:00.000Z' },
+    { kind: 'health_data', version: TERMS_VERSION, acceptedAt: '2026-12-22T15:00:00.000Z' },
+  ],
   ...overrides,
 });
 
@@ -220,6 +225,8 @@ export function createFakeClient(overrides: Partial<Record<keyof ApiClient, jest
     deleteMealTemplate: jest.fn().mockResolvedValue(undefined),
     logMealTemplate: jest.fn().mockResolvedValue('sent'),
     deleteAccount: jest.fn().mockResolvedValue(undefined),
+    googleSignIn: jest.fn().mockResolvedValue({ needsConsent: false }),
+    acceptConsent: jest.fn().mockResolvedValue(undefined),
     listCheckIns: jest.fn().mockResolvedValue([fakeCheckIn()]),
     getCheckIn: jest.fn().mockResolvedValue(fakeCheckIn()),
     createCheckIn: jest

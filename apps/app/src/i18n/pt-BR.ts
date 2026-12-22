@@ -334,6 +334,20 @@ export const messages = {
     noWater: 'Nenhum registro de água neste dia.',
     deleteWater: (ml: string) => `Excluir ${ml} ml`,
   },
+  google: {
+    signIn: 'Entrar com Google',
+    or: 'ou',
+    failed: 'Não deu para entrar com o Google.',
+    unavailable: 'Entrar com o Google ainda não está disponível. Use e-mail e senha.',
+    confirmDelete: 'Confirmar com Google',
+    deleteHint: 'Sua conta entra com o Google: confirme entrando de novo com a mesma conta Google.',
+  },
+  consent: {
+    title: 'Antes de começar',
+    subtitle: 'Para usar o Olympia, confirme sua idade e aceite os termos.',
+    submit: 'Continuar',
+    signOut: 'Sair',
+  },
   offline: {
     banner: 'Você está offline',
     bannerPending: (count: number) =>

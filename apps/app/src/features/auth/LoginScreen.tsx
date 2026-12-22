@@ -3,17 +3,18 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { messages } from '../../i18n/pt-BR';
 import { ApiError } from '../../lib/api';
-import { Button, TextField } from '../../ui';
+import { Button, Text, TextField } from '../../ui';
 import { useSession } from '../session/session';
 import { AuthLayout, FormAlert } from './AuthLayout';
 import { errorMessage, zodFieldErrors, type FieldErrors } from './form';
+import { GoogleButton } from './google';
 
 const t = messages.auth;
 
 /** Entrar com e-mail e senha (H02). A guarda de rota leva ao onboarding ou ao Início. */
 export function LoginScreen() {
   const router = useRouter();
-  const { signIn, client } = useSession();
+  const { signIn, signInWithGoogle, client } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -74,6 +75,26 @@ export function LoginScreen() {
       {alert && <FormAlert tone={alert.tone} message={alert.message} />}
       {unverified && <Button label={t.resend} variant="secondary" onPress={resend} fullWidth />}
       <Button label={t.signIn} onPress={submit} loading={loading} fullWidth />
+      <Text variant="caption" style={{ textAlign: 'center' }}>
+        {messages.google.or}
+      </Text>
+      <GoogleButton
+        label={messages.google.signIn}
+        onIdToken={async (idToken) => {
+          setAlert(null);
+          try {
+            await signInWithGoogle(idToken);
+          } catch (error) {
+            // Recusa da API vem com a mensagem dela; o resto é "não deu" (H04).
+            setAlert({
+              tone: 'danger',
+              message:
+                error instanceof ApiError && !error.isNetwork ? error.detail : errorMessage(error),
+            });
+          }
+        }}
+        onError={(message) => setAlert({ tone: 'danger', message })}
+      />
       <Button
         label={t.forgotLink}
         variant="ghost"
