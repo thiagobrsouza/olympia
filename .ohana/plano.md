@@ -326,10 +326,11 @@ Base `/api/v1`. JSON em UTF-8. Datas de dia em `YYYY-MM-DD` (o app converte para
 | PUT | `/profile` 🔒 | `{sex, birthDate, heightCm, activityLevel, goal, weightKg?}` (peso só no 1º preenchimento: vira check-in) | perfil + metas recalculadas | 400 (inclui menor de 18) |
 | PUT | `/profile/targets` 🔒 | `{kcal, proteinG, carbsG, fatG, waterMl, confirmBelowBmr?}` | metas (modo `manual`) | 400, 422 se abaixo da TMB sem confirmação |
 | POST | `/profile/targets/auto` 🔒 | — | metas recalculadas (modo `auto`) | — |
-| GET | `/check-ins` 🔒 | — | lista com variações (anterior e primeiro) | — |
-| POST | `/check-ins` 🔒 | `{date, weightKg, activityLevel?, measurements?}` | `201` check-in + metas | 400 |
-| PATCH | `/check-ins/:id` 🔒 | campos parciais | check-in | 400, 404 |
-| DELETE | `/check-ins/:id` 🔒 | — | `204` | 404, 409 (o primeiro não pode) |
+| GET | `/check-ins` 🔒 | — | lista do mais recente, com `isFirst`, `sincePrevious` e `sinceFirst` (peso e cada medida) | — |
+| GET | `/check-ins/:id` 🔒 | — | check-in | 404 |
+| POST | `/check-ins` 🔒 | `{date?, weightKg, activityLevel?, measurements?}` (data até hoje) | `201 {checkIn, profile}` (perfil com metas recalculadas; o nível de atividade do check-in mais recente vira o do perfil) | 400, 409 `profile_required` |
+| PATCH | `/check-ins/:id` 🔒 | campos parciais (medidas enviadas substituem as anteriores) | `{checkIn, profile}` | 400, 404 |
+| DELETE | `/check-ins/:id` 🔒 | — | `204` | 404, 409 `first_check_in` |
 
 ### Alimentos e refeições padrão (H07, H08, H10)
 

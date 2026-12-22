@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  checkInDeltas,
   checkInInputSchema,
+  checkInPatchSchema,
   isoDateSchema,
   measurementsSchema,
   profileInputSchema,
@@ -97,5 +99,27 @@ describe('checkInInputSchema (H16)', () => {
 
   it('exige o peso', () => {
     expect(firstMessage(checkInInputSchema.safeParse({}))).toBe('Informe um número.');
+  });
+});
+
+describe('check-in: data, edição e variações (H15, H16)', () => {
+  const tomorrow = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+
+  it('recusa data futura e aceita edição parcial', () => {
+    expect(firstMessage(checkInInputSchema.safeParse({ weightKg: 80, date: tomorrow }))).toBe(
+      'Escolha hoje ou um dia anterior.',
+    );
+    expect(checkInPatchSchema.safeParse({}).success).toBe(true);
+    expect(firstMessage(checkInPatchSchema.safeParse({ measurements: { bodyFatPct: 80 } }))).toBe(
+      'Use um valor entre 2 e 70 %.',
+    );
+  });
+
+  it('variações só do que existe nos dois, com 1 casa', () => {
+    const first = { weightKg: 82.4, measurements: { waistCm: 90, hipCm: 100 } };
+    const now = { weightKg: 80, measurements: { waistCm: 87.55, chestCm: 100 } };
+    expect(checkInDeltas(now, first)).toEqual({ weightKg: -2.4, waistCm: -2.5 });
+    expect(checkInDeltas({ weightKg: 80, measurements: null }, first)).toEqual({ weightKg: -2.4 });
+    expect(checkInDeltas(now, null)).toEqual({});
   });
 });

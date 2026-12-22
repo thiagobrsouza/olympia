@@ -145,6 +145,9 @@ export function createProfileService({ database, cipher, today = todayInSaoPaulo
   }
 
   return {
+    /** Recalcula as metas automáticas depois de um check-in (H16). */
+    refreshTargets: refreshAutoTargets,
+
     async onboardingStep(userId: string): Promise<OnboardingStep> {
       const [row] = await db
         .select({ step: profiles.onboardingStep })

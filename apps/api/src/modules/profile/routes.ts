@@ -22,7 +22,7 @@ const targetsResponse = z.object({
   fatG: z.number(),
   waterMl: z.number(),
 });
-const profileResponse = z.object({
+export const profileResponse = z.object({
   sex: z.enum(BIOLOGICAL_SEXES),
   birthDate: z.string(),
   heightCm: z.number(),

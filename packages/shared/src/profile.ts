@@ -99,11 +99,57 @@ export const targetsInputSchema = z.object({
 });
 export type TargetsInput = z.infer<typeof targetsInputSchema>;
 
+/** Data do check-in: hoje ou antes (fuso de São Paulo). */
+const checkInDateSchema = isoDateSchema.refine((value) => value <= todayInSaoPaulo(), {
+  error: 'Escolha hoje ou um dia anterior.',
+});
+
 /** Check-in (H15, H16): só o peso é obrigatório. */
 export const checkInInputSchema = z.object({
-  date: isoDateSchema.optional(),
+  date: checkInDateSchema.optional(),
   weightKg: weightSchema,
   activityLevel: activityLevelSchema.optional(),
   measurements: measurementsSchema.optional(),
 });
 export type CheckInInput = z.infer<typeof checkInInputSchema>;
+
+/** Editar um check-in (H16): campos parciais; medidas enviadas substituem as anteriores. */
+export const checkInPatchSchema = z.object({
+  date: checkInDateSchema.optional(),
+  weightKg: weightSchema.optional(),
+  activityLevel: activityLevelSchema.optional(),
+  measurements: measurementsSchema.optional(),
+});
+export type CheckInPatch = z.infer<typeof checkInPatchSchema>;
+
+/** Valores comparáveis de um check-in: peso e cada medida. */
+export type CheckInMetric = 'weightKg' | keyof Measurements;
+export const CHECK_IN_METRICS: CheckInMetric[] = ['weightKg', ...MEASUREMENT_KEYS];
+
+export interface CheckInValues {
+  weightKg: number;
+  measurements: Measurements | null;
+}
+
+const metricOf = (values: CheckInValues, metric: CheckInMetric) =>
+  metric === 'weightKg' ? values.weightKg : (values.measurements?.[metric] ?? null);
+
+/**
+ * Variação de cada valor em relação a outro check-in (H16), com 1 casa decimal.
+ * Só aparece o que existe nos dois.
+ */
+export function checkInDeltas(
+  current: CheckInValues,
+  base: CheckInValues | null,
+): Partial<Record<CheckInMetric, number>> {
+  if (!base) return {};
+  const deltas: Partial<Record<CheckInMetric, number>> = {};
+  for (const metric of CHECK_IN_METRICS) {
+    const now = metricOf(current, metric);
+    const before = metricOf(base, metric);
+    if (now !== null && now !== undefined && before !== null && before !== undefined) {
+      deltas[metric] = Math.round((now - before) * 10) / 10;
+    }
+  }
+  return deltas;
+}

@@ -26,6 +26,8 @@ import { createMealTemplatesService } from './modules/meal-templates/service.ts'
 import { createFoodsService } from './modules/foods/service.ts';
 import { profileRoutes } from './modules/profile/routes.ts';
 import { createProfileService } from './modules/profile/service.ts';
+import { checkInsRoutes } from './modules/check-ins/routes.ts';
+import { createCheckInsService } from './modules/check-ins/service.ts';
 import { trainingRoutes } from './modules/training/routes.ts';
 import { createTrainingService } from './modules/training/service.ts';
 import { healthRoutes } from './modules/health/routes.ts';
@@ -155,11 +157,11 @@ export async function buildApp({ config, database, logger, mailer }: AppDependen
   await app.register(authRoutes({ auth, accessTokens, corsOrigins: config.corsOrigins }), {
     prefix: '/api/v1',
   });
-  const profile = createProfileService({
-    database,
-    cipher: createFieldCipher(config.encryptionKey),
-  });
+  const cipher = createFieldCipher(config.encryptionKey);
+  const profile = createProfileService({ database, cipher });
   await app.register(profileRoutes({ profile, accessTokens }), { prefix: '/api/v1' });
+  const checkIns = createCheckInsService({ database, cipher, profile });
+  await app.register(checkInsRoutes({ checkIns, accessTokens }), { prefix: '/api/v1' });
   await app.register(foodsRoutes({ foods: createFoodsService({ database }), accessTokens }), {
     prefix: '/api/v1',
   });

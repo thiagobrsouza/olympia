@@ -162,6 +162,24 @@ const ISOLATION_CASES: IsolationCase[] = [
       { method: 'DELETE', url: '/api/v1/workouts/:id' },
     ],
   },
+  {
+    resource: 'check-in',
+    create: async (ctx, owner) => {
+      await ownerExercise(ctx, owner);
+      const response = await ctx.app.inject({
+        method: 'POST',
+        url: '/api/v1/check-ins',
+        headers: bearer(owner.accessToken),
+        payload: { weightKg: 59 },
+      });
+      return response.json().checkIn.id;
+    },
+    routes: [
+      { method: 'GET', url: '/api/v1/check-ins/:id' },
+      { method: 'PATCH', url: '/api/v1/check-ins/:id', payload: { weightKg: 58 } },
+      { method: 'DELETE', url: '/api/v1/check-ins/:id' },
+    ],
+  },
 ];
 
 let ctx: TestContext;

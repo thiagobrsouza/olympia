@@ -67,7 +67,7 @@
 - [x] **T035** App: Início (anel, saldo, macros, água com atalhos e desfazer, refeições do dia, seletor de data), modais Registrar alimento e Registrar água. · H09, H11, H12 · Dep: T029, T034 · **Pronto quando:** testes de tela com estados vazio, erro e preenchido. ✔ Feito: Início com seletor de data (até hoje), anel de kcal, saldo (meta + treinos − consumido), barras de macros, água com atalhos +200/+300/+500, "Desfazer" e "Outro valor", refeições do dia (tocar edita; "+" por refeição), treinos do dia (vazio até a fase 7), botão "Registrar"; `/log/food` (busca, quantidade em g/ml ou porções, refeição, data, prévia, editar/excluir, alimento removido usa a cópia) e `/log/water` (atalhos, valor livre, lista do dia); ID gerado no app (expo-crypto); 19 testes de tela. O indicador "API ok · banco ok" da Fundação saiu: o painel agora prova o caminho tela → API → banco.
 - [x] **T036** App: Minhas refeições (criar, editar, registrar). · H10 · Dep: T033, T035 · **Pronto quando:** testes de tela. ✔ Feito: aba "Minhas refeições" em Alimentos (total de kcal, selo "Revisar"), `/foods/meals/[id]` (nome, alimentos pela mesma busca do registro, quantidades, total ao vivo, salvar, excluir) e "Registrar refeição" com refeição e data (IDs do app; mudança pendente ou alimento removido bloqueiam até salvar/tirar); 8 testes de tela.
 
-## Fase 7: Exercícios e treinos (demonstrável: registrar treino e ver gasto no saldo)
+## Fase 7: Exercícios e treinos (demonstrável: registrar treino e ver gasto no saldo) ✔ concluída e aprovada em 2026-12-22
 
 - [x] **T037** Migrações `exercises`, `workouts`, `workout_exercises`, `workout_sets` + lista fixa de sugestões (MET do Compendium). · H13, H14 · Dep: T023 · **Pronto quando:** migração testada. ✔ Migração `0006_training` (nome, tipo e MET copiados no treino); 15 sugestões do Compendium 2024 com código (ADR-034).
 - [x] **T038** API de exercícios (CRUD, sugestões, histórico de cargas). · H13, H14 · Dep: T037 · **Pronto quando:** critérios da H13 testados + isolamento. ✔ CRUD, `/suggestions`, `/:id/history` (30 treinos mais recentes); isolamento de exercício e treino.
@@ -76,7 +76,7 @@
 
 ## Fase 8: Check-in, evolução e privacidade (demonstrável: check-in, gráfico de evolução, excluir conta)
 
-- [ ] **T041** API de check-ins (CRUD, variações, recálculo de metas, primeiro não pode ser excluído). · H15, H16 · Dep: T024 · **Pronto quando:** critérios da H15/H16 testados.
+- [x] **T041** API de check-ins (CRUD, variações, recálculo de metas, primeiro não pode ser excluído). · H15, H16 · Dep: T024 · **Pronto quando:** critérios da H15/H16 testados. ✔ CRUD com variações (anterior e primeiro), metas automáticas recalculadas, atividade do mais recente vai para o perfil, primeiro só editável; isolamento e cifragem testados.
 - [ ] **T042** App: Check-in, Histórico e evolução (gráfico de peso), aviso de 30 dias no Início e no Perfil. · H15, H16 · Dep: T041, T035 · **Pronto quando:** testes de tela.
 - [ ] **T043** API `DELETE /me` (confirmação, cascata, e-mail) + `POST /me/consents`. · H17 · Dep: T018 · **Pronto quando:** teste prova que nenhuma linha do usuário sobra em nenhuma tabela.
 - [ ] **T044** App: Perfil, Privacidade e excluir conta. · H17 · Dep: T043, T042 · **Pronto quando:** testes de tela.
