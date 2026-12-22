@@ -62,12 +62,21 @@ Linux/macOS:
 | `lint` | Linter (ESLint) e checagem de tipos (TypeScript). |
 | `format` | Formata o código com o Prettier. |
 | `build` | Gera a web estática e as imagens Docker de produção. |
-| `build:android` | Gera o APK Android localmente (precisa de Android SDK e JDK). |
+| `build:android` | Gera o APK Android em `dist/` (precisa de JDK 17+ e Android SDK; veja abaixo). |
 | `db:migrate` | Aplica as migrações do banco. |
 | `db:seed` | Carrega o catálogo oficial (TACO) e os dados de exemplo (só em desenvolvimento). |
 | `db:reset` | Apaga e recria o banco **local** do zero (pede confirmação; `--yes` para pular). |
 
 Todo comando sai com código diferente de zero quando algo falha.
+
+### APK Android
+
+`run build:android` gera `dist/olympia-<versão>.apk` com `expo prebuild` e Gradle, na sua máquina e de graça (ADR-028). Antes, ele confere o JDK (17 ou mais novo, pelo `JAVA_HOME` ou pelo `PATH`) e o Android SDK (`ANDROID_HOME` ou a pasta padrão do Android Studio) e, se faltar algo, diz o que instalar.
+
+- O APK leva embutido o endereço da API: defina `PUBLIC_URL` no `.env` com o endereço público (ou o IP da sua rede, para testar com a API do computador).
+- Para entrar com Google no APK, defina também `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`.
+- O APK sai assinado com a chave de depuração do Android: serve para instalar manualmente. Publicar na Play Store exige uma chave própria e a conta de desenvolvedor (custo, ADR-028).
+- Para instalar: copie o arquivo para o celular e abra (permita "instalar apps desconhecidos").
 
 ## Endereços em desenvolvimento
 

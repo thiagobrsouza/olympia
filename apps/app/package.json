@@ -9,8 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "build": "expo export --platform web --output-dir dist",
-    "build:android": "expo prebuild --platform android --no-install && cd android && gradlew assembleRelease"
+    "build": "expo export --platform web --output-dir dist"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.3",

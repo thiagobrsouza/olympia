@@ -4,7 +4,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
@@ -342,18 +342,8 @@ const commands = {
     },
   },
   'build:android': {
-    description: 'Gera o APK Android localmente (precisa de Android SDK e JDK).',
-    run: () => {
-      const javaOk = probe('java', ['-version']).ok;
-      const sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
-      if (!javaOk || !sdk) {
-        throw new CliError(
-          'Para gerar o APK é preciso o JDK 17+ e o Android SDK.',
-          'Instale o Android Studio (gratuito), defina ANDROID_HOME e confira com "java -version".',
-        );
-      }
-      npm(['run', 'build:android', '-w', '@olympia/app']);
-    },
+    description: 'Gera o APK Android localmente em dist/ (precisa de JDK 17+ e Android SDK).',
+    run: () => buildAndroid(),
   },
   'db:migrate': {
     description: 'Aplica as migrações do banco.',
@@ -389,6 +379,98 @@ const commands = {
     },
   },
 };
+
+// ---------------------------------------------------------------------------
+// APK Android local (ADR-028): expo prebuild + Gradle, gratuito
+// ---------------------------------------------------------------------------
+
+const MIN_JDK = 17;
+
+/** Versão principal do Java (JAVA_HOME primeiro, como o Gradle faz), ou null. */
+function javaMajor() {
+  const javaHome = process.env.JAVA_HOME;
+  const cmd = javaHome ? join(javaHome, 'bin', IS_WINDOWS ? 'java.exe' : 'java') : 'java';
+  const result = spawnSync(cmd, ['-version'], { encoding: 'utf8', shell: !javaHome && IS_WINDOWS });
+  const match = `${result.stderr ?? ''}${result.stdout ?? ''}`.match(/version "(\d+)(?:\.(\d+))?/);
+  if (!match) return null;
+  return match[1] === '1' ? Number(match[2]) : Number(match[1]);
+}
+
+/** Pasta do Android SDK: variável de ambiente ou o lugar padrão do Android Studio. */
+function androidSdk() {
+  const home = process.env.USERPROFILE ?? process.env.HOME ?? '';
+  const candidates = [
+    process.env.ANDROID_HOME,
+    process.env.ANDROID_SDK_ROOT,
+    IS_WINDOWS && process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Android', 'Sdk'),
+    process.platform === 'darwin' && join(home, 'Library', 'Android', 'sdk'),
+    join(home, 'Android', 'Sdk'),
+  ];
+  return candidates.find((dir) => dir && existsSync(join(dir, 'platform-tools'))) ?? null;
+}
+
+function buildAndroid() {
+  step('Conferindo JDK e Android SDK');
+  const java = javaMajor();
+  const sdk = androidSdk();
+  const missing = [];
+  if (java === null) missing.push(`JDK ${MIN_JDK} ou mais novo (nenhum Java encontrado)`);
+  else if (java < MIN_JDK)
+    missing.push(
+      `JDK ${MIN_JDK} ou mais novo (encontrado: Java ${java}; aponte JAVA_HOME para o JDK novo)`,
+    );
+  if (!sdk) missing.push('Android SDK (com platform-tools)');
+  if (missing.length > 0) {
+    throw new CliError(
+      `Para gerar o APK falta instalar:\n${missing.map((item) => `  - ${item}`).join('\n')}`,
+      [
+        'Tudo gratuito:',
+        '  1. Android Studio (traz o SDK e um JDK): https://developer.android.com/studio',
+        '     Na primeira abertura, deixe instalar o "Android SDK" e o "Android SDK Platform-Tools".',
+        `  2. Se o Java do PATH for antigo, defina JAVA_HOME com o JDK do Android Studio`,
+        IS_WINDOWS
+          ? '     (ex.: C:\\Program Files\\Android\\Android Studio\\jbr) ou instale o Temurin 17: https://adoptium.net'
+          : '     (ex.: /opt/android-studio/jbr) ou instale o Temurin 17: https://adoptium.net',
+        '  3. Se o SDK não estiver no lugar padrão, defina ANDROID_HOME com a pasta dele.',
+        '  Depois, rode "run build:android" de novo.',
+      ].join('\n'),
+    );
+  }
+  ok(`JDK ${java} e Android SDK em ${sdk}`);
+
+  // O APK leva o endereço da API embutido: precisa ser o público, não localhost.
+  const envPath = join(ROOT, '.env');
+  if (existsSync(envPath)) process.loadEnvFile(envPath);
+  const apiUrl =
+    process.env.PUBLIC_URL || process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
+  if (/localhost|127\.0\.0\.1/.test(apiUrl)) {
+    warn(
+      `O APK vai procurar a API em ${apiUrl}, que no celular não é o seu computador. Defina PUBLIC_URL no .env com o endereço público (ou o IP da sua rede para testar).`,
+    );
+  }
+
+  const appDir = join(ROOT, 'apps', 'app');
+  const env = { ANDROID_HOME: sdk, EXPO_PUBLIC_API_URL: apiUrl, NODE_ENV: 'production' };
+  step('Gerando o projeto Android (expo prebuild)');
+  exec('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install'], { cwd: appDir, env });
+  step('Compilando o APK (Gradle; a primeira vez demora)');
+  const androidDir = join(appDir, 'android');
+  exec(IS_WINDOWS ? 'gradlew.bat' : './gradlew', ['assembleRelease'], {
+    cwd: androidDir,
+    env,
+    hint: 'Veja o erro do Gradle acima. Um "run build:android" de novo costuma resolver falhas de download.',
+  });
+
+  const version = JSON.parse(readFileSync(join(appDir, 'app.json'), 'utf8')).expo.version;
+  const apk = join(androidDir, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
+  const target = join(ROOT, 'dist', `olympia-${version}.apk`);
+  mkdirSync(join(ROOT, 'dist'), { recursive: true });
+  copyFileSync(apk, target);
+  ok(`APK pronto: ${target}`);
+  console.log(
+    'Para instalar: copie para o celular e abra (permita "instalar apps desconhecidos").',
+  );
+}
 
 function printHelp() {
   const usage = IS_WINDOWS ? '.\\run <comando>' : './run <comando>';

@@ -12,6 +12,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ### Adicionado
 
+- `run build:android` confere JDK 17+ e Android SDK, explica o que falta instalar e gera o APK em `dist/`.
 - Produção: backup diário do banco com rotação de 7 dias, guia de instalação, atualização e restauração no README, e imagem da API menor (sem os pacotes do app).
 
 - Especificação, decisões (ADR), plano técnico e tarefas em `.ohana/`.
