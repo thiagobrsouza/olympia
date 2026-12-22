@@ -1,6 +1,7 @@
 import { todayInSaoPaulo } from '@olympia/shared';
 import type {
   ApiClient,
+  CheckIn,
   Dashboard,
   Exercise,
   Workout,
@@ -115,6 +116,18 @@ export const fakeDashboard = (overrides: Partial<Dashboard> = {}): Dashboard => 
 });
 
 /** Refeição padrão: ovo + arroz. */
+export const fakeCheckIn = (overrides: Partial<CheckIn> = {}): CheckIn => ({
+  id: '88888888-8888-4888-8888-888888888888',
+  date: todayInSaoPaulo(),
+  weightKg: 80,
+  activityLevel: 'moderate',
+  measurements: null,
+  isFirst: true,
+  sincePrevious: {},
+  sinceFirst: {},
+  ...overrides,
+});
+
 export const fakeExercise = (overrides: Partial<Exercise> = {}): Exercise => ({
   id: '55555555-5555-4555-8555-555555555555',
   name: 'Supino reto',
@@ -203,6 +216,13 @@ export function createFakeClient(overrides: Partial<Record<keyof ApiClient, jest
     updateMealTemplate: jest.fn().mockResolvedValue(fakeMealTemplate()),
     deleteMealTemplate: jest.fn().mockResolvedValue(undefined),
     logMealTemplate: jest.fn().mockResolvedValue({ foodLogs: [fakeFoodLog()] }),
+    listCheckIns: jest.fn().mockResolvedValue([fakeCheckIn()]),
+    getCheckIn: jest.fn().mockResolvedValue(fakeCheckIn()),
+    createCheckIn: jest
+      .fn()
+      .mockResolvedValue({ checkIn: fakeCheckIn({ isFirst: false }), profile: fakeProfile() }),
+    updateCheckIn: jest.fn().mockResolvedValue({ checkIn: fakeCheckIn(), profile: fakeProfile() }),
+    deleteCheckIn: jest.fn().mockResolvedValue(undefined),
     listExercises: jest.fn().mockResolvedValue([]),
     exerciseSuggestions: jest.fn().mockResolvedValue([
       { name: 'Corrida a cerca de 8 km/h', type: 'cardio', met: 8.5, compendiumCode: '12030' },

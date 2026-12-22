@@ -1,18 +1,19 @@
 import { useRouter } from 'expo-router';
-import { LogOut, SlidersHorizontal } from 'lucide-react-native';
+import { History, LogOut, Scale, SlidersHorizontal } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { messages } from '../../i18n/pt-BR';
 import { colors, space } from '../../theme';
 import { Button, Card, PageHeader, Text } from '../../ui';
+import { CheckInBanner } from '../check-in/CheckInBanner';
 import { useSession } from '../session/session';
 import { formatNumber } from './format';
 import { useProfile } from './useProfile';
 
 const t = messages.profile;
 
-/** Perfil (Minhas informações): resumo, atalho para dados e metas, e "Sair" (H02, H05, H06). */
+/** Perfil (Minhas informações): resumo, dados e metas, check-in, histórico e "Sair" (H02, H05, H06, H16). */
 export function ProfileScreen() {
   const router = useRouter();
   const { session, signOut } = useSession();
@@ -30,6 +31,7 @@ export function ProfileScreen() {
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
         <PageHeader title={messages.nav.profile} />
+        {profile?.checkInDue && <CheckInBanner onPress={() => router.push('/profile/check-in')} />}
         {user && (
           <Card>
             <Text variant="heading">{user.name}</Text>
@@ -53,6 +55,20 @@ export function ProfileScreen() {
           icon={SlidersHorizontal}
           variant="secondary"
           onPress={() => router.push('/profile/data')}
+          fullWidth
+        />
+        <Button
+          label={messages.checkIn.start}
+          icon={Scale}
+          variant="secondary"
+          onPress={() => router.push('/profile/check-in')}
+          fullWidth
+        />
+        <Button
+          label={messages.checkIn.history}
+          icon={History}
+          variant="secondary"
+          onPress={() => router.push('/profile/history')}
           fullWidth
         />
         <Button

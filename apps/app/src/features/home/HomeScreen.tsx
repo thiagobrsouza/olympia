@@ -11,6 +11,7 @@ import { newId } from '../../lib/ids';
 import { colors, minTouchTarget, radius, space } from '../../theme';
 import { Button, Card, ErrorState, Loading, Text, useToast } from '../../ui';
 import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
+import { CheckInBanner } from '../check-in/CheckInBanner';
 import { DateNav } from '../diary/DateNav';
 import { useDashboard } from '../diary/useDashboard';
 import { formatNumber } from '../profile/format';
@@ -48,6 +49,9 @@ export function HomeScreen() {
         </View>
         {state.status === 'loading' && <Loading />}
         {state.status === 'error' && <ErrorState message={t.loadError} onRetry={reload} />}
+        {state.status === 'ready' && state.dashboard.checkInDue && (
+          <CheckInBanner onPress={() => router.push('/profile/check-in')} />
+        )}
         {state.status === 'ready' && (
           <Day
             dashboard={state.dashboard}

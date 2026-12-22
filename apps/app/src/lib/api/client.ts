@@ -22,6 +22,10 @@ import type {
   Goal,
   OnboardingStep,
   ProfileInput,
+  CheckInInput,
+  CheckInMetric,
+  CheckInPatch,
+  Measurements,
   RegisterInput,
   TargetsInput,
 } from '@olympia/shared';
@@ -131,6 +135,18 @@ export interface MealTemplateItem {
   unit: FoodUnit | null;
   removed: boolean;
   nutrients: Nutrients | null;
+}
+
+/** Check-in (H15, H16) com variação ao anterior e ao primeiro. */
+export interface CheckIn {
+  id: string;
+  date: string;
+  weightKg: number;
+  activityLevel: ActivityLevel;
+  measurements: Measurements | null;
+  isFirst: boolean;
+  sincePrevious: Partial<Record<CheckInMetric, number>>;
+  sinceFirst: Partial<Record<CheckInMetric, number>>;
 }
 
 /** Exercício (H13). */
@@ -417,6 +433,25 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
         method: 'POST',
         body: input,
       }),
+
+    listCheckIns: () => request<CheckIn[]>('/check-ins'),
+
+    getCheckIn: (id: string) => request<CheckIn>(`/check-ins/${encodeURIComponent(id)}`),
+
+    createCheckIn: (input: CheckInInput) =>
+      request<{ checkIn: CheckIn; profile: Profile }>('/check-ins', {
+        method: 'POST',
+        body: input,
+      }),
+
+    updateCheckIn: (id: string, input: CheckInPatch) =>
+      request<{ checkIn: CheckIn; profile: Profile }>(`/check-ins/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: input,
+      }),
+
+    deleteCheckIn: (id: string) =>
+      request<void>(`/check-ins/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
     listExercises: () => request<Exercise[]>('/exercises'),
 

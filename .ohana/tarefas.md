@@ -77,7 +77,7 @@
 ## Fase 8: Check-in, evolução e privacidade (demonstrável: check-in, gráfico de evolução, excluir conta)
 
 - [x] **T041** API de check-ins (CRUD, variações, recálculo de metas, primeiro não pode ser excluído). · H15, H16 · Dep: T024 · **Pronto quando:** critérios da H15/H16 testados. ✔ CRUD com variações (anterior e primeiro), metas automáticas recalculadas, atividade do mais recente vai para o perfil, primeiro só editável; isolamento e cifragem testados.
-- [ ] **T042** App: Check-in, Histórico e evolução (gráfico de peso), aviso de 30 dias no Início e no Perfil. · H15, H16 · Dep: T041, T035 · **Pronto quando:** testes de tela.
+- [x] **T042** App: Check-in, Histórico e evolução (gráfico de peso), aviso de 30 dias no Início e no Perfil. · H15, H16 · Dep: T041, T035 · **Pronto quando:** testes de tela. ✔ `/profile/check-in` (criar e editar; o primeiro sem excluir), `/profile/history` com gráfico SVG e variações, aviso de 30 dias no Início e no Perfil.
 - [ ] **T043** API `DELETE /me` (confirmação, cascata, e-mail) + `POST /me/consents`. · H17 · Dep: T018 · **Pronto quando:** teste prova que nenhuma linha do usuário sobra em nenhuma tabela.
 - [ ] **T044** App: Perfil, Privacidade e excluir conta. · H17 · Dep: T043, T042 · **Pronto quando:** testes de tela.
 

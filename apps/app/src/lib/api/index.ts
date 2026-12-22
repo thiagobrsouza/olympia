@@ -18,6 +18,7 @@ export {
   type WaterLog,
   type MealTemplate,
   type MealTemplateItem,
+  type CheckIn,
   type Exercise,
   type ExerciseSuggestion,
   type ExerciseHistoryEntry,

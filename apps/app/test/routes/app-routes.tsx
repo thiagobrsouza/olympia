@@ -28,6 +28,8 @@ import OnboardingProfileScreen from '../../app/onboarding/profile';
 import OnboardingTargetsScreen from '../../app/onboarding/targets';
 import ProfileStackLayout from '../../app/profile/_layout';
 import MyDataRoute from '../../app/profile/data';
+import CheckInRoute from '../../app/profile/check-in';
+import HistoryRoute from '../../app/profile/history';
 import VerifyEmailRoute from '../../app/verify-email';
 import { SessionProvider, type Session } from '../../src/features/session/session';
 import type { ApiClient } from '../../src/lib/api';
@@ -58,6 +60,8 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     '(tabs)/profile': ProfileRoute,
     'profile/_layout': ProfileStackLayout,
     'profile/data': MyDataRoute,
+    'profile/check-in': CheckInRoute,
+    'profile/history': HistoryRoute,
     'exercises/_layout': ExercisesStackLayout,
     'exercises/[id]': ExerciseRoute,
     'foods/_layout': FoodsStackLayout,
