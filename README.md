@@ -80,6 +80,8 @@ Todo comando sai com código diferente de zero quando algo falha.
 | PostgreSQL | `localhost:5442` (credenciais no `.env`) |
 | Produção local (`run start`) | http://localhost:8080 |
 
+**Conta de demonstração** (só em desenvolvimento; criada por `run setup` e `run db:seed`): e-mail `demo@olympia.local`, senha `demo-olympia-2026` (mudam com `DEMO_EMAIL` e `DEMO_PASSWORD` no `.env`). Tem 35 dias de diário, água e treinos, 2 check-ins, alimentos próprios e uma refeição padrão. Cada `run db:seed` recria a conta com as datas de hoje.
+
 ## Testes e qualidade
 
 `run test` executa, em ordem, e para no primeiro erro:
@@ -130,6 +132,7 @@ Todas estão em [`.env.example`](.env.example), com comentários. O `run setup` 
 | `EXPO_PUBLIC_API_URL` | Endereço da API visto pelo app (vai para o build; nunca coloque segredos em `EXPO_PUBLIC_*`) |
 | `PUBLIC_URL`, `SITE_ADDRESS`, `WEB_BIND`, `WEB_PORT`, `WEB_HTTPS_PORT` | Produção (`run start` / VPS) |
 | `GOOGLE_CLIENT_IDS`, `EXPO_PUBLIC_GOOGLE_*_CLIENT_ID` | Entrar com Google (opcional; veja abaixo) |
+| `DEMO_EMAIL`, `DEMO_PASSWORD` | Conta de demonstração do `run db:seed` (só desenvolvimento) |
 
 ### Entrar com Google (opcional)
 

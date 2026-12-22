@@ -86,7 +86,7 @@
 - [x] **T045** App: cache persistido, aviso "Você está offline", fila de registros (consumo, água, treino) com envio ao reconectar e tratamento de recusa. · H18 · Dep: T035, T040 · **Pronto quando:** critérios da H18 testados. ✔ Cache e fila no cliente da API (`src/lib/offline/`), aviso no topo, "Aguardando envio" no Início com corrigir/descartar; ADR-013 revisado (sem TanStack Query).
 - [x] **T046** API `POST /auth/google` (validação OIDC via JWKS, vínculo por e-mail verificado, adapter falso). · H04 · Dep: T018 · **Pronto quando:** critérios da H04 testados com o adapter falso. ✔ `POST /auth/google` com `jose` (assinatura, emissor, Client IDs, validade, e-mail verificado), vínculo por e-mail, `needsConsent`, exclusão de conta só com Google; 503 sem `GOOGLE_CLIENT_IDS`.
 - [x] **T047** App: botão "Entrar com Google" (expo-auth-session) e aceites no primeiro acesso. · H04 · Dep: T046, T021 · **Pronto quando:** testes de tela; teste real `[!]` até o responsável fornecer o Client ID. ✔ Botão no Entrar, tela de aceites `/consent` (guarda de rota), confirmar exclusão com Google na Privacidade; passo a passo do Client ID no README. `[!]` Teste real com o Google aguarda o Client ID.
-- [ ] **T048** Seed de demonstração (conta demo, 30+ dias de registros, 2 check-ins) só em dev. · H19 · Dep: T041, T039 · **Pronto quando:** critérios da H19 testados (produção não cria demo).
+- [x] **T048** Seed de demonstração (conta demo, 30+ dias de registros, 2 check-ins) só em dev. · H19 · Dep: T041, T039 · **Pronto quando:** critérios da H19 testados (produção não cria demo). ✔ `run db:seed` recria a conta demo pelos serviços da API (35 dias, 2 check-ins, alimentos, refeição padrão, exercícios, treinos e água); recusa em produção.
 
 ## Fase 10: Entrega
 
