@@ -1,0 +1,28 @@
+import { render, screen } from '@testing-library/react-native';
+import { renderRouter } from 'expo-router/testing-library';
+import { Text } from 'react-native';
+import RootLayout from '../../app/_layout';
+import HomeScreen from '../../app/index';
+
+const okFetch = () => {
+  global.fetch = jest.fn(() =>
+    Promise.resolve({ ok: true, json: () => Promise.resolve({ status: 'ok', db: 'ok' }) }),
+  ) as unknown as typeof fetch;
+};
+
+describe('Tela inicial (olá mundo)', () => {
+  it('mostra a marca e o status vindo da API', async () => {
+    okFetch();
+    await render(<HomeScreen />);
+    expect(screen.getByRole('header', { name: 'Olympia' })).toBeOnTheScreen();
+    expect(await screen.findByText('API ok · banco ok')).toBeOnTheScreen();
+  });
+});
+
+describe('Layout raiz', () => {
+  it('carrega as fontes e renderiza as rotas', async () => {
+    okFetch();
+    await renderRouter({ _layout: RootLayout, index: () => <Text>rota inicial</Text> });
+    expect(await screen.findByText('rota inicial')).toBeOnTheScreen();
+  });
+});

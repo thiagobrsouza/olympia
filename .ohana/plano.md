@@ -415,7 +415,7 @@ Criptografia AES-256-GCM e geração de tokens usam o módulo `node:crypto` (sem
 |---|---|---|
 | expo | SDK 58 (58.1.x) | Base do app (constituição) |
 | expo-router | 58.1.x | Rotas por arquivo, iguais em nativo e web |
-| react / react-native / react-native-web | 19.3.x / 0.89.x / 0.22.x | Versões do SDK 58 |
+| react / react-native / react-native-web | 19.3.0 / 0.88.2 / 0.21.x | Versões do SDK 58 (fixadas por `overrides` na raiz para não duplicar o React) |
 | react-native-svg | 15.16.x | Gráficos e ícones |
 | lucide-react-native | 1.95.x | Ícones (ADR-014) |
 | @tanstack/react-query (+ persist-client, async-storage-persister) | 5.108.x | Dados do servidor, cache persistido para offline (ADR-013) |

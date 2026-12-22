@@ -300,3 +300,11 @@
 - **Decisão:** API e `packages/shared` rodam direto do `.ts` com `node` (`node --watch` no desenvolvimento). Imports usam a extensão `.ts`; `tsconfig` com `allowImportingTsExtensions` e `erasableSyntaxOnly` (sem `enum`, `namespace` ou parameter properties). `tsc --noEmit` só checa os tipos. O `tsx` sai das dependências.
 - **Alternativas consideradas:** `tsx` + `tsc` para gerar `dist` (mais uma ferramenta e uma etapa de build); bundler (tsup/esbuild) (dependência extra).
 - **Consequências:** Menos dependências e imagem Docker mais simples. Sintaxe TypeScript que gera código (como `enum`) é proibida; o `tsc` acusa se aparecer.
+
+### ADR-031: Auditoria de dependências com exceções registradas e com prazo
+- **Data:** 2026-12-22
+- **Status:** Aceita
+- **Contexto:** O `npm audit --audit-level=high` acusou 16 pacotes altos, todos vindos de **dois** alertas em ferramentas do Expo: `plist` < 5.0.1 (GHSA-rwwr-mcmf-whxp, via `@expo/config-plugins > xcode`, só no build iOS) e `parse5` < 8.1.1 (GHSA-wp8c-jm64-5g84, via `jest-expo > jsdom`, só nos testes). A "correção" do npm seria rebaixar o Expo para o SDK 52. Forçar versões novas quebra dependências (plist 5+ é só ESM; jsdom 26 exige parse5 7). Nenhum dos dois vai para as imagens de produção.
+- **Decisão:** O `run test` lê o `npm audit --json` e **falha em qualquer alerta alto ou crítico** que não esteja em `audit-exceptions.json`. Cada exceção tem ID do alerta, caminho, motivo e data de revisão (`reviewBy`, hoje +90 dias). Exceção vencida volta a falhar. Só se aceitam exceções de ferramentas de build/teste, nunca de código de produção.
+- **Alternativas consideradas:** `--audit-level=critical` (esconderia alertas novos e reais); `overrides` forçados (quebram o build iOS e os testes web); rebaixar o Expo (contraria a constituição e a stack).
+- **Consequências:** A verificação continua ativa e visível; as exceções aparecem como aviso a cada `run test`. Revisar a cada atualização do SDK do Expo.

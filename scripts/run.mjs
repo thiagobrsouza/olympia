@@ -151,6 +151,12 @@ function ensureEnvFile() {
   ok('Arquivo .env criado a partir do .env.example, com segredos locais gerados.');
 }
 
+/** Carrega o .env da raiz no processo da CLI, para a API e o Expo (EXPO_PUBLIC_*) herdarem. */
+function loadRootEnv() {
+  ensureEnvFile();
+  process.loadEnvFile(join(ROOT, '.env'));
+}
+
 function checkNode() {
   const major = Number(process.versions.node.split('.')[0]);
   if (major < REQUIRED_NODE_MAJOR) {
@@ -169,6 +175,63 @@ async function confirm(question) {
   const answer = await rl.question(`${yellow('?')} ${question} (s/N) `);
   rl.close();
   return /^s(im)?$/i.test(answer.trim());
+}
+
+/**
+ * Auditoria de dependências (ADR-031): falha em vulnerabilidades altas/críticas,
+ * exceto as registradas em audit-exceptions.json com justificativa e ainda no prazo.
+ */
+function auditDependencies() {
+  const p = prepare('npm', ['audit', '--json']);
+  const result = spawnSync(p.file, p.args, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    shell: p.shell,
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  let report;
+  try {
+    report = JSON.parse(result.stdout);
+  } catch {
+    throw new CliError(
+      'Não foi possível ler o resultado do npm audit.',
+      'Confira sua conexão e rode de novo.',
+    );
+  }
+  const { exceptions } = JSON.parse(readFileSync(join(ROOT, 'audit-exceptions.json'), 'utf8'));
+  const today = new Date().toISOString().slice(0, 10);
+  const advisories = new Map();
+  for (const vulnerability of Object.values(report.vulnerabilities ?? {})) {
+    for (const via of vulnerability.via) {
+      if (typeof via === 'object' && ['high', 'critical'].includes(via.severity)) {
+        advisories.set(via.url.split('/').pop(), via);
+      }
+    }
+  }
+  const blocking = [];
+  for (const [id, advisory] of advisories) {
+    const exception = exceptions.find((item) => item.id === id);
+    if (!exception) blocking.push(`${id} (${advisory.name}): ${advisory.title}`);
+    else if (exception.reviewBy < today)
+      blocking.push(`${id} (${advisory.name}): exceção vencida em ${exception.reviewBy}`);
+    else
+      warn(
+        `Exceção aceita: ${id} (${advisory.name}) até ${exception.reviewBy}. Motivo: ${exception.reason}`,
+      );
+  }
+  const counts = report.metadata?.vulnerabilities ?? {};
+  console.log(
+    dim(
+      `Total: ${counts.critical ?? 0} críticas, ${counts.high ?? 0} altas, ${counts.moderate ?? 0} moderadas, ${counts.low ?? 0} baixas.`,
+    ),
+  );
+  if (blocking.length) {
+    throw new CliError(
+      `Vulnerabilidades altas/críticas sem exceção:\n  - ${blocking.join('\n  - ')}`,
+      'Atualize a dependência ou, se só afetar ferramentas de build/teste, registre em audit-exceptions.json e em .ohana/decisoes.md.',
+    );
+  }
+  ok('Nenhuma vulnerabilidade alta ou crítica fora das exceções registradas.');
 }
 
 // ---------------------------------------------------------------------------
@@ -200,6 +263,7 @@ const commands = {
     description: 'Modo desenvolvimento: banco no Docker, API e app com recarga automática.',
     run: async () => {
       ensureDevServices();
+      loadRootEnv();
       commands['db:migrate'].run({ skipServices: true });
       step('Iniciando API (http://localhost:3000) e app Expo (tecle "w" para abrir a web)');
       await runParallel([
@@ -248,9 +312,7 @@ const commands = {
       ensureDevServices();
       npm(['run', 'test:coverage', '--workspaces', '--if-present']);
       step('5/5 Auditoria de dependências (npm audit)');
-      npm(['audit', '--audit-level=high'], {
-        hint: 'Atualize a dependência vulnerável ou registre a exceção em .ohana/decisoes.md.',
-      });
+      auditDependencies();
       console.log(`\n${green(bold('Todas as verificações passaram.'))}`);
     },
   },
@@ -269,6 +331,7 @@ const commands = {
   build: {
     description: 'Gera os artefatos de produção (API, web) e as imagens Docker.',
     run: () => {
+      loadRootEnv();
       step('Compilando os pacotes');
       npm(['run', 'build', '--workspaces', '--if-present']);
       ensureEnvFile();

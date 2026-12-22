@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Olympia",
+    "slug": "olympia",
+    "scheme": "olympia",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFFBF5",
+    "android": {
+      "package": "br.com.olympia.app"
+    },
+    "ios": {
+      "bundleIdentifier": "br.com.olympia.app"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "lang": "pt-BR"
+    },
+    "plugins": ["expo-router", "expo-status-bar", "expo-font", "expo-image"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

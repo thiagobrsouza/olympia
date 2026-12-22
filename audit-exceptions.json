@@ -1,0 +1,19 @@
+{
+  "$comment": "Exceções da auditoria de dependências (ADR-031). Só alertas altos/críticos de ferramentas de build/teste, nunca de código que vai para produção. Cada exceção vence em reviewBy: depois disso, run test volta a falhar até alguém revisar.",
+  "exceptions": [
+    {
+      "id": "GHSA-rwwr-mcmf-whxp",
+      "package": "plist",
+      "via": "expo > @expo/config-plugins > xcode > simple-plist > plist@3",
+      "reason": "Só ferramenta de build (prebuild iOS) lendo plists do próprio projeto. Não vai para a imagem da API nem para a web. plist 5+ é só ESM e quebra o simple-plist.",
+      "reviewBy": "2027-03-22"
+    },
+    {
+      "id": "GHSA-wp8c-jm64-5g84",
+      "package": "parse5",
+      "via": "jest-expo > jest-environment-jsdom > jsdom@26 > parse5@7",
+      "reason": "Só ambiente de testes (jsdom). Não processa HTML de terceiros nem vai para produção. jsdom 26 exige parse5 7.",
+      "reviewBy": "2027-03-22"
+    }
+  ]
+}

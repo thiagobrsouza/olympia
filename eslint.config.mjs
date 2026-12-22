@@ -45,6 +45,11 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'no-console': ['error', { allow: ['warn', 'error'] }],
+      // Assets (imagens, fontes) são carregados com require() no React Native.
+      '@typescript-eslint/no-require-imports': [
+        'error',
+        { allow: ['\\.(png|jpe?g|gif|webp|svg|ttf|otf)$'] },
+      ],
     },
   },
   {
