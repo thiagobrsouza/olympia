@@ -34,8 +34,8 @@
 
 ## Fase 3: Conta e autenticação (demonstrável: criar conta, confirmar e-mail, entrar, sair, recuperar senha)
 
-- [ ] **T014** Esquema e migrações: `users`, `consents`, `refresh_tokens`, `email_tokens`. · H01–H03 · Dep: T006 · **Pronto quando:** migração aplica e reverte do zero em teste.
-- [ ] **T015** Bibliotecas de segurança: Argon2id, tokens aleatórios com hash, AES-256-GCM, JWT (jose). · H01, H02 · Dep: T005 · **Pronto quando:** testes unitários (incluindo adulteração detectada).
+- [x] **T014** Esquema e migrações: `users`, `consents`, `refresh_tokens`, `email_tokens`. · H01–H03 · Dep: T006 · **Pronto quando:** migração aplica e reverte do zero em teste. ✔ Feito: `users` (e-mail citext único), `consents` (check de tipo), `refresh_tokens` (família), `email_tokens` com cascata; migração `0001_auth`; teste aplica num banco vazio, desfaz o esquema e reaplica do zero (o Drizzle não gera migração de volta). Deps argon2, jose e nodemailer instaladas.
+- [~] **T015** Bibliotecas de segurança: Argon2id, tokens aleatórios com hash, AES-256-GCM, JWT (jose). · H01, H02 · Dep: T005 · **Pronto quando:** testes unitários (incluindo adulteração detectada).
 - [ ] **T016** Adapter de e-mail (SMTP + memória) e modelos de e-mail em português. · H01, H03, H17 · Dep: T005 · **Pronto quando:** teste envia para o Mailpit (integração) e para a memória (unitário).
 - [ ] **T017** `POST /auth/register` + `verify-email` + `resend-verification` com aceites versionados e rate limit. · H01 · Dep: T014–T016 · **Pronto quando:** todos os critérios da H01 viram testes de integração verdes.
 - [ ] **T018** `login`, `refresh` (rotação + detecção de reuso), `logout`, `GET /me`, regra dos 7 dias sem confirmação; cookie na web. · H02 · Dep: T017 · **Pronto quando:** critérios da H02 testados, incluindo 429.
