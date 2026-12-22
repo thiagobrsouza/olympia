@@ -77,7 +77,12 @@ export async function buildApp({ config, database, logger, mailer }: AppDependen
 
   const isDev = config.env === 'development';
   await app.register(helmet, { contentSecurityPolicy: isDev ? false : undefined });
-  await app.register(cors, { origin: config.corsOrigins, credentials: true });
+  // Métodos explícitos: o padrão do plugin não inclui PUT, PATCH e DELETE no preflight.
+  await app.register(cors, {
+    origin: config.corsOrigins,
+    credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
+  });
   await app.register(cookie);
   await app.register(rateLimit, {
     max: 100,

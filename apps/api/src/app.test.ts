@@ -85,6 +85,20 @@ describe('aplicação (integração com PostgreSQL real)', () => {
     expect(last?.headers['content-type']).toContain('application/problem+json');
   });
 
+  it('CORS libera todos os métodos usados pelo app web (preflight)', async () => {
+    const origin = testConfig().corsOrigins[0]!;
+    for (const method of ['PUT', 'PATCH', 'DELETE']) {
+      const response = await ctx.app.inject({
+        method: 'OPTIONS',
+        url: '/api/v1/profile',
+        headers: { origin, 'access-control-request-method': method },
+      });
+      expect(response.statusCode).toBe(204);
+      expect(response.headers['access-control-allow-methods']).toContain(method);
+      expect(response.headers['access-control-allow-origin']).toBe(origin);
+    }
+  });
+
   it('envia cabeçalhos de segurança (helmet)', async () => {
     const response = await ctx.app.inject({ method: 'GET', url: '/health' });
     expect(response.headers['x-content-type-options']).toBe('nosniff');
