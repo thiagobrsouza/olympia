@@ -1,0 +1,200 @@
+{
+  "kit": "ohana",
+  "versao": 1,
+  "criado": "2026-12-22T12:50:15.607Z",
+  "atualizado": "2026-12-22T14:07:57.445Z",
+  "respostas": {
+    "objetivo": {
+      "nome": "Olympia",
+      "frase": "Sistema web e mobile para controle de gasto calórico, alimentação e treino",
+      "tipo": "Aplicativo mobile",
+      "problema": "Existem diversos aplicativos, porém os bons são pagos e os gratuitos são complexos, muito poluídos. A ideia é ter algo simples e prático: anotar calorias, alimentação e treino do dia. Hoje não possuo um controle, é muito de cabeça. Tudo tem que ser feito baseado em dados oficiais de alimentos.",
+      "publico": "Pessoas que queiram controlar calorias e treino",
+      "objetivos": "Controlar gasto energético\nTer um objetivo claro, como perca de peso, ganho de peso, manter peso (desde que seja levado em consideração ganho de massa etc)\nControlar consumo calórico de alimentos\nControlar quantidade de água\nTer uma medição corporal opcional para controle de melhorias\nTer a possibilidade de criar lanches ou refeições padrões do usuário\nSaber a quantidade básica de macronutrientes do usuário, que é necessário consumo\nPoder tirar foto de uma tabela nutricional e guardar dados sobre aquele alimento",
+      "metricas": "Resultados positivos ou negativos conforme necessidade e aplicação daqueles objetivos do usuário",
+      "fora": "Prontuário médico\nDicas de treino\nDicas de prato",
+      "fase": "Produto (qualidade de produção desde o início)",
+      "prazo": "2 semanas"
+    },
+    "funcionalidades": {
+      "dados_exemplo": "Sim",
+      "perfis": "Usuário único: eu uso um e-mail para acesso e tenho acesso total ao sistema, ao meu perfil.",
+      "mvp": "Alimentos previamente cadastrados para facilitar (consultar base oficial de alimentos). São eles:\n- frutas gerais\n- tubérculos gerais: batata, mandioca, milho, grão de bico etc\n- carboidratos principais preparados para consumo: arroz, feijão, pão francês, aveia\n- proteinas gerais: carnes vermelhas preparadas, frango cortes preparados, carnes suínas preparadas, ovos, leite\n- usuário pode cadastrar alimentos pessoais para um controle interno\n- a cada 30 dias, o usuário repassa as informações para acompanhar evolução ou declínio",
+      "desejaveis": "Visualização gráfica aproximada de um corpo masculino ou feminino conforme medidas e perfil apontado pelo usuário.",
+      "fluxos": "Usuário cadastra no sistema -> usuário passa as informações atuais -> usuário passa os objetivos -> usuário informa os alimentos que comeu, água que bebeu -> usuário informa treino que fez",
+      "regras": "Nada específico"
+    },
+    "design": {
+      "densidade": "Usar a do modelo",
+      "cantos": "Usar os do modelo",
+      "icones": "Deixar o agente propor",
+      "acessibilidade": "WCAG 2.2 nível AA (recomendado)",
+      "situacao": "Usar um modelo de estilo do kit (sem ferramenta externa)",
+      "modelo": "Acolhedor",
+      "navegacao": "Deixar o agente propor",
+      "telas": "Login: e-mail ou possibilidade de usar google/facebook\nMinhas informações: informações do usuário, dados, históricos\nTela inicial: gráfico mostrando os macronutrientes até o momento por dia, consumo de água, adição de comida. Inclusão de exercícios\nAlimentos: divididos por tipos, inclusive os particulares cadastrados pelo usuário\nExercícios: opcional para o usuário poder gerenciar seus exercícios, cargas etc",
+      "estilo": [
+        "Amigável / acolhedor"
+      ],
+      "tema": "Claro",
+      "dispositivos": [
+        "Celular primeiro (mobile first)"
+      ],
+      "ui": "Deixar o agente propor"
+    },
+    "identidade": {
+      "logo_caminho": "assets/brand/logo.svg",
+      "logo": "Não, vou gerar com o prompt do kit",
+      "personalidade": [
+        "Acolhedora"
+      ],
+      "logo_estilo": "Só símbolo / ícone",
+      "logo_ideias": "Algo que remeta a prática de esportes, fitness, musculação e alimentação",
+      "cor_primaria": "#e16614",
+      "cor_secundaria": "#e48807",
+      "fonte": "Inter para textos, popping para títulos",
+      "tom": "Informal e próximo"
+    },
+    "stack": {
+      "mobile": "React Native (Expo)",
+      "versoes": "Usar a versão LTS/estável mais recente de cada tecnologia",
+      "repo_estrutura": "Deixar o agente propor",
+      "arquitetura": "Frontend e backend separados",
+      "backend_lang": "Deixar o agente propor",
+      "frontend": "Deixar o agente propor",
+      "restricoes": "Precisa rodar principalmente em mobile, porém ter a opção web também"
+    },
+    "dados": {
+      "migracoes": "Sim (recomendado)",
+      "cache": "Não precisa agora",
+      "fila": "Não precisa agora",
+      "arquivos": "Não há uploads",
+      "banco": "Deixar o agente propor",
+      "entidades": "Como o agente irá propor o banco de dados, não vou informas as tabelas, pois caso o banco seja nosql, as coisas mudam um pouco. Também referente a relações entre tabelas",
+      "volume": "Até 1 mil registros no primeiro ano",
+      "backup": "Sem retenção de dados"
+    },
+    "integracoes": {
+      "api": "Deixar o agente propor",
+      "email": "SMTP próprio",
+      "auth": [
+        "Login social (Google, Microsoft, GitHub...)",
+        "E-mail e senha"
+      ],
+      "autorizacao": "Deixar o agente propor",
+      "multitenant": "Sim, dados separados por empresa",
+      "externas": "Sem integrações externas"
+    },
+    "rnf": {
+      "desempenho": "Até 500 ms para 95% das requisições comuns",
+      "observabilidade": [
+        "Logs estruturados (JSON)",
+        "Health check (/health)"
+      ],
+      "idiomas": [
+        "Português (Brasil)"
+      ],
+      "regional": "America/Sao_Paulo, BRL, datas dd/mm/aaaa",
+      "navegadores": "Últimas 2 versões de Chrome, Edge, Firefox e Safari",
+      "offline": "Sim, parcialmente",
+      "usuarios": "1 no início, 50 no futuro",
+      "disponibilidade": "99,5% (cerca de 3,6 h fora do ar por mês)"
+    },
+    "seguranca": {
+      "controles": [
+        "Limite de tentativas / rate limiting",
+        "Análise de dependências vulneráveis"
+      ],
+      "segredos": "Deixar o agente propor",
+      "sensiveis": [
+        "Dados pessoais comuns (nome, e-mail, telefone)",
+        "Dados de saúde",
+        "Dados de menores de idade",
+        "Localização"
+      ],
+      "lgpd": [
+        "Consentimento e termos de uso",
+        "Excluir/anonimizar dados do titular"
+      ]
+    },
+    "testes": {
+      "tipos": [
+        "Unitários",
+        "Integração (com banco real em container)"
+      ],
+      "cobertura": "80%",
+      "qualidade": [
+        "Linter",
+        "Formatador automático",
+        "Checagem de tipos"
+      ],
+      "abordagem": "Teste junto com cada funcionalidade"
+    },
+    "docker": {
+      "compose": "Sim",
+      "devcontainer": "Não",
+      "ambientes": [
+        "Desenvolvimento (local)",
+        "Produção"
+      ],
+      "docker": "Sim, para desenvolvimento e produção",
+      "so": [
+        "Windows",
+        "Linux"
+      ]
+    },
+    "git": {
+      "branch": "main",
+      "fluxo": "Commits direto na branch principal (projeto solo)",
+      "commits": "Conventional Commits (feat:, fix:, docs:...)",
+      "modo": "Repositório novo, criado do zero nesta pasta",
+      "url": "https://github.com/thiagobrsouza/olympia.git",
+      "agente_commit": "Sim, um commit ao fim de cada tarefa concluída",
+      "agente_push": "Só depois de eu autorizar"
+    },
+    "cicd": {
+      "etapas": [
+        "Lint e formatação",
+        "Testes",
+        "Build"
+      ],
+      "versao": "SemVer (1.2.3) + CHANGELOG",
+      "plataforma": "Nenhuma por enquanto",
+      "destino": "Servidor próprio / VPS com Docker"
+    },
+    "convencoes": {
+      "padrao": "Deixar o agente propor",
+      "estilo": "Padrão oficial da comunidade de cada linguagem, aplicado pelo formatador",
+      "documentacao": [
+        "README com como rodar",
+        "Registro de decisões (ADR)",
+        "Documentação da API"
+      ],
+      "idioma_codigo": "Inglês",
+      "idioma_docs": "Português"
+    },
+    "cli": {
+      "formato": "Deixar o agente propor",
+      "nome": "run",
+      "comandos": [
+        "setup",
+        "start",
+        "dev",
+        "test",
+        "lint",
+        "build",
+        "help"
+      ]
+    },
+    "agente": {
+      "agentes": [
+        "Claude Code"
+      ],
+      "autonomia": "Equilibrado: eu aprovo especificação e plano, depois ele executa fase a fase",
+      "idioma": "Português (Brasil)",
+      "perguntas": "Assumir o mais razoável, registrar e seguir; só parar se for bloqueante",
+      "regras": "Mostrar um resumo breve ao fim de cada funcionalidade alterada.",
+      "nunca": "Instalar dependências pagas, qualquer coisa que gere custos adicionais. Sempre avisar caso haja alguma dificuldade do tipo para validação."
+    }
+  }
+}

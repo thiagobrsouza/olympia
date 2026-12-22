@@ -1,0 +1,41 @@
+# Dependências
+node_modules/
+
+# Segredos e ambiente local (nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Builds e artefatos
+dist/
+build/
+coverage/
+*.tsbuildinfo
+apps/app/dist/
+apps/app/web-build/
+apps/app/android/
+apps/app/ios/
+*.apk
+*.aab
+
+# Expo / Metro
+.expo/
+.metro-health-check*
+expo-env.d.ts
+
+# Logs e sistema
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Backups locais do banco
+backups/
+
+# Kit ohana (ferramenta de especificação, fica fora do projeto)
+/ohana/
