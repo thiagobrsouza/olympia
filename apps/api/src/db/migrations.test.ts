@@ -40,10 +40,14 @@ describe('migrações do zero', () => {
         'check_ins',
         'consents',
         'email_tokens',
+        'food_logs',
         'foods',
+        'meal_template_items',
+        'meal_templates',
         'profiles',
         'refresh_tokens',
         'users',
+        'water_logs',
       ]);
 
       // E-mail sem diferenciar maiúsculas, aceites só dos tipos previstos e cascata na exclusão.
@@ -65,7 +69,7 @@ describe('migrações do zero', () => {
       );
       expect(await tables()).toEqual([]);
       await runMigrations(freshUrl);
-      expect(await tables()).toHaveLength(7);
+      expect(await tables()).toHaveLength(11);
     } finally {
       await fresh.close();
       await admin.sql.unsafe(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);

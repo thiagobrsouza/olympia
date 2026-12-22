@@ -200,3 +200,96 @@ export const foods = pgTable(
     ),
   ],
 );
+
+const MEALS_SQL = sql.raw(`('breakfast', 'lunch', 'snack', 'dinner', 'supper')`);
+const updatedAt = () => timestamp('updated_at', { withTimezone: true }).notNull().defaultNow();
+/** Referência a alimento que some se ele for excluído (a cópia do nome fica). */
+const foodRef = () => uuid('food_id').references(() => foods.id, { onDelete: 'set null' });
+
+/**
+ * Consumo (H09). O ID vem do app (PUT idempotente, fila offline H18). Nome, unidade e
+ * nutrientes são cópia do momento do registro: editar ou excluir o alimento não muda o passado.
+ */
+export const foodLogs = pgTable(
+  'food_logs',
+  {
+    id: uuid('id').primaryKey(),
+    userId: userId(),
+    date: date('date', { mode: 'string' }).notNull(),
+    meal: text('meal').notNull(),
+    foodId: foodRef(),
+    foodName: text('food_name').notNull(),
+    unit: text('unit').notNull(),
+    quantity: nutrient('quantity').notNull(),
+    kcal: nutrient('kcal').notNull(),
+    proteinG: nutrient('protein_g').notNull(),
+    carbsG: nutrient('carbs_g').notNull(),
+    fatG: nutrient('fat_g').notNull(),
+    fiberG: nutrient('fiber_g'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index('food_logs_user_id_date_idx').on(table.userId, table.date),
+    index('food_logs_food_id_idx').on(table.foodId),
+    check('food_logs_meal_check', sql`${table.meal} in ${MEALS_SQL}`),
+    check('food_logs_unit_check', sql`${table.unit} in ('g', 'ml')`),
+    check('food_logs_quantity_check', sql`${table.quantity} > 0 and ${table.quantity} <= 5000`),
+    check(
+      'food_logs_nutrients_check',
+      sql`${table.kcal} >= 0 and ${table.proteinG} >= 0 and ${table.carbsG} >= 0 and ${table.fatG} >= 0 and (${table.fiberG} is null or ${table.fiberG} >= 0)`,
+    ),
+  ],
+);
+
+/** Água (H11). ID vem do app. */
+export const waterLogs = pgTable(
+  'water_logs',
+  {
+    id: uuid('id').primaryKey(),
+    userId: userId(),
+    date: date('date', { mode: 'string' }).notNull(),
+    amountMl: integer('amount_ml').notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index('water_logs_user_id_date_idx').on(table.userId, table.date),
+    check('water_logs_amount_check', sql`${table.amountMl} > 0 and ${table.amountMl} <= 5000`),
+  ],
+);
+
+/** Refeições e lanches padrão (H10). */
+export const mealTemplates = pgTable(
+  'meal_templates',
+  {
+    id: id(),
+    userId: userId(),
+    name: text('name').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index('meal_templates_user_id_idx').on(table.userId)],
+);
+
+/** Itens da refeição padrão. Alimento excluído → food_id nulo ("alimento removido"). */
+export const mealTemplateItems = pgTable(
+  'meal_template_items',
+  {
+    id: id(),
+    mealTemplateId: uuid('meal_template_id')
+      .notNull()
+      .references(() => mealTemplates.id, { onDelete: 'cascade' }),
+    foodId: foodRef(),
+    foodName: text('food_name').notNull(),
+    quantity: nutrient('quantity').notNull(),
+    position: integer('position').notNull(),
+  },
+  (table) => [
+    index('meal_template_items_template_idx').on(table.mealTemplateId, table.position),
+    index('meal_template_items_food_id_idx').on(table.foodId),
+    check(
+      'meal_template_items_quantity_check',
+      sql`${table.quantity} > 0 and ${table.quantity} <= 5000`,
+    ),
+  ],
+);
