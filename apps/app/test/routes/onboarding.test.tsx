@@ -193,7 +193,7 @@ describe('Onboarding, passo 3: minhas metas (H06)', () => {
 
     await user.press(screen.getByRole('button', { name: 'Usar essas metas' }));
     expect(client.useAutoTargets).toHaveBeenCalled();
-    expect(await screen.findByText('API ok · banco ok')).toBeOnTheScreen();
+    expect(await screen.findByText('Refeições do dia')).toBeOnTheScreen();
     expect(screen).toHavePathname('/');
   });
 
@@ -220,7 +220,7 @@ describe('Onboarding, passo 3: minhas metas (H06)', () => {
     expect(await screen.findByText(/cerca de 1.780 kcal/)).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Salvar mesmo assim' }));
     expect(setTargets).toHaveBeenLastCalledWith(expect.objectContaining({ confirmBelowBmr: true }));
-    expect(await screen.findByText('API ok · banco ok')).toBeOnTheScreen();
+    expect(await screen.findByText('Refeições do dia')).toBeOnTheScreen();
   });
 
   it('valida as metas no aparelho e permite cancelar a edição', async () => {
@@ -368,7 +368,7 @@ describe('Perfil > Meus dados e metas (H05, H06)', () => {
 
   it('sem dados ainda, volta ao Início', async () => {
     await setup('/profile/data', createFakeClient(), 'done');
-    expect(await screen.findByText('API ok · banco ok')).toBeOnTheScreen();
+    expect(await screen.findByText('Refeições do dia')).toBeOnTheScreen();
     expect(screen).toHavePathname('/');
   });
 

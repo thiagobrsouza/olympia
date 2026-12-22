@@ -13,6 +13,11 @@ export {
   type Food,
   type FoodPage,
   type FoodSearch,
+  type Dashboard,
+  type FoodLog,
+  type WaterLog,
+  type MealTemplate,
+  type MealTemplateItem,
 } from './client';
 export { createMemoryTokenStore, type TokenStore } from './token-store';
 

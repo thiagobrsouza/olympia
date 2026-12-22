@@ -305,7 +305,7 @@ describe('Confirmar e-mail (H01)', () => {
     expect(await screen.findByText('E-mail confirmado! Obrigado.')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Continuar' }));
     expect(client.me).toHaveBeenCalled();
-    expect(await screen.findByText('API ok · banco ok')).toBeOnTheScreen();
+    expect(await screen.findByText('Refeições do dia')).toBeOnTheScreen();
   });
 
   it('sem login: confirma e leva para Entrar', async () => {
@@ -358,7 +358,7 @@ describe('Início e Perfil logados', () => {
     expect(await screen.findByText(/Sem conexão com o servidor/)).toBeOnTheScreen();
 
     await setup('/', createFakeClient(), signedIn(true));
-    expect(await screen.findByText('API ok · banco ok')).toBeOnTheScreen();
+    expect(await screen.findByText('Refeições do dia')).toBeOnTheScreen();
     expect(screen.queryByText(/Confirma seu e-mail/)).toBeNull();
   });
 
@@ -378,7 +378,7 @@ describe('sessão guardada (H02: continua logado)', () => {
       me: jest.fn().mockResolvedValue(fakeMe({ onboardingStep: 'done' })),
     });
     await renderRouter(appRoutes({ client }), { initialUrl: '/' });
-    expect(await screen.findByText('API ok · banco ok')).toBeOnTheScreen();
+    expect(await screen.findByText('Refeições do dia')).toBeOnTheScreen();
   });
 
   it('sem sessão guardada ou com erro, vai para Entrar', async () => {
@@ -393,7 +393,7 @@ describe('sessão guardada (H02: continua logado)', () => {
   it('se a sessão expira durante o uso, volta para Entrar', async () => {
     const client = createFakeClient();
     await renderRouter(appRoutes({ client, session: signedIn() }), { initialUrl: '/' });
-    expect(await screen.findByText('API ok · banco ok')).toBeOnTheScreen();
+    expect(await screen.findByText('Refeições do dia')).toBeOnTheScreen();
     const handler = client.setUnauthorizedHandler.mock.calls[0]![0] as () => void;
     await act(async () => handler());
     expect(await screen.findByRole('header', { name: 'Entrar' })).toBeOnTheScreen();

@@ -49,7 +49,7 @@ describe('navegação e guarda de rota', () => {
 
   it('com onboarding feito: Entrar e onboarding levam ao Início, com as 4 abas', async () => {
     await renderRouter(routesFor(signedIn('done')), { initialUrl: '/login' });
-    expect(await screen.findByText('API ok · banco ok')).toBeOnTheScreen();
+    expect(await screen.findByText('Refeições do dia')).toBeOnTheScreen();
     expect(screen).toHavePathname('/');
     for (const tab of ['Início', 'Alimentos', 'Exercícios', 'Perfil']) {
       expect(screen.getAllByText(tab).length).toBeGreaterThan(0);
@@ -58,7 +58,7 @@ describe('navegação e guarda de rota', () => {
 
   it('com onboarding feito: abre as abas e o onboarding não volta', async () => {
     await renderRouter(routesFor(signedIn('done')), { initialUrl: '/onboarding/targets' });
-    expect(await screen.findByText('API ok · banco ok')).toBeOnTheScreen();
+    expect(await screen.findByText('Refeições do dia')).toBeOnTheScreen();
 
     await renderRouter(routesFor(signedIn('done')), { initialUrl: '/exercises' });
     expect(await screen.findByRole('header', { name: 'Exercícios' })).toBeOnTheScreen();

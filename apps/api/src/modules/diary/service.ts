@@ -132,7 +132,7 @@ export function createDiaryService({
       // ID de outra pessoa: não toca nem revela que existe.
       if (current && current.userId !== userId) return { status: 'not_found' };
 
-      const food = await usableFood(userId, input.foodId);
+      const food = input.foodId ? await usableFood(userId, input.foodId) : undefined;
       let copy;
       if (food) {
         copy = {

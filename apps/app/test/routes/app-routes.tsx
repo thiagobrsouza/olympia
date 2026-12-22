@@ -5,6 +5,9 @@ import ForgotRoute from '../../app/(auth)/forgot';
 import FoodDetailRoute from '../../app/foods/[id]';
 import FoodFormRoute from '../../app/foods/custom/[id]';
 import FoodsStackLayout from '../../app/foods/_layout';
+import LogLayout from '../../app/log/_layout';
+import FoodLogRoute from '../../app/log/food';
+import WaterLogRoute from '../../app/log/water';
 import LoginRoute from '../../app/(auth)/login';
 import RegisterRoute from '../../app/(auth)/register';
 import ResetRoute from '../../app/reset';
@@ -54,6 +57,9 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     'foods/_layout': FoodsStackLayout,
     'foods/[id]': FoodDetailRoute,
     'foods/custom/[id]': FoodFormRoute,
+    'log/_layout': LogLayout,
+    'log/food': FoodLogRoute,
+    'log/water': WaterLogRoute,
     'verify-email': VerifyEmailRoute,
     'legal/terms': TermsRoute,
     'legal/privacy': PrivacyRoute,

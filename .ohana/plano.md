@@ -351,7 +351,7 @@ Base `/api/v1`. JSON em UTF-8. Datas de dia em `YYYY-MM-DD` (o app converte para
 | Método | Caminho | Entrada | Saída | Erros |
 |---|---|---|---|---|
 | GET | `/food-logs` 🔒 | `?date=` | lista do dia | 400 |
-| PUT | `/food-logs/:id` 🔒 | `{date, meal, foodId, quantity}` (quantidade em g/ml; porções convertidas no app; data até hoje) | `201` criado / `200` atualizado | 400, 404 (alimento ou ID de outra pessoa) |
+| PUT | `/food-logs/:id` 🔒 | `{date, meal, foodId, quantity}` (`foodId` nulo só para editar registro cujo alimento foi excluído; quantidade em g/ml; porções convertidas no app; data até hoje) | `201` criado / `200` atualizado | 400, 404 (alimento ou ID de outra pessoa) |
 | DELETE | `/food-logs/:id` 🔒 | — | `204` | 404 |
 | GET | `/water-logs` 🔒 | `?date=` | lista + total | 400 |
 | PUT | `/water-logs/:id` 🔒 | `{date, amountMl}` | `201/200` | 400 |

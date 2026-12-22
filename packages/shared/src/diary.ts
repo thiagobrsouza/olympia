@@ -30,7 +30,8 @@ export const quantitySchema = z
 export const foodLogInputSchema = z.object({
   date: diaryDateSchema,
   meal: mealSchema,
-  foodId: z.uuid({ error: 'Escolha um alimento.' }),
+  /** null: manter a cópia de um registro cujo alimento foi excluído (só para editar). */
+  foodId: z.uuid({ error: 'Escolha um alimento.' }).nullable(),
   quantity: quantitySchema,
 });
 export type FoodLogInput = z.infer<typeof foodLogInputSchema>;

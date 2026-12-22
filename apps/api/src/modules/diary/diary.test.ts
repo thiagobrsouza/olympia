@@ -156,9 +156,12 @@ describe('H09: registrar o que comi', () => {
     await call(user, 'DELETE', `/foods/${food.id}`);
     const [log] = (await call(user, 'GET', '/food-logs')).json();
     expect(log).toMatchObject({ foodId: null, foodName: 'Pão da padaria', kcal: 140 });
-    const edited = await logFood(user, id, { foodId: food.id, quantity: 100 });
+    const edited = await logFood(user, id, { foodId: null, quantity: 100 });
     expect(edited.statusCode).toBe(200);
     expect(edited.json()).toMatchObject({ foodId: null, quantity: 100, kcal: 280, proteinG: 9 });
+    // Sem alimento, só dá para editar um registro que já existe.
+    const fresh = await logFood(user, randomUUID(), { foodId: null });
+    expect(fresh.statusCode).toBe(404);
   });
 
   it('o banco recusa quantidade e refeição inválidas mesmo sem passar pela API', async () => {

@@ -1,4 +1,14 @@
-import type { ApiClient, Food, FoodPage, Me, Profile } from '../src/lib/api';
+import { todayInSaoPaulo } from '@olympia/shared';
+import type {
+  ApiClient,
+  Dashboard,
+  Food,
+  FoodLog,
+  FoodPage,
+  Me,
+  MealTemplate,
+  Profile,
+} from '../src/lib/api';
 
 export const fakeMe = (overrides: Partial<Me> = {}): Me => ({
   id: 'u1',
@@ -71,6 +81,57 @@ export const foodPage = (items: Food[], overrides: Partial<FoodPage> = {}): Food
   ...overrides,
 });
 
+/** Arroz registrado no almoço de hoje (150 g). */
+export const fakeFoodLog = (overrides: Partial<FoodLog> = {}): FoodLog => ({
+  id: '33333333-3333-4333-8333-333333333333',
+  date: todayInSaoPaulo(),
+  meal: 'lunch',
+  foodId: fakeFood().id,
+  foodName: 'Arroz, tipo 1, cozido',
+  unit: 'g',
+  quantity: 150,
+  kcal: 192.39,
+  proteinG: 3.78,
+  carbsG: 42.09,
+  fatG: 0.35,
+  fiberG: 2.34,
+  ...overrides,
+});
+
+/** Painel de um dia sem registros, com as metas do exemplo da H06. */
+export const fakeDashboard = (overrides: Partial<Dashboard> = {}): Dashboard => ({
+  date: todayInSaoPaulo(),
+  targets: { kcal: 2759, proteinG: 128, carbsG: 389, fatG: 77, waterMl: 2800 },
+  consumed: { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },
+  burnedKcal: 0,
+  balanceKcal: 2759,
+  water: { totalMl: 0, targetMl: 2800, items: [] },
+  meals: { breakfast: [], lunch: [], snack: [], dinner: [], supper: [] },
+  workouts: [],
+  checkInDue: false,
+  ...overrides,
+});
+
+/** Refeição padrão: ovo + arroz. */
+export const fakeMealTemplate = (overrides: Partial<MealTemplate> = {}): MealTemplate => ({
+  id: '44444444-4444-4444-8444-444444444444',
+  name: 'Café de sempre',
+  items: [
+    {
+      id: '55555555-5555-4555-8555-555555555555',
+      foodId: fakeFood().id,
+      foodName: 'Arroz, tipo 1, cozido',
+      quantity: 100,
+      unit: 'g',
+      removed: false,
+      nutrients: { kcal: 128.26, proteinG: 2.52, carbsG: 28.06, fatG: 0.23, fiberG: 1.56 },
+    },
+  ],
+  totals: { kcal: 128.26, proteinG: 2.52, carbsG: 28.06, fatG: 0.23, fiberG: 1.56 },
+  needsReview: false,
+  ...overrides,
+});
+
 /** Cliente da API falso para testes de tela: cada método é um jest.fn configurável. */
 export function createFakeClient(overrides: Partial<Record<keyof ApiClient, jest.Mock>> = {}) {
   const client = {
@@ -100,6 +161,21 @@ export function createFakeClient(overrides: Partial<Record<keyof ApiClient, jest
     createFood: jest.fn().mockResolvedValue(fakeMyFood()),
     updateFood: jest.fn().mockResolvedValue(fakeMyFood()),
     deleteFood: jest.fn().mockResolvedValue(undefined),
+    getDashboard: jest.fn().mockResolvedValue(fakeDashboard()),
+    getFoodLogs: jest.fn().mockResolvedValue([fakeFoodLog()]),
+    putFoodLog: jest.fn().mockResolvedValue(fakeFoodLog()),
+    deleteFoodLog: jest.fn().mockResolvedValue(undefined),
+    getWaterLogs: jest.fn().mockResolvedValue({ items: [], totalMl: 0 }),
+    putWaterLog: jest
+      .fn()
+      .mockResolvedValue({ id: 'w1', date: todayInSaoPaulo(), amountMl: 300, createdAt: '' }),
+    deleteWaterLog: jest.fn().mockResolvedValue(undefined),
+    listMealTemplates: jest.fn().mockResolvedValue([]),
+    getMealTemplate: jest.fn().mockResolvedValue(fakeMealTemplate()),
+    createMealTemplate: jest.fn().mockResolvedValue(fakeMealTemplate()),
+    updateMealTemplate: jest.fn().mockResolvedValue(fakeMealTemplate()),
+    deleteMealTemplate: jest.fn().mockResolvedValue(undefined),
+    logMealTemplate: jest.fn().mockResolvedValue({ foodLogs: [fakeFoodLog()] }),
     ...overrides,
   };
   return client as typeof client & ApiClient;

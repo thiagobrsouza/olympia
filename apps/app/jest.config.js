@@ -5,6 +5,7 @@ module.exports = {
   moduleNameMapper: {
     '^lucide-react-native$': require.resolve('lucide-react-native'),
   },
+  setupFiles: ['<rootDir>/test/setup.ts'],
   testMatch: ['**/*.test.ts?(x)'],
   testTimeout: 15000,
   collectCoverageFrom: ['src/**/*.{ts,tsx}', 'app/**/*.{ts,tsx}', '!**/*.test.{ts,tsx}'],

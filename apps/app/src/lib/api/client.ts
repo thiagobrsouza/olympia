@@ -7,6 +7,12 @@ import type {
   FoodPatch,
   FoodScope,
   FoodUnit,
+  FoodLogInput,
+  LogMealTemplateInput,
+  Meal,
+  MealTemplateInput,
+  Nutrients,
+  WaterLogInput,
   BiologicalSex,
   DailyTargets,
   Goal,
@@ -75,6 +81,61 @@ export interface FoodSearch {
   scope?: FoodScope;
   page?: number;
   pageSize?: number;
+}
+
+/** Consumo registrado (H09): nutrientes copiados no momento do registro. */
+export interface FoodLog {
+  id: string;
+  date: string;
+  meal: Meal;
+  foodId: string | null;
+  foodName: string;
+  unit: FoodUnit;
+  quantity: number;
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  fiberG: number | null;
+}
+
+export interface WaterLog {
+  id: string;
+  date: string;
+  amountMl: number;
+  createdAt: string;
+}
+
+/** Painel do dia (H12). */
+export interface Dashboard {
+  date: string;
+  targets: { kcal: number; proteinG: number; carbsG: number; fatG: number; waterMl: number } | null;
+  consumed: { kcal: number; proteinG: number; carbsG: number; fatG: number };
+  burnedKcal: number;
+  balanceKcal: number | null;
+  water: { totalMl: number; targetMl: number | null; items: WaterLog[] };
+  meals: Record<Meal, FoodLog[]>;
+  workouts: never[];
+  checkInDue: boolean;
+}
+
+export interface MealTemplateItem {
+  id: string;
+  foodId: string | null;
+  foodName: string;
+  quantity: number;
+  unit: FoodUnit | null;
+  removed: boolean;
+  nutrients: Nutrients | null;
+}
+
+/** Refeição padrão (H10) com totais pelos valores atuais dos alimentos. */
+export interface MealTemplate {
+  id: string;
+  name: string;
+  items: MealTemplateItem[];
+  totals: Nutrients;
+  needsReview: boolean;
 }
 
 interface Options {
@@ -260,6 +321,53 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
 
     deleteFood: (id: string) =>
       request<void>(`/foods/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+    getFoodLogs: (date: string) =>
+      request<FoodLog[]>(`/food-logs?date=${encodeURIComponent(date)}`),
+
+    getWaterLogs: (date: string) =>
+      request<{ items: WaterLog[]; totalMl: number }>(
+        `/water-logs?date=${encodeURIComponent(date)}`,
+      ),
+
+    getDashboard: (date: string) =>
+      request<Dashboard>(`/dashboard?date=${encodeURIComponent(date)}`),
+
+    /** PUT idempotente: o ID vem do app (repetir não duplica). */
+    putFoodLog: (id: string, input: FoodLogInput) =>
+      request<FoodLog>(`/food-logs/${encodeURIComponent(id)}`, { method: 'PUT', body: input }),
+
+    deleteFoodLog: (id: string) =>
+      request<void>(`/food-logs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+    putWaterLog: (id: string, input: WaterLogInput) =>
+      request<WaterLog>(`/water-logs/${encodeURIComponent(id)}`, { method: 'PUT', body: input }),
+
+    deleteWaterLog: (id: string) =>
+      request<void>(`/water-logs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+    listMealTemplates: () => request<MealTemplate[]>('/meal-templates'),
+
+    getMealTemplate: (id: string) =>
+      request<MealTemplate>(`/meal-templates/${encodeURIComponent(id)}`),
+
+    createMealTemplate: (input: MealTemplateInput) =>
+      request<MealTemplate>('/meal-templates', { method: 'POST', body: input }),
+
+    updateMealTemplate: (id: string, input: MealTemplateInput) =>
+      request<MealTemplate>(`/meal-templates/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        body: input,
+      }),
+
+    deleteMealTemplate: (id: string) =>
+      request<void>(`/meal-templates/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+    logMealTemplate: (id: string, input: LogMealTemplateInput) =>
+      request<{ foodLogs: FoodLog[] }>(`/meal-templates/${encodeURIComponent(id)}/log`, {
+        method: 'POST',
+        body: input,
+      }),
 
     resetPassword: (token: string, password: string) =>
       request<void>('/auth/reset-password', {
