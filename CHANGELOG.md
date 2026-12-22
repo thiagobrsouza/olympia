@@ -8,6 +8,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 ### Corrigido
 
 - A API passa a liberar PUT, PATCH e DELETE para o app web (CORS).
+- O texto buscado em alimentos não aparece mais nos logs da API, que também deixam de registrar o IP de quem fez a requisição.
 
 ### Adicionado
 
@@ -16,3 +17,4 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 - Design system: componentes base acessíveis, catálogo `/_design` (só em desenvolvimento) e navegação por abas (barra lateral na web larga) com guarda de rota por sessão.
 - Conta e autenticação: criar conta com aceites versionados, confirmar e-mail, entrar, sessão que se renova sozinha por até 30 dias, sair e recuperar a senha. Termos de Uso e Política de Privacidade em rascunho para revisão jurídica.
 - Perfil e metas: onboarding em 3 passos (meus dados, objetivo, minhas metas) com TMB, gasto diário, macros e água calculados (ADR-011); metas editáveis, com confirmação abaixo da TMB e volta ao cálculo automático. Dados de saúde cifrados no banco.
+- Alimentos: catálogo oficial da TACO 4ª ed. (148 itens em 5 categorias), busca sem acento, filtros por categoria, detalhe com a fonte e cadastro, edição e exclusão de alimentos próprios, com aviso quando os macros não batem com as calorias.

@@ -2,6 +2,9 @@
 import { Stack } from 'expo-router';
 import AuthLayout from '../../app/(auth)/_layout';
 import ForgotRoute from '../../app/(auth)/forgot';
+import FoodDetailRoute from '../../app/foods/[id]';
+import FoodFormRoute from '../../app/foods/custom/[id]';
+import FoodsStackLayout from '../../app/foods/_layout';
 import LoginRoute from '../../app/(auth)/login';
 import RegisterRoute from '../../app/(auth)/register';
 import ResetRoute from '../../app/reset';
@@ -48,6 +51,9 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     '(tabs)/profile': ProfileRoute,
     'profile/_layout': ProfileStackLayout,
     'profile/data': MyDataRoute,
+    'foods/_layout': FoodsStackLayout,
+    'foods/[id]': FoodDetailRoute,
+    'foods/custom/[id]': FoodFormRoute,
     'verify-email': VerifyEmailRoute,
     'legal/terms': TermsRoute,
     'legal/privacy': PrivacyRoute,

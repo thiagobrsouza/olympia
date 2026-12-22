@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { createTestApp, testConfig } from '../test/helpers.ts';
-import { buildApp, retryText } from './app.ts';
+import { buildApp, logSafeUrl, retryText } from './app.ts';
 import { createDatabase } from './db/client.ts';
 
 describe('aplicação (integração com PostgreSQL real)', () => {
@@ -150,5 +150,15 @@ describe('retryText', () => {
     expect(retryText(30_000)).toBe('30 segundos');
     expect(retryText(60_000)).toBe('1 minuto');
     expect(retryText(14 * 60_000 + 1)).toBe('15 minutos');
+  });
+});
+
+describe('logSafeUrl', () => {
+  it('oculta o texto buscado e mantém o resto', () => {
+    expect(logSafeUrl('/api/v1/foods?scope=all&q=tapioca+recheada&page=1')).toBe(
+      '/api/v1/foods?scope=all&q=[oculto]&page=1',
+    );
+    expect(logSafeUrl('/api/v1/foods?category=fruits')).toBe('/api/v1/foods?category=fruits');
+    expect(logSafeUrl('/api/v1/me')).toBe('/api/v1/me');
   });
 });

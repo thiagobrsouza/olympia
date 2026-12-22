@@ -10,6 +10,9 @@ export {
   type Me,
   type OnboardingStep,
   type Profile,
+  type Food,
+  type FoodPage,
+  type FoodSearch,
 } from './client';
 export { createMemoryTokenStore, type TokenStore } from './token-store';
 

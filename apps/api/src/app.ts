@@ -40,6 +40,20 @@ export const REDACTED_PATHS = [
   '*.email',
 ];
 
+/** Parâmetros de URL com texto livre da pessoa (ex.: o que ela come), ocultos nos logs. */
+const PRIVATE_QUERY_PARAMS = ['q'];
+
+/** URL para log: valores de parâmetros de texto livre viram "[oculto]". */
+export function logSafeUrl(url: string): string {
+  const [path, query] = url.split('?', 2);
+  if (!query) return url;
+  const params = query.split('&').map((pair) => {
+    const name = pair.split('=', 1)[0]!;
+    return PRIVATE_QUERY_PARAMS.includes(name) ? `${name}=[oculto]` : pair;
+  });
+  return `${path}?${params.join('&')}`;
+}
+
 /** "40 segundos" ou "12 minutos", para a mensagem de muitas tentativas. */
 export function retryText(ttlMs: number): string {
   const seconds = Math.ceil(ttlMs / 1000);
@@ -61,6 +75,13 @@ export async function buildApp({ config, database, logger, mailer }: AppDependen
     logger: logger ?? {
       level: config.logLevel,
       redact: { paths: REDACTED_PATHS, censor: '[oculto]' },
+      serializers: {
+        req: (request: { method: string; url: string; host?: string }) => ({
+          method: request.method,
+          url: logSafeUrl(request.url),
+          host: request.host,
+        }),
+      },
     },
     trustProxy: config.env === 'production',
   }).withTypeProvider<ZodTypeProvider>();

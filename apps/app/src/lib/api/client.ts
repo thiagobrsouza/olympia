@@ -2,6 +2,11 @@
 // SecureStore (nativo) ou em cookie HttpOnly (web). Renova sozinho quando recebe 401.
 import type {
   ActivityLevel,
+  FoodCategory,
+  FoodInput,
+  FoodPatch,
+  FoodScope,
+  FoodUnit,
   BiologicalSex,
   DailyTargets,
   Goal,
@@ -38,6 +43,38 @@ export interface Me {
   emailVerified: boolean;
   onboardingStep: OnboardingStep;
   consents: { kind: 'terms' | 'health_data'; version: string; acceptedAt: string }[];
+}
+
+/** Alimento oficial (TACO) ou próprio; valores por 100 g ou 100 ml. */
+export interface Food {
+  id: string;
+  name: string;
+  category: FoodCategory | null;
+  source: 'taco' | 'user';
+  sourceCode: string | null;
+  mine: boolean;
+  unit: FoodUnit;
+  servingSize: number;
+  kcal100: number;
+  protein100: number;
+  carbs100: number;
+  fat100: number;
+  fiber100: number | null;
+}
+
+export interface FoodPage {
+  items: Food[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface FoodSearch {
+  q?: string;
+  category?: FoodCategory;
+  scope?: FoodScope;
+  page?: number;
+  pageSize?: number;
 }
 
 interface Options {
@@ -204,6 +241,25 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
       request<Profile>('/profile/targets', { method: 'PUT', body: input }),
 
     useAutoTargets: () => request<Profile>('/profile/targets/auto', { method: 'POST' }),
+
+    searchFoods(search: FoodSearch = {}) {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(search)) {
+        if (value !== undefined && value !== '') params.set(key, String(value));
+      }
+      const query = params.toString();
+      return request<FoodPage>(`/foods${query ? `?${query}` : ''}`);
+    },
+
+    getFood: (id: string) => request<Food>(`/foods/${encodeURIComponent(id)}`),
+
+    createFood: (input: FoodInput) => request<Food>('/foods', { method: 'POST', body: input }),
+
+    updateFood: (id: string, patch: FoodPatch) =>
+      request<Food>(`/foods/${encodeURIComponent(id)}`, { method: 'PATCH', body: patch }),
+
+    deleteFood: (id: string) =>
+      request<void>(`/foods/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
     resetPassword: (token: string, password: string) =>
       request<void>('/auth/reset-password', {
