@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/coverage
+**/.expo
+**/*.log
+.git
+.env
+.env.*
+!.env.example
+ohana
+.ohana
+apps/app/android
+apps/app/ios
+backups

@@ -1,0 +1,28 @@
+# Caddy: serve a web estática e repassa /api e /health para a API (ADR-021).
+# Em produção, defina SITE_ADDRESS com o seu domínio (ex.: olympia.seudominio.com.br):
+# o Caddy obtém e renova o certificado HTTPS (Let's Encrypt) sozinho.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	handle /health {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
