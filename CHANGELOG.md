@@ -12,6 +12,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ### Adicionado
 
+- Produção: backup diário do banco com rotação de 7 dias, guia de instalação, atualização e restauração no README, e imagem da API menor (sem os pacotes do app).
+
 - Especificação, decisões (ADR), plano técnico e tarefas em `.ohana/`.
 - Fundação: CLI `run`, monorepo (API Fastify, app Expo, pacote shared), PostgreSQL 18 com migrações, testes com cobertura mínima de 80%, Docker de desenvolvimento e produção, tela "olá mundo" ponta a ponta.
 - Design system: componentes base acessíveis, catálogo `/_design` (só em desenvolvimento) e navegação por abas (barra lateral na web larga) com guarda de rota por sessão.

@@ -14,6 +14,9 @@ COPY apps/app apps/app
 # Endereço público da API visto pelo navegador (mesma origem servida pelo Caddy).
 ARG EXPO_PUBLIC_API_URL=http://localhost:8080
 ENV EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL}
+# Client ID do Google para a web (opcional; não é segredo).
+ARG EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=
+ENV EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID}
 RUN npm run build --workspace=@olympia/app
 
 FROM caddy:2-alpine AS runtime

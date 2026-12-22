@@ -6,8 +6,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
-COPY apps/app/package.json apps/app/
-RUN npm ci --omit=dev --workspace=@olympia/api --no-audit --no-fund
+# Só os workspaces da API: o "npm ci --workspace" ainda traria os pacotes do app (Expo,
+# Babel, jsdom...). As versões continuam as do package-lock.json.
+RUN node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.workspaces=['packages/shared','apps/api'];fs.writeFileSync('package.json',JSON.stringify(p))" \
+  && npm install --omit=dev --no-audit --no-fund --ignore-scripts \
+  && npm cache clean --force
 
 FROM node:26-alpine AS runtime
 ENV NODE_ENV=production

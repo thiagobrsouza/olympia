@@ -90,7 +90,7 @@
 
 ## Fase 10: Entrega
 
-- [ ] **T049** Produção: backup diário com rotação de 7 dias, variáveis de produção documentadas, HTTPS via Caddy; enxugar a imagem da API (o `npm ci --workspace` traz ~30 MB de pacotes do app). · ADR-021/023 · Dep: T008 · **Pronto quando:** `run start` local com backup gerando arquivo.
+- [x] **T049** Produção: backup diário com rotação de 7 dias, variáveis de produção documentadas, HTTPS via Caddy; enxugar a imagem da API (o `npm ci --workspace` traz ~30 MB de pacotes do app). · ADR-021/023 · Dep: T008 · **Pronto quando:** `run start` local com backup gerando arquivo. ✔ Contêiner `backup` (pg_dump ao subir e às 3h, 7 mais recentes em `./backups`), restauração testada, guia de produção no README, variáveis do Google na produção; imagem da API de 384 para 332 MB (node_modules de 107 para 66 MB).
 - [ ] **T050** `run build:android` (APK local) com verificação de Android SDK/JDK. · ADR-028 · Dep: T045 · **Pronto quando:** APK gerado ou mensagem clara do que falta instalar.
 - [ ] **T051** Fase 5 do PROMPT-INICIAL: todos os comandos do zero, README completo, conferência dos critérios de aceite, relatório final. · Dep: todas · **Pronto quando:** relatório entregue.
 

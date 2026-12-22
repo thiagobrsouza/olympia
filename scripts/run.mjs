@@ -279,6 +279,7 @@ const commands = {
       step('Construindo e subindo os contêineres de produção');
       compose(PROD_COMPOSE, ['up', '-d', '--build', '--wait']);
       ok('Aplicação no ar em http://localhost:8080 (API em /api/v1, saúde em /health).');
+      ok('Backup diário do banco em ./backups (7 mais recentes; veja o README para restaurar).');
     },
   },
   stop: {

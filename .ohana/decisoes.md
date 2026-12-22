@@ -241,6 +241,7 @@
 - **Decisão:** Interpretei "sem retenção" como "sem obrigação de guardar dados por prazo legal". Adoto `pg_dump` diário no próprio VPS (contêiner agendado), guardando os **últimos 7 dias**; dados excluídos pelo titular desaparecem dos backups em até 7 dias.
 - **Alternativas consideradas:** Nenhum backup (risco alto de perda total); backup externo em nuvem (custo).
 - **Consequências:** Custo zero; backup fica no mesmo servidor (protege contra erro humano/corrupção, não contra perda do VPS). Copiar para outro lugar fica como ideia para depois.
+- **Implementação (T049):** contêiner `backup` no `compose.prod.yaml` (mesma imagem do PostgreSQL) com `deploy/backup.sh`: `pg_dump --format=custom` ao subir e todo dia às 3h de São Paulo, na pasta `./backups` do servidor, guardando os 7 mais recentes. `sh /backup.sh once` faz um backup na hora. Restauração com `pg_restore --clean` (README).
 
 ### ADR-024: Ideias para depois (não implementar agora)
 - **Data:** 2026-12-22

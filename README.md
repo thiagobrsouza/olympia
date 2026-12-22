@@ -145,11 +145,55 @@ Sem Client ID, o botão "Entrar com Google" avisa que não está disponível e o
 
 ## Produção (VPS com Docker)
 
-1. Clone o repositório no servidor e crie o `.env` (permissão `600`) a partir do `.env.example`, com segredos fortes.
-2. Defina `NODE_ENV=production`, `PUBLIC_URL=https://seu.dominio`, `SITE_ADDRESS=seu.dominio`, `WEB_BIND=0.0.0.0`, `WEB_PORT=80` e `WEB_HTTPS_PORT=443`.
-3. Rode `./run start`. O Caddy obtém o certificado HTTPS sozinho.
+Tudo roda em contêineres (`compose.prod.yaml`): banco PostgreSQL, API, web estática com o Caddy (HTTPS automático) e backup diário. Precisa só de Docker com Compose e de um domínio apontando para o servidor.
 
-O guia completo (backup diário e atualização) entra na fase de Entrega.
+### Primeira instalação
+
+1. Clone o repositório no servidor e crie o `.env` a partir do `.env.example`, com permissão `600` (`chmod 600 .env`).
+2. Preencha as variáveis de produção abaixo. Gere segredos fortes: `openssl rand -base64 48` para `JWT_SECRET` e `openssl rand -base64 32` para `ENCRYPTION_KEY` e `POSTGRES_PASSWORD`.
+3. Libere as portas 80 e 443 no firewall e rode `./run start`. O Caddy obtém e renova o certificado HTTPS (Let's Encrypt) sozinho.
+4. **Guarde uma cópia da `ENCRYPTION_KEY` fora do servidor**: sem ela, os dados de saúde do banco e dos backups ficam ilegíveis.
+
+| Variável | Produção |
+|---|---|
+| `PUBLIC_URL` | Endereço público com HTTPS (ex.: `https://olympia.seudominio.com.br`); vai para o build do app e para os links dos e-mails |
+| `SITE_ADDRESS` | Só o domínio (ex.: `olympia.seudominio.com.br`); com ele, o Caddy ativa o HTTPS |
+| `WEB_BIND`, `WEB_PORT`, `WEB_HTTPS_PORT` | `0.0.0.0`, `80` e `443` |
+| `POSTGRES_PASSWORD`, `JWT_SECRET`, `ENCRYPTION_KEY` | Segredos fortes, diferentes dos de desenvolvimento |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Servidor de e-mail próprio (ADR-018) |
+| `GOOGLE_CLIENT_IDS`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Opcional: entrar com Google (veja acima) |
+| `BACKUP_DIR`, `BACKUP_HOUR`, `BACKUP_KEEP` | Opcional: pasta (`./backups`), hora (`3`) e quantidade (`7`) dos backups |
+| `LOG_LEVEL` | `info` (os logs não têm dados de saúde nem senhas) |
+
+Não use `DEMO_EMAIL`/`DEMO_PASSWORD` em produção: a conta demo só existe em desenvolvimento.
+
+### Backup e restauração
+
+O contêiner `backup` faz um `pg_dump` ao subir e todo dia às 3h (horário de São Paulo), em `./backups`, e guarda os 7 mais recentes (ADR-023). Os backups ficam no próprio servidor: protegem contra erro e corrupção, não contra perda do servidor. Copie a pasta para outro lugar se quiser essa proteção.
+
+Backup na hora (por exemplo, antes de atualizar):
+
+```sh
+docker compose -f compose.prod.yaml exec backup sh /backup.sh once
+```
+
+Restaurar um backup (substitui os dados atuais):
+
+```sh
+docker compose -f compose.prod.yaml stop api web
+docker compose -f compose.prod.yaml exec backup sh -c 'PGPASSWORD=$POSTGRES_PASSWORD pg_restore -h db -U $POSTGRES_USER -d $POSTGRES_DB --clean --if-exists --no-owner /backups/olympia-AAAA-MM-DD_HHMMSS.dump'
+docker compose -f compose.prod.yaml start api web
+```
+
+### Atualizar
+
+```sh
+docker compose -f compose.prod.yaml exec backup sh /backup.sh once
+git pull
+./run start
+```
+
+O `run start` reconstrói as imagens e a API aplica as migrações novas ao subir.
 
 ## Documentação do projeto
 

@@ -42,6 +42,7 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-Olympia <nao-responda@olympia.local>}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
     depends_on:
       db:
         condition: service_healthy
@@ -53,6 +54,7 @@ services:
       dockerfile: apps/app/Dockerfile
       args:
         EXPO_PUBLIC_API_URL: ${PUBLIC_URL:-http://localhost:8080}
+        EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:-}
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     ports:
@@ -61,6 +63,26 @@ services:
     volumes:
       - caddy-data:/data
     depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Backup diário com rotação de 7 dias (ADR-023), na pasta BACKUP_DIR do servidor.
+  backup:
+    image: postgres:18.7-alpine
+    entrypoint: ['sh', '/backup.sh']
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-olympia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-olympia}
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+      BACKUP_KEEP: ${BACKUP_KEEP:-7}
+      TZ: America/Sao_Paulo
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+    depends_on:
+      # Depois das migrações (a API as aplica ao subir).
       api:
         condition: service_healthy
     restart: unless-stopped
