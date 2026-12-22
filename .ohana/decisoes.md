@@ -292,3 +292,11 @@
   - Portas configuráveis no `.env`, com padrão que não conflita: banco **5442**, Mailpit **1026/8026**, API **3000**, produção local **8080**.
 - **Alternativas consideradas:** Testcontainers com `DOCKER_HOST=tcp://localhost:2375` (daemon exposto sem TLS); Node dentro do WSL (dois `node_modules` com binários nativos diferentes na mesma pasta); API em contêiner com polling de arquivos (lento e instável).
 - **Consequências:** Funciona igual no Windows (com WSL) e no Linux. Os testes de integração exigem o contêiner `db` no ar, e `run test` o sobe automaticamente.
+
+### ADR-030: TypeScript executado nativamente pelo Node 26 (sem etapa de build na API e no shared)
+- **Data:** 2026-12-22
+- **Status:** Aceita (ajuste técnico na Fundação)
+- **Contexto:** O plano previa `tsx` no desenvolvimento e compilação da API. O Node 26 remove tipos de arquivos `.ts` nativamente, inclusive de pacotes do workspace (o caminho real fica fora de `node_modules`).
+- **Decisão:** API e `packages/shared` rodam direto do `.ts` com `node` (`node --watch` no desenvolvimento). Imports usam a extensão `.ts`; `tsconfig` com `allowImportingTsExtensions` e `erasableSyntaxOnly` (sem `enum`, `namespace` ou parameter properties). `tsc --noEmit` só checa os tipos. O `tsx` sai das dependências.
+- **Alternativas consideradas:** `tsx` + `tsc` para gerar `dist` (mais uma ferramenta e uma etapa de build); bundler (tsup/esbuild) (dependência extra).
+- **Consequências:** Menos dependências e imagem Docker mais simples. Sintaxe TypeScript que gera código (como `enum`) é proibida; o `tsc` acusa se aparecer.

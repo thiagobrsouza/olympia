@@ -37,7 +37,7 @@ flowchart LR
 - O app fala só com a API (REST JSON, `Authorization: Bearer <access token>`).
 - O app nativo guarda o refresh token no `expo-secure-store`. A web recebe o refresh token em cookie `HttpOnly; Secure; SameSite=Strict` no caminho `/api/v1/auth`.
 - O login Google acontece no app (`expo-auth-session`), que envia o **ID token** à API. A API valida assinatura, `aud` e `iss` com as chaves públicas do Google e emite a sessão própria.
-- Desenvolvimento (ADR-029): `compose.yaml` sobe `db` e `mailpit`; a API (`tsx watch`) e o Expo rodam direto na máquina (`run dev`). Docker nativo ou via WSL.
+- Desenvolvimento (ADR-029, ADR-030): `compose.yaml` sobe `db` e `mailpit`; a API (`node --watch`) e o Expo rodam direto na máquina (`run dev`). Docker nativo ou via WSL.
 - Observabilidade: logs JSON (Pino) com `requestId`, rota, status e duração; dados sensíveis redigidos. `GET /health` checa a API e o banco (usado pelo healthcheck do Docker).
 
 ## 2. Estrutura de pastas
@@ -405,7 +405,7 @@ Versões consultadas no registro do npm em 22/12/2026 e fixadas no `package-lock
 | @node-rs/argon2 | 2.2.x | Hash Argon2id com binários prontos (sem compilar no Windows/Alpine) |
 | jose | 6.3.x | Assinar/validar JWT de acesso e validar o ID token do Google via JWKS |
 | nodemailer | 11.1.x | Envio SMTP (ADR-018) |
-| tsx | 4.23.x | Rodar TS em dev com recarga (`tsx watch`) |
+| ~~tsx~~ | — | Substituído pela execução nativa de TypeScript do Node 26 (ADR-030) |
 
 Criptografia AES-256-GCM e geração de tokens usam o módulo `node:crypto` (sem dependência). O ID token do Google é validado com `jose`, sem o `google-auth-library` (mais leve).
 
