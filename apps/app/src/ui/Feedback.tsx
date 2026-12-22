@@ -32,7 +32,7 @@ export function EmptyState({
   return (
     <View style={styles.center}>
       <View style={styles.illustration}>
-        <Icon size={40} color={colors.primary} accessibilityElementsHidden />
+        <Icon size={40} color={colors.primary} />
       </View>
       <Text variant="heading" style={styles.centerText}>
         {title}
@@ -57,7 +57,7 @@ export function ErrorState({ message = messages.ui.genericError, onRetry }: Erro
   return (
     <View style={styles.center}>
       <View style={[styles.illustration, styles.errorIllustration]}>
-        <CircleAlert size={40} color={colors.danger} accessibilityElementsHidden />
+        <CircleAlert size={40} color={colors.danger} />
       </View>
       <Text variant="heading" style={styles.centerText}>
         {messages.ui.errorTitle}

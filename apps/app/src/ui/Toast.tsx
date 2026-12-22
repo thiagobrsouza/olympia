@@ -84,7 +84,7 @@ function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
       accessibilityHint={messages.ui.dismissToast}
       style={[styles.toast, { borderLeftColor: toneColor[item.tone] }]}
     >
-      <Icon size={22} color={toneColor[item.tone]} accessibilityElementsHidden />
+      <Icon size={22} color={toneColor[item.tone]} />
       <Text style={styles.message}>{item.message}</Text>
     </Pressable>
   );

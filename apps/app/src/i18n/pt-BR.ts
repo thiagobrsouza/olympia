@@ -22,6 +22,18 @@ export const messages = {
     requiredSuffix: ' (obrigatório)',
     dismissToast: 'Toque para fechar o aviso',
   },
+  design: {
+    title: 'Catálogo de design',
+    subtitle: 'Tokens e componentes base (só em desenvolvimento)',
+    colors: 'Cores',
+    typography: 'Tipografia',
+    spacing: 'Espaçamento e cantos',
+    buttons: 'Botões',
+    fields: 'Campos',
+    display: 'Cartões, selos e cabeçalho',
+    feedback: 'Estados e avisos',
+    contrastOn: (ratio: string) => `contraste ${ratio}:1`,
+  },
   health: {
     title: 'Status do sistema',
     checking: 'Verificando a conexão…',

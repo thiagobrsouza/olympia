@@ -56,11 +56,7 @@ export function Button({
       ]}
     >
       <View style={styles.content}>
-        {loading ? (
-          <ActivityIndicator color={fg} accessibilityElementsHidden />
-        ) : (
-          Icon && <Icon color={fg} size={20} accessibilityElementsHidden />
-        )}
+        {loading ? <ActivityIndicator color={fg} /> : Icon && <Icon color={fg} size={20} />}
         <Text variant="bodyStrong" style={{ color: fg }}>
           {label}
         </Text>
