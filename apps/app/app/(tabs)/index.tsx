@@ -1,17 +1,17 @@
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { HealthStatus } from '../src/features/health/HealthStatus';
-import { messages } from '../src/i18n/pt-BR';
-import { colors, fonts, fontSizes, space } from '../src/theme';
+import { HealthStatus } from '../../src/features/health/HealthStatus';
+import { messages } from '../../src/i18n/pt-BR';
+import { colors, fonts, fontSizes, space } from '../../src/theme';
 
-// Tela provisória da Fundação: prova o caminho tela → API → banco. Vira o Início na Fase 6.
+// Início provisório: prova o caminho tela → API → banco. O painel do dia chega na Fase 6.
 export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         <Image
-          source={require('../assets/brand/logo.svg')}
+          source={require('../../assets/brand/logo.svg')}
           style={styles.logo}
           contentFit="contain"
           accessibilityLabel={messages.appName}

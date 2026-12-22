@@ -3,13 +3,16 @@ import { Slot } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 import DesignRoute from '../../app/_design';
+import { SessionProvider } from '../../src/features/session/session';
 import { ToastProvider } from '../../src/ui';
 
 const routes = {
   _layout: () => (
-    <ToastProvider>
-      <Slot />
-    </ToastProvider>
+    <SessionProvider>
+      <ToastProvider>
+        <Slot />
+      </ToastProvider>
+    </SessionProvider>
   ),
   index: () => <Text>início</Text>,
   _design: DesignRoute,

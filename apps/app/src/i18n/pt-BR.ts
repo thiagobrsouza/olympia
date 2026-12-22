@@ -22,6 +22,25 @@ export const messages = {
     requiredSuffix: ' (obrigatório)',
     dismissToast: 'Toque para fechar o aviso',
   },
+  nav: {
+    home: 'Início',
+    foods: 'Alimentos',
+    exercises: 'Exercícios',
+    profile: 'Perfil',
+  },
+  auth: {
+    loginTitle: 'Entrar',
+  },
+  onboarding: {
+    profileTitle: 'Meus dados',
+    goalTitle: 'Seu objetivo',
+    targetsTitle: 'Minhas metas',
+    step: (step: number, total: number) => `Passo ${step} de ${total}`,
+  },
+  comingSoon: {
+    title: 'Em construção',
+    description: 'Esta tela chega numa próxima fase do projeto.',
+  },
   design: {
     title: 'Catálogo de design',
     subtitle: 'Tokens e componentes base (só em desenvolvimento)',
@@ -32,6 +51,10 @@ export const messages = {
     fields: 'Campos',
     display: 'Cartões, selos e cabeçalho',
     feedback: 'Estados e avisos',
+    session: 'Sessão simulada (navegação)',
+    signedOut: 'Sem login',
+    needsOnboarding: 'Logado, sem onboarding',
+    onboarded: 'Logado, onboarding feito',
     contrastOn: (ratio: string) => `contraste ${ratio}:1`,
   },
   health: {

@@ -1,15 +1,40 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
+import { Slot } from 'expo-router';
+import { renderRouter } from 'expo-router/testing-library';
+import { Text } from 'react-native';
 import { ToastProvider } from '../../ui';
+import { SessionProvider, useSession } from '../session/session';
 import { DesignCatalog } from './DesignCatalog';
+
+function SessionLabel() {
+  const { session } = useSession();
+  return (
+    <Text>
+      {session.status === 'signedIn' ? `passo ${session.user.onboardingStep}` : session.status}
+    </Text>
+  );
+}
+
+const renderCatalog = () =>
+  renderRouter(
+    {
+      _layout: () => (
+        <SessionProvider>
+          <ToastProvider>
+            <Slot />
+          </ToastProvider>
+        </SessionProvider>
+      ),
+      index: SessionLabel,
+      catalog: DesignCatalog,
+    },
+    { initialUrl: '/catalog' },
+  );
 
 describe('DesignCatalog', () => {
   it('mostra tokens e componentes base, e as interações funcionam', async () => {
     const user = userEvent.setup();
-    await render(
-      <ToastProvider>
-        <DesignCatalog />
-      </ToastProvider>,
-    );
+    await renderCatalog();
     for (const section of ['Cores', 'Tipografia', 'Espaçamento e cantos', 'Botões', 'Campos']) {
       expect(screen.getByRole('header', { name: section })).toBeOnTheScreen();
     }
@@ -37,5 +62,17 @@ describe('DesignCatalog', () => {
     await user.press(screen.getByRole('button', { name: 'Abrir confirmação' }));
     await user.press(screen.getByRole('button', { name: 'Excluir' }));
     expect(screen.getByText('Alimento excluído.')).toBeOnTheScreen();
+  });
+
+  it.each([
+    ['Sem login', 'signedOut'],
+    ['Logado, sem onboarding', 'passo goal'],
+    ['Logado, onboarding feito', 'passo done'],
+  ])('simula a sessão "%s" e volta para o início', async (button, expected) => {
+    const user = userEvent.setup();
+    await renderCatalog();
+    await user.press(screen.getByRole('button', { name: button }));
+    expect(await screen.findByText(expected)).toBeOnTheScreen();
+    expect(screen).toHavePathname('/');
   });
 });

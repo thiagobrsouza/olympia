@@ -1,8 +1,11 @@
 import { Plus, Trash2 } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { messages } from '../../i18n/pt-BR';
 import { colors, contrastRatio, radius, space } from '../../theme';
+import { useSession, type Session } from '../session/session';
+import { HOME_HREF } from '../shell/routes';
 import {
   Badge,
   Button,
@@ -50,6 +53,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 /** Catálogo visual dos tokens e componentes base (03-design: validação visual rápida). */
 export function DesignCatalog() {
   const toast = useToast();
+  const router = useRouter();
+  const { setSession } = useSession();
+  const simulate = (session: Session) => {
+    setSession(session);
+    router.replace(HOME_HREF);
+  };
   const [name, setName] = useState('');
   const [goal, setGoal] = useState<(typeof goals)[number]['value'] | null>(null);
   const [accepted, setAccepted] = useState(false);
@@ -59,6 +68,30 @@ export function DesignCatalog() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <PageHeader title={t.title} subtitle={t.subtitle} />
+
+      <Section title={t.session}>
+        <View style={styles.wrap}>
+          <Button
+            label={t.signedOut}
+            variant="secondary"
+            onPress={() => simulate({ status: 'signedOut' })}
+          />
+          <Button
+            label={t.needsOnboarding}
+            variant="secondary"
+            onPress={() =>
+              simulate({ status: 'signedIn', user: { name: 'Ana', onboardingStep: 'goal' } })
+            }
+          />
+          <Button
+            label={t.onboarded}
+            variant="secondary"
+            onPress={() =>
+              simulate({ status: 'signedIn', user: { name: 'Ana', onboardingStep: 'done' } })
+            }
+          />
+        </View>
+      </Section>
 
       <Section title={t.colors}>
         <View style={styles.swatches}>

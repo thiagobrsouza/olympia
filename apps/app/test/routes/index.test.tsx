@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 import RootLayout from '../../app/_layout';
-import HomeScreen from '../../app/index';
+import HomeScreen from '../../app/(tabs)/index';
 
 const okFetch = () => {
   global.fetch = jest.fn(() =>

@@ -13,7 +13,7 @@
 - [~] Fase 4: execução.
 - [ ] Fase 5: entrega.
 
-## Fase 1: Fundação ("esqueleto que anda") ✔ concluída em 2026-12-22, aguardando aprovação do responsável
+## Fase 1: Fundação ("esqueleto que anda") ✔ concluída e aprovada em 2026-12-22
 
 - [x] **T001** Repositório git: `git init` (branch `main`), `.gitignore`, `.gitattributes` (LF; CRLF só em `.cmd`), `.editorconfig`, `.nvmrc` (26), `README.md` inicial, `CHANGELOG.md`, remoto `origin`. · H: — · Dep: — · **Pronto quando:** `git status` limpo após o primeiro commit; `git remote -v` mostra o GitHub. ✔ Feito: git init (main), arquivos base, remoto origin; identidade local "Thiago Souza"; pasta do kit `ohana/` ignorada.
 - [x] **T002** CLI `run`: `scripts/run.mjs` + atalhos `run` e `run.cmd`; `help` (padrão), verificação de pré-requisitos (Node 26, Docker nativo **ou via WSL**), mensagens em português, saída ≠ 0 em erro. · Dep: T001 · **Pronto quando:** `.\run` e `.\run help` listam todos os comandos; comando desconhecido sai com código 1 e dica. ✔ Feito: `scripts/run.mjs` + `run`/`run.cmd`; help, pré-requisitos, Docker nativo ou via WSL; testado no PowerShell (help = 0, comando inválido = 1).
@@ -26,11 +26,11 @@
 - [x] **T009** CLI completa: `setup`, `start`, `dev`, `test`, `lint`, `build`, `stop`, `logs`, `format`, `db:migrate`, `db:seed`, `db:reset`; `.env.example` completo; `run test` = format check + lint + tipos + testes com cobertura + `npm audit`. · Dep: T002–T008 · **Pronto quando:** cada comando executado ao menos uma vez com sucesso nesta máquina (saídas no resumo da fase). ✔ Feito: os 14 comandos executados nesta máquina (help, setup, dev, start, stop, logs, test, lint, format, build, build:android, db:migrate, db:seed, db:reset); `run test` = Prettier + ESLint + tsc + testes com cobertura + auditoria com exceções (ADR-031).
 - [x] **T010** Documentação da fundação: README (pré-requisitos, comandos, estrutura, variáveis), `erDiagram` copiado para `specs/06-dados.md`, caminho do logo na spec 04, ADR-029. · Dep: T009 · **Pronto quando:** README cobre todos os comandos da CLI. ✔ Feito: README completo (pré-requisitos, WSL, comandos, endereços, testes, estrutura, variáveis, produção); erDiagram em `specs/06-dados.md`; caminho do logo na spec 04; ADR-029 a 031.
 
-## Fase 2: Design system e casca de navegação (demonstrável: catálogo `/_design` e abas)
+## Fase 2: Design system e casca de navegação (demonstrável: catálogo `/_design` e abas) ✔ concluída em 2026-12-22, aguardando aprovação do responsável
 
 - [x] **T011** Componentes base: Button (primário, secundário, fantasma, perigo), TextField, Select, Checkbox, Card, Badge, PageHeader, Toast, ConfirmModal, EmptyState, ErrorState, Loading, Pagination; acessíveis (rótulos, foco, 44 pt). · H: todas · Dep: T007 · **Pronto quando:** testes RNTL de cada componente (variantes, desabilitado, acessibilidade). ✔ Feito: Text, Button (4 variantes, carregando), TextField, Select (modal), Checkbox, Card, Badge, PageHeader, Toast (provider), ConfirmModal, Loading/EmptyState/ErrorState, DataList, Pagination em `src/ui`; ícones Lucide; tokens `primarySoft`, `dangerSoft`, `overlay`; 37 testes.
 - [x] **T012** Catálogo `/_design` (só em dev) com cores, tipografia, espaçamentos e todos os componentes. · Dep: T011 · **Pronto quando:** rota existe em dev e é bloqueada em produção (teste). ✔ Feito: `app/_design.tsx` + `DesignCatalog` (cores com contraste, tipografia, espaçamento, todos os componentes e interações); redireciona para `/` fora do dev; verificado no navegador; ToastProvider no layout raiz.
-- [ ] **T013** Navegação: grupos `(auth)`, `onboarding`, `(tabs)` (Início, Alimentos, Exercícios, Perfil); barra lateral na web ≥ 1024 px; guarda de rota por sessão. · Dep: T011 · **Pronto quando:** testes de navegação para usuário sem sessão, com sessão sem onboarding e com onboarding.
+- [x] **T013** Navegação: grupos `(auth)`, `onboarding`, `(tabs)` (Início, Alimentos, Exercícios, Perfil); barra lateral na web ≥ 1024 px; guarda de rota por sessão. · Dep: T011 · **Pronto quando:** testes de navegação para usuário sem sessão, com sessão sem onboarding e com onboarding. ✔ Feito: grupos `(auth)`, `onboarding`, `(tabs)` com telas provisórias; `SessionProvider` + `resolveRedirect` + `AreaGate` (sem login → /login; onboarding pendente → passo; feito → /); abas viram barra lateral na web ≥ 1024 px; sessão simulada no `/_design`; 13 testes de navegação/guarda; verificado no navegador (lateral e celular).
 
 ## Fase 3: Conta e autenticação (demonstrável: criar conta, confirmar e-mail, entrar, sair, recuperar senha)
 
