@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+coverage
+.expo
+package-lock.json
+apps/app/android
+apps/app/ios
+apps/api/drizzle/meta
+ohana
+.ohana
+*.md
