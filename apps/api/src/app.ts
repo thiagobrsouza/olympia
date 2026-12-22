@@ -18,6 +18,8 @@ import { createSmtpMailer, type Mailer } from './lib/mail/mailer.ts';
 import { createAccessTokens } from './lib/security/access-token.ts';
 import { authRoutes } from './modules/auth/routes.ts';
 import { createAuthService } from './modules/auth/service.ts';
+import { foodsRoutes } from './modules/foods/routes.ts';
+import { createFoodsService } from './modules/foods/service.ts';
 import { profileRoutes } from './modules/profile/routes.ts';
 import { createProfileService } from './modules/profile/service.ts';
 import { healthRoutes } from './modules/health/routes.ts';
@@ -131,6 +133,9 @@ export async function buildApp({ config, database, logger, mailer }: AppDependen
     cipher: createFieldCipher(config.encryptionKey),
   });
   await app.register(profileRoutes({ profile, accessTokens }), { prefix: '/api/v1' });
+  await app.register(foodsRoutes({ foods: createFoodsService({ database }), accessTokens }), {
+    prefix: '/api/v1',
+  });
 
   return app;
 }

@@ -3,7 +3,33 @@ import { bearer, createTestApp, createUser, type TestContext } from './helpers.t
 import { expectIsolated, uncoveredRoutes, type IsolationCase } from './isolation.ts';
 
 /** Registro de recursos com rotas /:id. Cada funcionalidade nova com :id entra aqui. */
-const ISOLATION_CASES: IsolationCase[] = [];
+const ISOLATION_CASES: IsolationCase[] = [
+  {
+    resource: 'alimento próprio',
+    create: async (ctx, owner) => {
+      const response = await ctx.app.inject({
+        method: 'POST',
+        url: '/api/v1/foods',
+        headers: bearer(owner.accessToken),
+        payload: {
+          name: 'Bolo da vó',
+          unit: 'g',
+          servingSize: 80,
+          kcal100: 350,
+          protein100: 5,
+          carbs100: 50,
+          fat100: 14,
+        },
+      });
+      return response.json().id;
+    },
+    routes: [
+      { method: 'GET', url: '/api/v1/foods/:id' },
+      { method: 'PATCH', url: '/api/v1/foods/:id', payload: { name: 'Bolo da Ana' } },
+      { method: 'DELETE', url: '/api/v1/foods/:id' },
+    ],
+  },
+];
 
 let ctx: TestContext;
 beforeAll(async () => {
@@ -119,8 +145,8 @@ describe('helper de isolamento', () => {
       },
       routes: [{ method: 'GET', url: '/_test/notes/:id' }],
     };
-    expect(uncoveredRoutes(local, [])).toEqual(['GET /_test/notes/:id']);
-    expect(uncoveredRoutes(local, [exampleCase])).toEqual([]);
+    expect(uncoveredRoutes(local, ISOLATION_CASES)).toEqual(['GET /_test/notes/:id']);
+    expect(uncoveredRoutes(local, [...ISOLATION_CASES, exampleCase])).toEqual([]);
     await expectIsolated(local, exampleCase);
     await local.close();
   });
