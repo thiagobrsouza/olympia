@@ -242,6 +242,6 @@ describe('erros', () => {
     });
     const error = (await client.register({} as never).catch((e: unknown) => e)) as ApiError;
     expect(error.isNetwork).toBe(true);
-    expect(error.detail).toMatch(/Sem conexão/);
+    expect(error.detail).toMatch(/Precisa de internet/);
   });
 });

@@ -268,8 +268,8 @@ function WorkoutForm({
     setErrors({});
     setSaving(true);
     try {
-      await client.putWorkout(id, parsed.data);
-      toast.show(t.workoutSaved);
+      const result = await client.putWorkout(id, parsed.data);
+      toast.show(result === 'queued' ? messages.offline.queued : t.workoutSaved);
       onDone();
     } catch (error) {
       if (error instanceof ApiError) setErrors(error.fieldErrors);

@@ -29,6 +29,17 @@ import type {
   RegisterInput,
   TargetsInput,
 } from '@olympia/shared';
+import { messages } from '../../i18n/pt-BR';
+import {
+  createConnectivity,
+  createMemoryStore,
+  createOutbox,
+  createResponseCache,
+  type Connectivity,
+  type Outbox,
+  type OutboxItem,
+  type ResponseCache,
+} from '../offline';
 import { ApiError } from './errors';
 import type { TokenStore } from './token-store';
 
@@ -203,12 +214,19 @@ export interface MealTemplate {
   needsReview: boolean;
 }
 
+/** "queued": sem internet, ficou na fila e vai sozinho ao reconectar (H18). */
+export type RecordResult = 'sent' | 'queued';
+
 interface Options {
   baseUrl: string;
   /** "web" usa cookie para o refresh token; qualquer outro valor usa o TokenStore. */
   platform: string;
   store: TokenStore;
   fetchImpl?: typeof fetch;
+  /** Offline (H18): sem estes, tudo fica só na memória. */
+  cache?: ResponseCache;
+  outbox?: Outbox;
+  connectivity?: Connectivity;
 }
 
 interface RequestOptions {
@@ -223,7 +241,15 @@ interface SessionTokens {
   refreshToken?: string;
 }
 
-export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }: Options) {
+export function createApiClient({
+  baseUrl,
+  platform,
+  store,
+  fetchImpl = fetch,
+  cache = createResponseCache(createMemoryStore()),
+  outbox = createOutbox(createMemoryStore()),
+  connectivity = createConnectivity(),
+}: Options) {
   const web = platform === 'web';
   let accessToken: string | null = null;
   let refreshing: Promise<boolean> | null = null;
@@ -250,9 +276,10 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
     if (!web && tokens.refreshToken) await store.set(tokens.refreshToken);
   }
 
+  /** Apaga a sessão e tudo o que ficou da conta no aparelho (cache e fila). */
   async function forget() {
     accessToken = null;
-    if (!web) await store.clear();
+    await Promise.all([web ? undefined : store.clear(), cache.clear(), outbox.clear()]);
   }
 
   /** Troca o refresh token por um novo par. Uma renovação por vez (a API detecta reuso). */
@@ -277,7 +304,24 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
     return refreshing;
   }
 
+  /** Leituras guardam a resposta; sem internet, devolvem a última guardada (H18). */
   async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    const cacheable = (options.method ?? 'GET') === 'GET' && options.auth !== false;
+    try {
+      const data = await fetchJson<T>(path, options);
+      connectivity.set(true);
+      if (cacheable) void cache.set(path, data);
+      return data;
+    } catch (error) {
+      const offline = error instanceof ApiError && error.isNetwork;
+      connectivity.set(!offline);
+      const saved = offline && cacheable ? cache.get(path) : undefined;
+      if (saved !== undefined) return saved as T;
+      throw error;
+    }
+  }
+
+  async function fetchJson<T>(path: string, options: RequestOptions): Promise<T> {
     let response = await send(path, options);
     if (response.status === 401 && options.auth !== false) {
       if (await refreshSession()) {
@@ -293,8 +337,62 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
     return (await response.json()) as T;
   }
 
+  /** Envia um registro do diário; sem internet, guarda na fila (H18). */
+  async function record(
+    item: Omit<OutboxItem, 'status' | 'method'> & { method?: OutboxItem['method'] },
+  ): Promise<RecordResult> {
+    const queued = { ...item, method: item.method ?? 'PUT' };
+    try {
+      await request<unknown>(queued.path, { method: queued.method, body: queued.body });
+      return 'sent';
+    } catch (error) {
+      if (!(error instanceof ApiError && error.isNetwork)) throw error;
+      await outbox.add(queued);
+      return 'queued';
+    }
+  }
+
+  let syncing: Promise<void> | null = null;
+
+  /**
+   * Envia a fila na ordem. Recusa do servidor marca o item com erro (a pessoa corrige ou
+   * descarta); sem internet ou com o servidor fora, para e tenta na próxima conexão.
+   */
+  function syncOutbox(): Promise<void> {
+    syncing ??= (async () => {
+      for (const item of outbox.items()) {
+        if (item.status !== 'pending') continue;
+        try {
+          await request<unknown>(item.path, { method: item.method, body: item.body });
+          await outbox.remove(item.id);
+        } catch (error) {
+          const retryLater =
+            !(error instanceof ApiError) ||
+            error.isNetwork ||
+            error.status === 401 ||
+            error.status >= 500;
+          if (retryLater) break;
+          await outbox.fail(item.id, error.detail);
+        }
+      }
+    })().finally(() => {
+      syncing = null;
+    });
+    return syncing;
+  }
+
+  connectivity.subscribe((online) => {
+    if (online) void syncOutbox();
+  });
+
+  const foodName = (foodId: string | null) =>
+    (foodId && (cache.get(`/foods/${foodId}`) as Food | undefined)?.name) || messages.offline.food;
+
   return {
     request,
+    outbox,
+    connectivity,
+    syncOutbox,
 
     /** Chamado quando a sessão expira de vez (o app volta para a tela de entrar). */
     setUnauthorizedHandler(handler: (() => void) | null) {
@@ -302,7 +400,12 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
     },
 
     /** Recupera a sessão guardada ao abrir o app (H02: continua logado por até 30 dias). */
-    restore: () => refreshSession(),
+    async restore(): Promise<boolean> {
+      await Promise.all([cache.hydrate(), outbox.hydrate()]);
+      const ok = await refreshSession();
+      if (ok) void syncOutbox();
+      return ok;
+    },
 
     register: (input: RegisterInput) =>
       request<{ message: string }>('/auth/register', { method: 'POST', body: input, auth: false }),
@@ -406,13 +509,27 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
 
     /** PUT idempotente: o ID vem do app (repetir não duplica). */
     putFoodLog: (id: string, input: FoodLogInput) =>
-      request<FoodLog>(`/food-logs/${encodeURIComponent(id)}`, { method: 'PUT', body: input }),
+      record({
+        id,
+        kind: 'food',
+        path: `/food-logs/${encodeURIComponent(id)}`,
+        body: input,
+        date: input.date,
+        label: foodName(input.foodId),
+      }),
 
     deleteFoodLog: (id: string) =>
       request<void>(`/food-logs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
     putWaterLog: (id: string, input: WaterLogInput) =>
-      request<WaterLog>(`/water-logs/${encodeURIComponent(id)}`, { method: 'PUT', body: input }),
+      record({
+        id,
+        kind: 'water',
+        path: `/water-logs/${encodeURIComponent(id)}`,
+        body: input,
+        date: input.date,
+        label: messages.offline.water(input.amountMl),
+      }),
 
     deleteWaterLog: (id: string) =>
       request<void>(`/water-logs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
@@ -434,10 +551,18 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
     deleteMealTemplate: (id: string) =>
       request<void>(`/meal-templates/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
+    /** Repetir não duplica: os IDs dos registros vêm do app. */
     logMealTemplate: (id: string, input: LogMealTemplateInput) =>
-      request<{ foodLogs: FoodLog[] }>(`/meal-templates/${encodeURIComponent(id)}/log`, {
+      record({
+        id: input.ids[0] ?? id,
+        kind: 'meal',
         method: 'POST',
+        path: `/meal-templates/${encodeURIComponent(id)}/log`,
         body: input,
+        date: input.date,
+        label: messages.offline.meal(
+          (cache.get(`/meal-templates/${id}`) as MealTemplate | undefined)?.name,
+        ),
       }),
 
     listCheckIns: () => request<CheckIn[]>('/check-ins'),
@@ -487,7 +612,14 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
     getWorkout: (id: string) => request<Workout>(`/workouts/${encodeURIComponent(id)}`),
 
     putWorkout: (id: string, input: WorkoutInput) =>
-      request<Workout>(`/workouts/${encodeURIComponent(id)}`, { method: 'PUT', body: input }),
+      record({
+        id,
+        kind: 'workout',
+        path: `/workouts/${encodeURIComponent(id)}`,
+        body: input,
+        date: input.date,
+        label: messages.offline.workout(input.durationMin),
+      }),
 
     deleteWorkout: (id: string) =>
       request<void>(`/workouts/${encodeURIComponent(id)}`, { method: 'DELETE' }),

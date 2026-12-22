@@ -74,7 +74,7 @@
 - [x] **T039** API de treinos (`PUT` idempotente, cálculo do gasto) e inclusão no painel. · H14 · Dep: T038, T034 · **Pronto quando:** critérios da H14 testados. ✔ `PUT` idempotente com gasto guardado; sem peso → 409 `weight_required`; painel soma os treinos no saldo.
 - [x] **T040** App: aba Exercícios, formulário de exercício, histórico, Registrar treino. · H13, H14 · Dep: T035, T039 · **Pronto quando:** testes de tela. ✔ Aba Exercícios (sugestões na lista vazia, treinos recentes), `/exercises/[id]` com histórico, `/log/workout` com séries e gasto estimado; treinos no Início e no "+".
 
-## Fase 8: Check-in, evolução e privacidade (demonstrável: check-in, gráfico de evolução, excluir conta)
+## Fase 8: Check-in, evolução e privacidade (demonstrável: check-in, gráfico de evolução, excluir conta) ✔ concluída e aprovada em 2026-12-22
 
 - [x] **T041** API de check-ins (CRUD, variações, recálculo de metas, primeiro não pode ser excluído). · H15, H16 · Dep: T024 · **Pronto quando:** critérios da H15/H16 testados. ✔ CRUD com variações (anterior e primeiro), metas automáticas recalculadas, atividade do mais recente vai para o perfil, primeiro só editável; isolamento e cifragem testados.
 - [x] **T042** App: Check-in, Histórico e evolução (gráfico de peso), aviso de 30 dias no Início e no Perfil. · H15, H16 · Dep: T041, T035 · **Pronto quando:** testes de tela. ✔ `/profile/check-in` (criar e editar; o primeiro sem excluir), `/profile/history` com gráfico SVG e variações, aviso de 30 dias no Início e no Perfil.
@@ -83,7 +83,7 @@
 
 ## Fase 9: Offline, Google e dados de exemplo (demonstrável: usar sem internet; entrar com Google)
 
-- [ ] **T045** App: cache persistido, aviso "Você está offline", fila de registros (consumo, água, treino) com envio ao reconectar e tratamento de recusa. · H18 · Dep: T035, T040 · **Pronto quando:** critérios da H18 testados.
+- [x] **T045** App: cache persistido, aviso "Você está offline", fila de registros (consumo, água, treino) com envio ao reconectar e tratamento de recusa. · H18 · Dep: T035, T040 · **Pronto quando:** critérios da H18 testados. ✔ Cache e fila no cliente da API (`src/lib/offline/`), aviso no topo, "Aguardando envio" no Início com corrigir/descartar; ADR-013 revisado (sem TanStack Query).
 - [ ] **T046** API `POST /auth/google` (validação OIDC via JWKS, vínculo por e-mail verificado, adapter falso). · H04 · Dep: T018 · **Pronto quando:** critérios da H04 testados com o adapter falso.
 - [ ] **T047** App: botão "Entrar com Google" (expo-auth-session) e aceites no primeiro acesso. · H04 · Dep: T046, T021 · **Pronto quando:** testes de tela; teste real `[!]` até o responsável fornecer o Client ID.
 - [ ] **T048** Seed de demonstração (conta demo, 30+ dias de registros, 2 check-ins) só em dev. · H19 · Dep: T041, T039 · **Pronto quando:** critérios da H19 testados (produção não cria demo).

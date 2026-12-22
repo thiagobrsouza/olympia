@@ -98,7 +98,7 @@ describe('Entrar (H02)', () => {
       await screen.findByText('Muitas tentativas, tenta de novo em 15 minutos.'),
     ).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Entrar' }));
-    expect(await screen.findByText(/Sem conexão com o servidor/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Precisa de internet para isso/)).toBeOnTheScreen();
   });
 
   it('leva para criar conta e para recuperar a senha', async () => {
@@ -194,7 +194,7 @@ describe('Criar conta (H01)', () => {
     expect(await screen.findByText('E-mail recusado.')).toBeOnTheScreen();
     expect(screen.getByText('Confira os campos destacados.')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Criar conta' }));
-    expect(await screen.findByText(/Sem conexão com o servidor/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Precisa de internet para isso/)).toBeOnTheScreen();
   });
 
   it('abre os Termos e a Política de Privacidade e volta', async () => {
@@ -292,7 +292,7 @@ describe('Recuperar a senha (H03)', () => {
     const { user } = await setup(`/reset?token=${'t'.repeat(43)}`, client);
     await user.type(screen.getByLabelText('Nova senha'), 'nova-senha-123');
     await user.press(screen.getByRole('button', { name: 'Salvar nova senha' }));
-    expect(await screen.findByText(/Sem conexão com o servidor/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Precisa de internet para isso/)).toBeOnTheScreen();
   });
 });
 
@@ -330,7 +330,7 @@ describe('Confirmar e-mail (H01)', () => {
     await second.user.press(
       await screen.findByRole('button', { name: 'Reenviar e-mail de confirmação' }),
     );
-    expect(await screen.findByText(/Sem conexão com o servidor/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Precisa de internet para isso/)).toBeOnTheScreen();
 
     const third = await setup('/verify-email');
     await third.user.press(await screen.findByRole('button', { name: 'Voltar para entrar' }));
@@ -355,7 +355,7 @@ describe('Início e Perfil logados', () => {
     });
     const { user } = await setup('/', client, signedIn(false));
     await user.press(await screen.findByRole('button', { name: 'Reenviar e-mail de confirmação' }));
-    expect(await screen.findByText(/Sem conexão com o servidor/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Precisa de internet para isso/)).toBeOnTheScreen();
 
     await setup('/', createFakeClient(), signedIn(true));
     expect(await screen.findByText('Refeições do dia')).toBeOnTheScreen();

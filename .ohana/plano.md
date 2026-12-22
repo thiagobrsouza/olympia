@@ -420,9 +420,8 @@ Criptografia AES-256-GCM e geração de tokens usam o módulo `node:crypto` (sem
 | react / react-native / react-native-web | 19.3.0 / 0.88.2 / 0.21.x | Versões do SDK 58 (fixadas por `overrides` na raiz para não duplicar o React) |
 | react-native-svg | 15.16.x | Gráficos e ícones |
 | lucide-react-native | 1.95.x | Ícones (ADR-014) |
-| @tanstack/react-query (+ persist-client, async-storage-persister) | 5.108.x | Dados do servidor, cache persistido para offline (ADR-013) |
-| @react-native-async-storage/async-storage | 3.2.x | Cache e fila offline |
-| @react-native-community/netinfo | 12.1.x | Detecta online/offline |
+| @react-native-async-storage/async-storage | 2.2.x (versão do SDK 58) | Cache e fila offline (ADR-013) |
+| @react-native-community/netinfo | 12.0.x (versão do SDK 58) | Detecta online/offline |
 | expo-secure-store | 58.0.x | Guarda o refresh token no nativo |
 | expo-auth-session + expo-crypto | SDK 58 | Login Google (H04) |
 | @expo-google-fonts/inter, /poppins + expo-font | 0.4.x | Fontes empacotadas (offline) |

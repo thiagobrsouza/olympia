@@ -23,7 +23,7 @@ export const messages = {
     dismissToast: 'Toque para fechar o aviso',
   },
   api: {
-    network: 'Sem conexão com o servidor. Confere sua internet e tenta de novo.',
+    network: 'Precisa de internet para isso. Confira sua conexão e tente de novo.',
   },
   nav: {
     home: 'Início',
@@ -333,6 +333,24 @@ export const messages = {
     dayWater: 'Água do dia',
     noWater: 'Nenhum registro de água neste dia.',
     deleteWater: (ml: string) => `Excluir ${ml} ml`,
+  },
+  offline: {
+    banner: 'Você está offline',
+    bannerPending: (count: number) =>
+      count === 1
+        ? 'Você está offline · 1 registro aguardando envio'
+        : `Você está offline · ${count} registros aguardando envio`,
+    queued: 'Sem internet: salvo no aparelho e enviado quando a conexão voltar.',
+    pendingTitle: 'Aguardando envio',
+    pending: 'Aguardando envio',
+    failed: 'Não foi aceito pelo servidor',
+    fix: 'Corrigir',
+    discard: 'Descartar',
+    discarded: 'Registro descartado.',
+    food: 'Alimento',
+    water: (ml: number) => `Água · ${ml.toLocaleString('pt-BR')} ml`,
+    workout: (minutes: number) => `Treino · ${minutes} min`,
+    meal: (name?: string) => (name ? `Refeição padrão: ${name}` : 'Refeição padrão'),
   },
   privacy: {
     title: 'Privacidade',

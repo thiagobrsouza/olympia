@@ -1,12 +1,13 @@
 import { MEALS, todayInSaoPaulo, WATER_SHORTCUTS_ML, type Meal } from '@olympia/shared';
 import { useRouter } from 'expo-router';
 import { Apple, Droplet, Dumbbell, Plus } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { messages } from '../../i18n/pt-BR';
 import type { Dashboard, FoodLog } from '../../lib/api';
+import type { OutboxItem } from '../../lib/offline';
 import { newId } from '../../lib/ids';
 import { colors, minTouchTarget, radius, space } from '../../theme';
 import { Button, Card, ErrorState, Loading, Text, useToast } from '../../ui';
@@ -14,6 +15,7 @@ import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
 import { CheckInBanner } from '../check-in/CheckInBanner';
 import { DateNav } from '../diary/DateNav';
 import { useDashboard } from '../diary/useDashboard';
+import { PendingRecords } from '../offline/PendingRecords';
 import { formatNumber } from '../profile/format';
 import { useSession } from '../session/session';
 
@@ -26,6 +28,10 @@ export function HomeScreen() {
   const [date, setDate] = useState(todayInSaoPaulo);
   const { state, reload, refresh } = useDashboard(date);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { client } = useSession();
+
+  // A fila mudou (enviou, falhou, descartou): atualiza o painel.
+  useEffect(() => client.outbox.subscribe(refresh), [client, refresh]);
 
   const changeDate = (next: string) => {
     setDate(next);
@@ -36,6 +42,15 @@ export function HomeScreen() {
   const logWater = () => router.push({ pathname: '/log/water', params: { date } });
   const logWorkout = (id?: string) =>
     router.push({ pathname: '/log/workout', params: { date, ...(id ? { id } : {}) } });
+
+  /** Corrigir um registro recusado: abre a tela de registrar do mesmo tipo (H18). */
+  const fix = (item: OutboxItem) => {
+    const body = item.body as { meal?: Meal };
+    if (item.kind === 'water') logWater();
+    else if (item.kind === 'workout') logWorkout();
+    else if (item.kind === 'meal') router.push(`/foods/meals/${item.path.split('/')[2]}` as never);
+    else logFood(body.meal);
+  };
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -49,6 +64,7 @@ export function HomeScreen() {
         </View>
         {state.status === 'loading' && <Loading />}
         {state.status === 'error' && <ErrorState message={t.loadError} onRetry={reload} />}
+        <PendingRecords date={date} onFix={fix} />
         {state.status === 'ready' && state.dashboard.checkInDue && (
           <CheckInBanner onPress={() => router.push('/profile/check-in')} />
         )}
@@ -276,8 +292,9 @@ function WaterCard({
     setBusy(true);
     try {
       const id = newId();
-      await client.putWaterLog(id, { date: dashboard.date, amountMl: ml });
-      setLastAdded({ id, ml });
+      const result = await client.putWaterLog(id, { date: dashboard.date, amountMl: ml });
+      if (result === 'queued') toast.show(messages.offline.queued);
+      else setLastAdded({ id, ml });
       onChanged();
     } catch {
       toast.show(t.saveError, { tone: 'danger' });

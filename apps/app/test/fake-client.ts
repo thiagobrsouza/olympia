@@ -12,6 +12,7 @@ import type {
   MealTemplate,
   Profile,
 } from '../src/lib/api';
+import { createConnectivity, createMemoryStore, createOutbox } from '../src/lib/offline';
 
 export const fakeMe = (overrides: Partial<Me> = {}): Me => ({
   id: 'u1',
@@ -176,6 +177,10 @@ export const fakeMealTemplate = (overrides: Partial<MealTemplate> = {}): MealTem
 export function createFakeClient(overrides: Partial<Record<keyof ApiClient, jest.Mock>> = {}) {
   const client = {
     request: jest.fn(),
+    // Fila e conectividade de verdade (em memória): os testes mexem nelas direto.
+    outbox: createOutbox(createMemoryStore()),
+    connectivity: createConnectivity(),
+    syncOutbox: jest.fn().mockResolvedValue(undefined),
     setUnauthorizedHandler: jest.fn(),
     restore: jest.fn().mockResolvedValue(false),
     register: jest.fn().mockResolvedValue({ message: 'ok' }),
@@ -203,19 +208,17 @@ export function createFakeClient(overrides: Partial<Record<keyof ApiClient, jest
     deleteFood: jest.fn().mockResolvedValue(undefined),
     getDashboard: jest.fn().mockResolvedValue(fakeDashboard()),
     getFoodLogs: jest.fn().mockResolvedValue([fakeFoodLog()]),
-    putFoodLog: jest.fn().mockResolvedValue(fakeFoodLog()),
+    putFoodLog: jest.fn().mockResolvedValue('sent'),
     deleteFoodLog: jest.fn().mockResolvedValue(undefined),
     getWaterLogs: jest.fn().mockResolvedValue({ items: [], totalMl: 0 }),
-    putWaterLog: jest
-      .fn()
-      .mockResolvedValue({ id: 'w1', date: todayInSaoPaulo(), amountMl: 300, createdAt: '' }),
+    putWaterLog: jest.fn().mockResolvedValue('sent'),
     deleteWaterLog: jest.fn().mockResolvedValue(undefined),
     listMealTemplates: jest.fn().mockResolvedValue([]),
     getMealTemplate: jest.fn().mockResolvedValue(fakeMealTemplate()),
     createMealTemplate: jest.fn().mockResolvedValue(fakeMealTemplate()),
     updateMealTemplate: jest.fn().mockResolvedValue(fakeMealTemplate()),
     deleteMealTemplate: jest.fn().mockResolvedValue(undefined),
-    logMealTemplate: jest.fn().mockResolvedValue({ foodLogs: [fakeFoodLog()] }),
+    logMealTemplate: jest.fn().mockResolvedValue('sent'),
     deleteAccount: jest.fn().mockResolvedValue(undefined),
     listCheckIns: jest.fn().mockResolvedValue([fakeCheckIn()]),
     getCheckIn: jest.fn().mockResolvedValue(fakeCheckIn()),
@@ -236,7 +239,7 @@ export function createFakeClient(overrides: Partial<Record<keyof ApiClient, jest
     exerciseHistory: jest.fn().mockResolvedValue([]),
     listWorkouts: jest.fn().mockResolvedValue([]),
     getWorkout: jest.fn().mockResolvedValue(fakeWorkout()),
-    putWorkout: jest.fn().mockResolvedValue(fakeWorkout()),
+    putWorkout: jest.fn().mockResolvedValue('sent'),
     deleteWorkout: jest.fn().mockResolvedValue(undefined),
     ...overrides,
   };

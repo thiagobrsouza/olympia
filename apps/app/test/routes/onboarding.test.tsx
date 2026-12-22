@@ -166,7 +166,7 @@ describe('Onboarding, passo 2: objetivo (H06)', () => {
     });
     const { user } = await setup('/onboarding/goal', client, 'targets');
     await user.press(await screen.findByRole('button', { name: 'Continuar' }));
-    expect(await screen.findByText(/Confere sua internet/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Precisa de internet/)).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Voltar' }));
     expect(await screen.findByRole('header', { name: 'Meus dados' })).toBeOnTheScreen();
   });
@@ -260,7 +260,7 @@ describe('Onboarding, passo 3: minhas metas (H06)', () => {
     });
     const { user } = await setup('/onboarding/targets', client, 'targets');
     await user.press(await screen.findByRole('button', { name: 'Usar essas metas' }));
-    expect(await screen.findByText(/Confere sua internet/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Precisa de internet/)).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Editar metas' }));
     await user.press(screen.getByRole('button', { name: 'Salvar metas' }));

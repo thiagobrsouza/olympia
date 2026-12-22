@@ -125,9 +125,10 @@
 - **Data:** 2026-12-22
 - **Status:** Aceita (2026-12-22)
 - **Contexto:** "Precisa funcionar offline? Sim, parcialmente".
-- **Decisão:** Sem conexão, o app: (1) mostra os dados já carregados (catálogo de alimentos, meus alimentos, refeições padrão, exercícios, painel do dia e perfil), usando cache persistido do TanStack Query; (2) permite **registrar consumo de alimentos, água e treinos**, guardando numa fila local com ID gerado no app (UUID), enviada automaticamente ao reconectar (idempotente pelo ID). Cadastro, login, edição de perfil, check-in e exclusão de conta exigem conexão.
+- **Decisão:** Sem conexão, o app: (1) mostra os dados já carregados (catálogo de alimentos, meus alimentos, refeições padrão, exercícios, painel do dia e perfil), usando um cache persistido no aparelho (AsyncStorage) com a última resposta de cada leitura; (2) permite **registrar consumo de alimentos, água e treinos**, guardando numa fila local com ID gerado no app (UUID), enviada automaticamente ao reconectar (idempotente pelo ID). Cadastro, login, edição de perfil, check-in e exclusão de conta exigem conexão.
 - **Alternativas consideradas:** Offline total com sincronização bidirecional e resolução de conflitos (complexo demais para 2 semanas); só leitura (não atende o uso principal, anotar na hora).
 - **Consequências:** Na web, o cache fica no armazenamento do navegador e vale enquanto a aba/navegador mantiver os dados.
+- **Revisão (2026-12-22, T045):** O app não usa TanStack Query: cada tela já carregava os dados pelo cliente da API. O cache e a fila ficam no próprio cliente (`src/lib/offline/`), o que dá o mesmo resultado sem trocar a forma de carregar de todas as telas nem incluir a dependência. A fila também aceita registrar uma refeição padrão, que no servidor reaproveita o PUT idempotente de cada item. Um registro recusado pelo servidor fica com o motivo e a pessoa escolhe descartar ou corrigir; corrigir abre a tela de registrar do mesmo tipo. Os totais do dia só incluem o registro depois do envio. Sair, excluir a conta ou a sessão expirar apaga o cache e a fila do aparelho.
 
 ### ADR-014: Design: navegação, ícones, componentes, fontes, gráficos e contraste
 - **Data:** 2026-12-22

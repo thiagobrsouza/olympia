@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { apiClient, type ApiClient, type Me, type OnboardingStep } from '../../lib/api';
+import { ApiError, apiClient, type ApiClient, type Me, type OnboardingStep } from '../../lib/api';
 import { HOME_HREF } from '../shell/routes';
 
 export type { OnboardingStep };
@@ -88,7 +88,11 @@ export function SessionProvider({
     let active = true;
     void client
       .restore()
-      .then((ok) => (ok ? client.me() : null))
+      .then(
+        (ok) => (ok ? client.me() : null),
+        // Sem internet ao abrir: entra com a conta guardada no aparelho (H18).
+        (error: unknown) => (error instanceof ApiError && error.isNetwork ? client.me() : null),
+      )
       .then(
         (me) => me,
         () => null,

@@ -320,8 +320,8 @@ function FoodLogForm({
     setErrors({});
     setSaving(true);
     try {
-      await client.putFoodLog(id, parsed.data);
-      toast.show(t.saved);
+      const result = await client.putFoodLog(id, parsed.data);
+      toast.show(result === 'queued' ? messages.offline.queued : t.saved);
       onDone();
     } catch (error) {
       if (error instanceof ApiError) setErrors(error.fieldErrors);

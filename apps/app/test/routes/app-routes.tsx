@@ -32,6 +32,7 @@ import CheckInRoute from '../../app/profile/check-in';
 import HistoryRoute from '../../app/profile/history';
 import ProfilePrivacyRoute from '../../app/profile/privacy';
 import VerifyEmailRoute from '../../app/verify-email';
+import { OfflineBanner } from '../../src/features/offline/OfflineBanner';
 import { SessionProvider, type Session } from '../../src/features/session/session';
 import type { ApiClient } from '../../src/lib/api';
 import { ToastProvider } from '../../src/ui';
@@ -41,6 +42,7 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     _layout: () => (
       <SessionProvider initialSession={options.session} client={options.client}>
         <ToastProvider>
+          <OfflineBanner />
           <Stack screenOptions={{ headerShown: false }} />
         </ToastProvider>
       </SessionProvider>

@@ -374,8 +374,8 @@ function LogTemplate({ template, blocked }: { template: MealTemplate; blocked: s
     setError(undefined);
     setBusy(true);
     try {
-      await client.logMealTemplate(template.id, { date, meal: chosen.data, ids });
-      toast.show(t.logged);
+      const result = await client.logMealTemplate(template.id, { date, meal: chosen.data, ids });
+      toast.show(result === 'queued' ? messages.offline.queued : t.logged);
       setIds(template.items.map(() => newId()));
     } catch (failure) {
       setAlert(errorMessage(failure));

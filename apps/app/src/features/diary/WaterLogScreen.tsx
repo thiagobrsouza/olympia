@@ -56,9 +56,11 @@ export function WaterLogScreen() {
     setError(undefined);
     setBusy(true);
     try {
-      await client.putWaterLog(newId(), parsed.data);
+      const result = await client.putWaterLog(newId(), parsed.data);
       setAmount('');
-      toast.show(t.waterAdded(formatNumber(amountMl)));
+      toast.show(
+        result === 'queued' ? messages.offline.queued : t.waterAdded(formatNumber(amountMl)),
+      );
       reload();
     } catch {
       toast.show(t.saveError, { tone: 'danger' });
