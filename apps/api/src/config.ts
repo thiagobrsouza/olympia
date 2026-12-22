@@ -27,6 +27,24 @@ const configSchema = z
     DB_HOST: z.string().default('localhost'),
     DB_PORT: z.coerce.number().int().default(5442),
     CORS_ORIGINS: z.string().default('http://localhost:8081'),
+    JWT_SECRET: z
+      .string({ error: 'Defina JWT_SECRET (o "run setup" gera um).' })
+      .min(32, 'JWT_SECRET precisa ter pelo menos 32 caracteres.'),
+    ENCRYPTION_KEY: z
+      .string({ error: 'Defina ENCRYPTION_KEY (o "run setup" gera uma).' })
+      .refine(
+        (value) => Buffer.from(value, 'base64').length === 32,
+        'ENCRYPTION_KEY precisa ser uma chave de 32 bytes em base64.',
+      ),
+    /** Endereço do app, usado nos links dos e-mails (confirmar e-mail, nova senha). */
+    APP_URL: z.url().default('http://localhost:8081'),
+    SMTP_HOST: z.string().default('localhost'),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1026),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASSWORD: z.string().optional(),
+    /** true = TLS direto (porta 465); false = STARTTLS quando o servidor oferecer. */
+    SMTP_SECURE: z.stringbool().default(false),
+    MAIL_FROM: z.string().default('Olympia <nao-responda@olympia.local>'),
   })
   .transform((env, ctx) => {
     let databaseUrl = env.DATABASE_URL;
@@ -52,6 +70,16 @@ const configSchema = z
       corsOrigins: env.CORS_ORIGINS.split(',')
         .map((origin) => origin.trim())
         .filter(Boolean),
+      jwtSecret: env.JWT_SECRET,
+      encryptionKey: Buffer.from(env.ENCRYPTION_KEY, 'base64'),
+      appUrl: env.APP_URL.replace(/\/$/, ''),
+      smtp: {
+        host: env.SMTP_HOST,
+        port: env.SMTP_PORT,
+        secure: env.SMTP_SECURE,
+        auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASSWORD ?? '' } : undefined,
+        from: env.MAIL_FROM,
+      },
     };
   });
 

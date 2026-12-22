@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { createTestApp } from '../test/helpers.ts';
+import { createTestApp, testConfig } from '../test/helpers.ts';
 import { buildApp } from './app.ts';
 import { createDatabase } from './db/client.ts';
 
@@ -101,14 +101,7 @@ describe('aplicação com o banco fora do ar', () => {
   it('GET /health devolve 503', async () => {
     const database = createDatabase('postgres://x:y@127.0.0.1:1/nada', { max: 1 });
     const app = await buildApp({
-      config: {
-        env: 'test',
-        host: '127.0.0.1',
-        port: 0,
-        logLevel: 'silent',
-        databaseUrl: 'postgres://x:y@127.0.0.1:1/nada',
-        corsOrigins: [],
-      },
+      config: { ...testConfig(), env: 'test', databaseUrl: 'postgres://x:y@127.0.0.1:1/nada' },
       database,
       logger: false,
     });
@@ -123,12 +116,9 @@ describe('aplicação com o banco fora do ar', () => {
     const database = createDatabase('postgres://x:y@127.0.0.1:1/nada', { max: 1 });
     const app = await buildApp({
       config: {
+        ...testConfig(),
         env: 'development',
-        host: '127.0.0.1',
-        port: 0,
-        logLevel: 'silent',
         databaseUrl: 'postgres://x:y@127.0.0.1:1/nada',
-        corsOrigins: [],
       },
       database,
     });
