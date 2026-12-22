@@ -102,6 +102,19 @@ function docker() {
   return dockerCache;
 }
 
+/**
+ * O WSL desliga a distribuição quando não há processos abertos pelo Windows, derrubando o Docker.
+ * Enquanto a CLI roda (dev, test), mantém uma sessão "sleep" aberta no WSL (ADR-029).
+ */
+let keepAlive;
+function keepWslAlive() {
+  if (keepAlive || docker()[0] !== 'wsl') return;
+  keepAlive = spawn('wsl', ['-e', 'sleep', 'infinity'], { stdio: 'ignore', windowsHide: true });
+  keepAlive.unref();
+  const stop = () => keepAlive && !keepAlive.killed && keepAlive.kill();
+  process.on('exit', stop);
+}
+
 function compose(fileArgs, args) {
   const [cmd, ...base] = docker();
   exec(cmd, [...base, 'compose', ...fileArgs, ...args]);
@@ -110,6 +123,7 @@ function compose(fileArgs, args) {
 /** Sobe banco e Mailpit de desenvolvimento e espera o banco ficar saudável. */
 function ensureDevServices() {
   ensureEnvFile();
+  keepWslAlive();
   step('Subindo banco de dados e Mailpit (Docker)');
   compose(DEV_COMPOSE, ['up', '-d', '--wait', 'db', 'mailpit']);
   ok('Serviços de desenvolvimento no ar.');

@@ -1,0 +1,36 @@
+{
+  "name": "@olympia/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API REST do Olympia",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --watch-preserve-output src/server.ts",
+    "start": "node src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node src/db/migrate.ts",
+    "db:seed": "node src/db/seed.ts"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "drizzle-kit": "0.31.11",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.6",
+    "@fastify/cors": "11.4.3",
+    "@fastify/helmet": "13.2.1",
+    "@fastify/rate-limit": "11.3.1",
+    "@fastify/swagger": "9.10.0",
+    "@fastify/swagger-ui": "6.1.5",
+    "@olympia/shared": "^0.1.0",
+    "drizzle-orm": "0.45.4",
+    "fastify": "5.12.10",
+    "fastify-type-provider-zod": "7.0.0",
+    "postgres": "4.3.0",
+    "zod": "4.6.7"
+  }
+}
