@@ -161,7 +161,7 @@ export const messages = {
   foods: {
     searchLabel: 'Buscar alimento',
     searchPlaceholder: 'Ex.: arroz, banana, frango',
-    tabs: { official: 'Oficiais', mine: 'Meus alimentos' },
+    tabs: { official: 'Oficiais', mine: 'Meus alimentos', meals: 'Minhas refeições' },
     allCategories: 'Todas',
     categories: {
       fruits: 'Frutas',
@@ -215,6 +215,41 @@ export const messages = {
     mismatchMessage: (fromMacros: string, kcal: string) =>
       `Os macros somam cerca de ${fromMacros} kcal, bem mais que as ${kcal} kcal informadas. Rótulos arredondam valores; quer salvar assim mesmo?`,
     mismatchConfirm: 'Salvar assim mesmo',
+  },
+  mealTemplates: {
+    create: 'Nova refeição',
+    emptyTitle: 'Nenhuma refeição salva',
+    emptyDescription: 'Salve o café ou o lanche de sempre e registre tudo com um toque.',
+    loadError: 'Não deu para carregar suas refeições.',
+    summary: (items: number, kcal: string) =>
+      `${items} ${items === 1 ? 'alimento' : 'alimentos'} · ${kcal} kcal`,
+    needsReview: 'Revisar',
+    newTitle: 'Nova refeição',
+    editTitle: 'Refeição',
+    name: 'Nome',
+    namePlaceholder: 'Ex.: Café de sempre',
+    items: 'Alimentos',
+    noItems: 'Adicione pelo menos um alimento.',
+    addFood: 'Adicionar alimento',
+    cancelAdd: 'Cancelar',
+    quantityOf: (name: string, unit: string) => `Quantidade de ${name} (${unit})`,
+    removeItem: (name: string) => `Tirar ${name}`,
+    removedFood: 'Alimento removido: tire da lista ou troque antes de registrar.',
+    totals: 'Total',
+    totalsLabel: (kcal: string, p: string, c: string, f: string) =>
+      `${kcal} kcal · P ${p} g · C ${c} g · G ${f} g`,
+    save: 'Salvar refeição',
+    saved: 'Refeição salva.',
+    delete: 'Excluir refeição',
+    deleteTitle: 'Excluir refeição?',
+    deleteMessage: 'O que você já registrou com ela continua igual.',
+    deleted: 'Refeição excluída.',
+    notFound: 'Não achamos esta refeição.',
+    logTitle: 'Registrar esta refeição',
+    logHint: 'Cada alimento vira um registro que você pode editar depois.',
+    log: 'Registrar refeição',
+    logged: 'Refeição registrada.',
+    saveFirst: 'Salve as mudanças antes de registrar.',
   },
   diary: {
     meals: {

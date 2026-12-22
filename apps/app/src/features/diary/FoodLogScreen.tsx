@@ -173,7 +173,7 @@ export function FoodLogScreen() {
 }
 
 /** Busca do alimento entre os oficiais e os meus. */
-function FoodPicker({ onPick }: { onPick: (food: Food) => void }) {
+export function FoodPicker({ onPick }: { onPick: (food: Food) => void }) {
   const { client } = useSession();
   const router = useRouter();
   const [text, setText] = useState('');

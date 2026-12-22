@@ -76,15 +76,13 @@ describe('Início (H12)', () => {
 
   it('sem metas, pede para defini-las no Perfil', async () => {
     const client = createFakeClient({
-      getDashboard: jest
-        .fn()
-        .mockResolvedValue(
-          fakeDashboard({
-            targets: null,
-            balanceKcal: null,
-            water: { totalMl: 0, targetMl: null, items: [] },
-          }),
-        ),
+      getDashboard: jest.fn().mockResolvedValue(
+        fakeDashboard({
+          targets: null,
+          balanceKcal: null,
+          water: { totalMl: 0, targetMl: null, items: [] },
+        }),
+      ),
     });
     await setup('/', client);
     expect(

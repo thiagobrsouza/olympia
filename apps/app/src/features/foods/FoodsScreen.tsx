@@ -9,13 +9,14 @@ import type { ApiClient, Food, FoodPage, FoodSearch } from '../../lib/api';
 import { colors, minTouchTarget, radius, space } from '../../theme';
 import { Badge, Button, DataList, PageHeader, Pagination, Text, TextField } from '../../ui';
 import { formatNumber } from '../profile/format';
+import { MealTemplatesList, NEW_MEAL_TEMPLATE_ID } from '../meal-templates/MealTemplatesList';
 import { useSession } from '../session/session';
 
 const t = messages.foods;
 export const FOODS_PAGE_SIZE = 20;
 const SEARCH_DELAY_MS = 300;
 
-type Tab = 'official' | 'mine';
+type Tab = 'official' | 'mine' | 'meals';
 type ListState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; page: FoodPage };
 
 /** Busca na API e aplica o resultado só se a tela ainda quiser (evita corrida). */
@@ -52,6 +53,7 @@ export function FoodsScreen() {
   }, [text]);
 
   useEffect(() => {
+    if (tab === 'meals') return undefined;
     // Nas oficiais, a busca inclui também os meus (marcados como "Meu", H08).
     const search: FoodSearch =
       tab === 'mine'
@@ -105,19 +107,32 @@ export function FoodsScreen() {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <PageHeader
           title={messages.nav.foods}
-          actions={<Button label={t.createMine} icon={Plus} variant="ghost" onPress={createMine} />}
+          actions={
+            tab === 'meals' ? (
+              <Button
+                label={messages.mealTemplates.create}
+                icon={Plus}
+                variant="ghost"
+                onPress={() => router.push(`/foods/meals/${NEW_MEAL_TEMPLATE_ID}`)}
+              />
+            ) : (
+              <Button label={t.createMine} icon={Plus} variant="ghost" onPress={createMine} />
+            )
+          }
         />
-        <TextField
-          label={t.searchLabel}
-          value={text}
-          onChangeText={setText}
-          placeholder={t.searchPlaceholder}
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-        />
+        {tab !== 'meals' && (
+          <TextField
+            label={t.searchLabel}
+            value={text}
+            onChangeText={setText}
+            placeholder={t.searchPlaceholder}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+          />
+        )}
         <View style={styles.row} accessibilityRole="tablist">
-          {(['official', 'mine'] as const).map((value) => (
+          {(['official', 'mine', 'meals'] as const).map((value) => (
             <Chip
               key={value}
               role="tab"
@@ -142,18 +157,21 @@ export function FoodsScreen() {
             </View>
           </ScrollView>
         )}
-        <DataList
-          data={data?.items}
-          loading={state.status === 'loading'}
-          error={state.status === 'error' ? t.loadError : null}
-          onRetry={retry}
-          keyExtractor={(food) => food.id}
-          empty={empty}
-          renderItem={(food) => (
-            <FoodRow food={food} onPress={() => router.push(`/foods/${food.id}`)} />
-          )}
-        />
-        {data && data.total > data.pageSize && (
+        {tab === 'meals' && <MealTemplatesList />}
+        {tab !== 'meals' && (
+          <DataList
+            data={data?.items}
+            loading={state.status === 'loading'}
+            error={state.status === 'error' ? t.loadError : null}
+            onRetry={retry}
+            keyExtractor={(food) => food.id}
+            empty={empty}
+            renderItem={(food) => (
+              <FoodRow food={food} onPress={() => router.push(`/foods/${food.id}`)} />
+            )}
+          />
+        )}
+        {tab !== 'meals' && data && data.total > data.pageSize && (
           <Pagination page={page} totalPages={totalPages} onChange={setPage} />
         )}
       </ScrollView>
