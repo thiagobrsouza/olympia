@@ -204,7 +204,7 @@
   - `logs`: mostra os logs dos contêineres.
   - `format`: aplica o formatador.
   - `db:migrate`: aplica as migrações.
-  - `db:seed`: carrega o catálogo TACO e os dados de exemplo.
+  - `db:seed`: carrega os dados de exemplo (o catálogo TACO entra por migração, ADR-033).
   - `db:reset`: recria o banco local do zero (só em desenvolvimento, pede confirmação).
 - **Alternativas consideradas:** Makefile (ruim no Windows); scripts PowerShell + Bash duplicados (duas implementações divergindo).
 - **Consequências:** Exige apenas Node 26 e Docker como pré-requisitos.
@@ -316,3 +316,11 @@
 - **Decisão:** Desligar `typedRoutes`. As rotas são garantidas pelos testes de navegação (`apps/app/test/routes/`), que abrem cada caminho de verdade.
 - **Alternativas consideradas:** Gerar os tipos antes do `typecheck` (exige subir o Metro na CLI, lento e frágil); manter e versionar o arquivo gerado (desatualiza fácil).
 - **Consequências:** Um caminho digitado errado só é pego pelos testes, não pelo compilador.
+
+### ADR-033: Catálogo TACO entra por migração de dados
+- **Data:** 2026-12-22
+- **Status:** Aceita (2026-12-22)
+- **Contexto:** O ADR-020 dizia que `db:seed` carrega o catálogo TACO, mas `db:seed` só roda em desenvolvimento, e o catálogo oficial precisa existir também em produção. O ADR-010 já previa "migração de seed versionada". A planilha da TACO marca alguns itens com "\*" (análises em reavaliação), sem valores publicados, entre eles os leites de vaca líquidos (integral e desnatado UHT).
+- **Decisão:** O catálogo entra pela migração `0004_taco_foods.sql`, gerada por `npm run taco:generate -w @olympia/api` a partir da planilha versionada em `apps/api/data/taco/`. Um teste falha se a migração não bater com o que o script gera. As categorias são escolhidas por regras objetivas (grupo da TACO + palavras do nome), escritas em `src/db/taco/convert.ts`. Itens sem energia ou macros publicados ficam de fora: nenhum valor é inventado. O projeto lê o `.xlsx` com um leitor mínimo próprio (`node:zlib`), sem dependência nova. `db:seed` fica só com os dados de exemplo.
+- **Alternativas consideradas:** Rodar o seed também em produção (mistura dados de exemplo com dados reais); biblioteca de planilhas (dependência para uma leitura única); completar os leites com valores de outra tabela (fere o ADR-010).
+- **Consequências:** A categoria Leite tem leite de cabra e leites em pó; quem toma leite de vaca líquido cadastra o seu como "alimento meu" (H08). Trocar de versão da TACO = baixar a planilha, rodar o script e criar uma nova migração.

@@ -26,7 +26,7 @@ run
 - logs: mostra os logs dos contêineres
 - format: aplica o formatador
 - db:migrate: aplica as migrações
-- db:seed: carrega o catálogo TACO e os dados de exemplo (só dev)
+- db:seed: carrega os dados de exemplo (só dev). O catálogo TACO entra pelas migrações ([ADR-033](../decisoes.md#adr-033-catálogo-taco-entra-por-migração-de-dados))
 - db:reset: recria o banco local do zero (só dev, pede confirmação)
 - build:android: gera o APK Android localmente ([ADR-028](../decisoes.md#adr-028-distribuição-web-no-vps--apk-android))
 

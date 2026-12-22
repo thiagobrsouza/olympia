@@ -40,6 +40,7 @@ describe('migrações do zero', () => {
         'check_ins',
         'consents',
         'email_tokens',
+        'foods',
         'profiles',
         'refresh_tokens',
         'users',
@@ -64,7 +65,7 @@ describe('migrações do zero', () => {
       );
       expect(await tables()).toEqual([]);
       await runMigrations(freshUrl);
-      expect(await tables()).toHaveLength(6);
+      expect(await tables()).toHaveLength(7);
     } finally {
       await fresh.close();
       await admin.sql.unsafe(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);

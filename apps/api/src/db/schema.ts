@@ -6,9 +6,11 @@ import {
   date,
   index,
   integer,
+  numeric,
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -148,5 +150,53 @@ export const checkIns = pgTable(
   (table) => [
     index('check_ins_user_id_date_idx').on(table.userId, table.date),
     check('check_ins_activity_level_check', sql.raw(`activity_level in ${ACTIVITY_LEVEL_SQL}`)),
+  ],
+);
+
+/** Valor nutricional por 100 g/ml, devolvido como número (o driver lê numeric como texto). */
+const nutrient = (name: string) => numeric(name, { precision: 8, scale: 2, mode: 'number' });
+
+/**
+ * Alimentos (H07, H08). Oficiais da TACO (owner nulo, somente leitura, entram por migração
+ * de dados) ou próprios de uma pessoa. `search_name` é o nome sem acento e minúsculo.
+ */
+export const foods = pgTable(
+  'foods',
+  {
+    id: id(),
+    ownerId: uuid('owner_id').references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    searchName: text('search_name').notNull(),
+    category: text('category'),
+    source: text('source').notNull(),
+    sourceCode: text('source_code'),
+    unit: text('unit').notNull().default('g'),
+    servingSize: nutrient('serving_size').notNull().default(100),
+    kcal100: nutrient('kcal_100').notNull(),
+    protein100: nutrient('protein_100').notNull(),
+    carbs100: nutrient('carbs_100').notNull(),
+    fat100: nutrient('fat_100').notNull(),
+    fiber100: nutrient('fiber_100'),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('foods_owner_id_idx').on(table.ownerId),
+    index('foods_category_idx').on(table.category),
+    index('foods_search_name_trgm_idx').using('gin', sql`${table.searchName} gin_trgm_ops`),
+    uniqueIndex('foods_taco_code_unique')
+      .on(table.sourceCode)
+      .where(sql`${table.source} = 'taco'`),
+    check('foods_source_check', sql`${table.source} in ('taco', 'user')`),
+    check('foods_owner_source_check', sql`(${table.source} = 'taco') = (${table.ownerId} is null)`),
+    check(
+      'foods_category_check',
+      sql`${table.category} in ('fruits', 'tubers_grains', 'prepared_carbs', 'proteins_eggs', 'dairy')`,
+    ),
+    check('foods_unit_check', sql`${table.unit} in ('g', 'ml')`),
+    check(
+      'foods_nutrients_check',
+      sql`${table.servingSize} > 0 and ${table.kcal100} >= 0 and ${table.protein100} >= 0 and ${table.carbs100} >= 0 and ${table.fat100} >= 0 and (${table.fiber100} is null or ${table.fiber100} >= 0)`,
+    ),
   ],
 );

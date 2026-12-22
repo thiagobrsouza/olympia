@@ -12,7 +12,8 @@
     "test:coverage": "vitest run --coverage",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node src/db/migrate.ts",
-    "db:seed": "node src/db/seed.ts"
+    "db:seed": "node src/db/seed.ts",
+    "taco:generate": "node src/db/taco/generate.ts"
   },
   "devDependencies": {
     "@types/nodemailer": "8.0.2",
