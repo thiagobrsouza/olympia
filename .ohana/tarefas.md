@@ -81,7 +81,7 @@
 - [x] **T043** API `DELETE /me` (confirmação, cascata, e-mail) + `POST /me/consents`. · H17 · Dep: T018 · **Pronto quando:** teste prova que nenhuma linha do usuário sobra em nenhuma tabela. ✔ Confirmação por senha (403 `wrong_password`), cascata conferida em todas as tabelas com `user_id`/`owner_id`, e-mail de confirmação; aceite só da versão vigente. Conta só com Google: 409 até a T046.
 - [x] **T044** App: Perfil, Privacidade e excluir conta. · H17 · Dep: T043, T042 · **Pronto quando:** testes de tela. ✔ `/profile/privacy`: aceites com versão e data, Termos e Política, excluir conta com a lista do que é apagado e confirmação por senha.
 
-## Fase 9: Offline, Google e dados de exemplo (demonstrável: usar sem internet; entrar com Google)
+## Fase 9: Offline, Google e dados de exemplo (demonstrável: usar sem internet; entrar com Google) ✔ concluída e aprovada em 2026-12-22
 
 - [x] **T045** App: cache persistido, aviso "Você está offline", fila de registros (consumo, água, treino) com envio ao reconectar e tratamento de recusa. · H18 · Dep: T035, T040 · **Pronto quando:** critérios da H18 testados. ✔ Cache e fila no cliente da API (`src/lib/offline/`), aviso no topo, "Aguardando envio" no Início com corrigir/descartar; ADR-013 revisado (sem TanStack Query).
 - [x] **T046** API `POST /auth/google` (validação OIDC via JWKS, vínculo por e-mail verificado, adapter falso). · H04 · Dep: T018 · **Pronto quando:** critérios da H04 testados com o adapter falso. ✔ `POST /auth/google` com `jose` (assinatura, emissor, Client IDs, validade, e-mail verificado), vínculo por e-mail, `needsConsent`, exclusão de conta só com Google; 503 sem `GOOGLE_CLIENT_IDS`.
