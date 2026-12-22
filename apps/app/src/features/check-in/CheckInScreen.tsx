@@ -45,7 +45,7 @@ const measurementTexts = (measurements: Measurements | null): MeasurementTexts =
 
 type Loaded =
   | { status: 'loading' }
-  | { status: 'error' }
+  | { status: 'error'; offline: boolean }
   | { status: 'missing' }
   | { status: 'ready'; checkIn: CheckIn | null; activityLevel: ActivityLevel | null };
 
@@ -57,7 +57,7 @@ async function load(client: ApiClient, id: string | undefined): Promise<Loaded> 
   } catch (error) {
     return error instanceof ApiError && [400, 404].includes(error.status)
       ? { status: 'missing' }
-      : { status: 'error' };
+      : { status: 'error', offline: error instanceof ApiError && error.isNetwork };
   }
 }
 
@@ -88,7 +88,13 @@ export function CheckInScreen() {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <PageHeader title={id ? t.editTitle : t.newTitle} onBack={back} />
         {loaded.status === 'loading' && <Loading />}
-        {loaded.status === 'error' && <ErrorState message={t.loadError} onRetry={retry} />}
+        {loaded.status === 'error' && (
+          // Check-in exige internet (H18).
+          <ErrorState
+            message={loaded.offline ? messages.api.network : t.loadError}
+            onRetry={retry}
+          />
+        )}
         {loaded.status === 'missing' && (
           <EmptyState title={t.notFound} action={{ label: messages.common.back, onPress: back }} />
         )}

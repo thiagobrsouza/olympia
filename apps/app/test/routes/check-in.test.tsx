@@ -237,3 +237,13 @@ describe('Histórico e evolução (H16)', () => {
     expect(await screen.findByRole('header', { name: 'Check-in' })).toBeOnTheScreen();
   });
 });
+
+describe('check-in sem internet (H18)', () => {
+  it('avisa que precisa de internet', async () => {
+    const client = createFakeClient({
+      getProfile: jest.fn().mockRejectedValue(ApiError.network()),
+    });
+    await renderRouter(appRoutes({ session, client }), { initialUrl: '/profile/check-in' });
+    expect(await screen.findByText(/Precisa de internet para isso/)).toBeOnTheScreen();
+  });
+});
