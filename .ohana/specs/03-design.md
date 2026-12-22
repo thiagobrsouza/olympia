@@ -161,7 +161,7 @@ flowchart TD
 | 16 | Exercício | `/exercises/[id]` | Formulário (nome, tipo, MET) e histórico de cargas | H13, H14 |
 | 17 | Registrar treino | `/log/workout` | Data, duração, exercícios com séries (reps × kg) ou duração/distância, gasto estimado | H14 |
 | 18 | Perfil (Minhas informações) | `/(tabs)/profile` | Resumo (nome, objetivo, metas), atalhos para dados, check-in, histórico, privacidade, sair | H02, H05, H06, H16 |
-| 19 | Meus dados e metas | `/profile/data` | Editar dados do onboarding, objetivo e metas (automáticas/fixadas) | H05, H06 |
+| 19 | Meus dados e metas | `/profile/data` | Editar dados do onboarding, objetivo e metas (automáticas/fixadas); o peso aparece só para leitura (muda pelo check-in) | H05, H06 |
 | 20 | Check-in | `/profile/check-in` | Peso, nível de atividade, medidas opcionais | H15, H16 |
 | 21 | Histórico e evolução | `/profile/history` | Gráfico de peso, lista de check-ins com variações (H20 entra aqui) | H16 (H20) |
 | 22 | Privacidade | `/profile/privacy` | Aceites e versões, excluir conta | H17 |

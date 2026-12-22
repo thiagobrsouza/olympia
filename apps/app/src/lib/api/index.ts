@@ -4,7 +4,13 @@ import { createApiClient } from './client';
 import { secureTokenStore } from './token-store';
 
 export { ApiError } from './errors';
-export { createApiClient, type ApiClient, type Me, type OnboardingStep } from './client';
+export {
+  createApiClient,
+  type ApiClient,
+  type Me,
+  type OnboardingStep,
+  type Profile,
+} from './client';
 export { createMemoryTokenStore, type TokenStore } from './token-store';
 
 /** Cliente único do app. */

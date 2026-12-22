@@ -1,10 +1,16 @@
 import { screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import type { Session } from '../../src/features/session/session';
-import { createFakeClient } from '../fake-client';
+import { createFakeClient, fakeProfile } from '../fake-client';
 import { appRoutes } from './app-routes';
 
-const routesFor = (session: Session) => appRoutes({ session, client: createFakeClient() });
+const routesFor = (session: Session) =>
+  appRoutes({
+    session,
+    client: createFakeClient({
+      getProfile: jest.fn().mockResolvedValue(fakeProfile({ goal: null, onboardingStep: 'goal' })),
+    }),
+  });
 
 const signedIn = (onboardingStep: 'profile' | 'goal' | 'targets' | 'done'): Session => ({
   status: 'signedIn',
@@ -32,7 +38,7 @@ describe('navegação e guarda de rota', () => {
   it('com sessão sem onboarding: as abas levam ao passo pendente', async () => {
     await renderRouter(routesFor(signedIn('goal')), { initialUrl: '/' });
     expect(await screen.findByRole('header', { name: 'Seu objetivo' })).toBeOnTheScreen();
-    expect(screen.getByText('Passo 2 de 3')).toBeOnTheScreen();
+    expect(screen.getByText(/Passo 2 de 3/)).toBeOnTheScreen();
     expect(screen).toHavePathname('/onboarding/goal');
   });
 

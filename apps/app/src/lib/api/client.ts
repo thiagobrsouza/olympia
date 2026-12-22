@@ -1,10 +1,35 @@
 // Cliente HTTP fino da API (ADR-006). Token de acesso só em memória; refresh token no
 // SecureStore (nativo) ou em cookie HttpOnly (web). Renova sozinho quando recebe 401.
-import type { RegisterInput } from '@olympia/shared';
+import type {
+  ActivityLevel,
+  BiologicalSex,
+  DailyTargets,
+  Goal,
+  OnboardingStep,
+  ProfileInput,
+  RegisterInput,
+  TargetsInput,
+} from '@olympia/shared';
 import { ApiError } from './errors';
 import type { TokenStore } from './token-store';
 
-export type OnboardingStep = 'profile' | 'goal' | 'targets' | 'done';
+export type { OnboardingStep };
+
+/** Meus dados, objetivo e metas (GET /profile). */
+export interface Profile {
+  sex: BiologicalSex;
+  birthDate: string;
+  heightCm: number;
+  activityLevel: ActivityLevel;
+  goal: Goal | null;
+  weightKg: number;
+  onboardingStep: OnboardingStep;
+  targetsMode: 'auto' | 'manual';
+  targets: DailyTargets | null;
+  bmr: number;
+  lastCheckInDate: string;
+  checkInDue: boolean;
+}
 
 export interface Me {
   id: string;
@@ -161,6 +186,24 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
         body: { email },
         auth: false,
       }),
+
+    /** null se a pessoa ainda não preencheu os dados (404). */
+    async getProfile(): Promise<Profile | null> {
+      try {
+        return await request<Profile>('/profile');
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
+    },
+
+    saveProfile: (input: ProfileInput) =>
+      request<Profile>('/profile', { method: 'PUT', body: input }),
+
+    setTargets: (input: TargetsInput) =>
+      request<Profile>('/profile/targets', { method: 'PUT', body: input }),
+
+    useAutoTargets: () => request<Profile>('/profile/targets/auto', { method: 'POST' }),
 
     resetPassword: (token: string, password: string) =>
       request<void>('/auth/reset-password', {

@@ -16,6 +16,8 @@ import OnboardingLayout from '../../app/onboarding/_layout';
 import OnboardingGoalScreen from '../../app/onboarding/goal';
 import OnboardingProfileScreen from '../../app/onboarding/profile';
 import OnboardingTargetsScreen from '../../app/onboarding/targets';
+import ProfileStackLayout from '../../app/profile/_layout';
+import MyDataRoute from '../../app/profile/data';
 import VerifyEmailRoute from '../../app/verify-email';
 import { SessionProvider, type Session } from '../../src/features/session/session';
 import type { ApiClient } from '../../src/lib/api';
@@ -44,6 +46,8 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     '(tabs)/foods': FoodsScreen,
     '(tabs)/exercises': ExercisesScreen,
     '(tabs)/profile': ProfileRoute,
+    'profile/_layout': ProfileStackLayout,
+    'profile/data': MyDataRoute,
     'verify-email': VerifyEmailRoute,
     'legal/terms': TermsRoute,
     'legal/privacy': PrivacyRoute,

@@ -1,17 +1,25 @@
-import { LogOut } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { LogOut, SlidersHorizontal } from 'lucide-react-native';
 import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { messages } from '../../i18n/pt-BR';
 import { colors, space } from '../../theme';
-import { Button, Card, EmptyState, PageHeader, Text } from '../../ui';
+import { Button, Card, PageHeader, Text } from '../../ui';
 import { useSession } from '../session/session';
+import { formatNumber } from './format';
+import { useProfile } from './useProfile';
 
-/** Perfil provisório: dados da conta e "Sair" (H02). O restante chega na Fase 4. */
+const t = messages.profile;
+
+/** Perfil (Minhas informações): resumo, atalho para dados e metas, e "Sair" (H02, H05, H06). */
 export function ProfileScreen() {
+  const router = useRouter();
   const { session, signOut } = useSession();
+  const { state } = useProfile({ reloadOnFocus: true });
   const [leaving, setLeaving] = useState(false);
   const user = session.status === 'signedIn' ? session.user : null;
+  const profile = state.status === 'ready' ? state.profile : null;
 
   async function leave() {
     setLeaving(true);
@@ -26,16 +34,31 @@ export function ProfileScreen() {
           <Card>
             <Text variant="heading">{user.name}</Text>
             <Text tone="muted">{user.email}</Text>
+            {profile?.goal && <Text>{`${t.goal}: ${t.goals[profile.goal].label}`}</Text>}
           </Card>
         )}
-        <EmptyState
-          title={messages.comingSoon.title}
-          description={messages.comingSoon.description}
+        {profile?.targets && (
+          <Card title={t.dailyTargets}>
+            <View style={styles.summary}>
+              <Text>{`${formatNumber(profile.targets.kcal)} ${t.units.kcal}`}</Text>
+              <Text tone="muted">
+                {`${t.targets.proteinG} ${formatNumber(profile.targets.proteinG)} ${t.units.g} · ${t.targets.carbsG} ${formatNumber(profile.targets.carbsG)} ${t.units.g} · ${t.targets.fatG} ${formatNumber(profile.targets.fatG)} ${t.units.g}`}
+              </Text>
+              <Text tone="muted">{`${t.targets.waterMl} ${formatNumber(profile.targets.waterMl)} ${t.units.ml}`}</Text>
+            </View>
+          </Card>
+        )}
+        <Button
+          label={t.myData}
+          icon={SlidersHorizontal}
+          variant="secondary"
+          onPress={() => router.push('/profile/data')}
+          fullWidth
         />
         <Button
           label={leaving ? messages.auth.signingOut : messages.auth.signOut}
           icon={LogOut}
-          variant="secondary"
+          variant="ghost"
           onPress={leave}
           loading={leaving}
           fullWidth
@@ -54,4 +77,5 @@ const styles = StyleSheet.create({
     maxWidth: 720,
     alignSelf: 'center',
   },
+  summary: { gap: space.xs / 2 },
 });
