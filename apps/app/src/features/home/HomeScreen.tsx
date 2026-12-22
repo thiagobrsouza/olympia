@@ -1,6 +1,6 @@
 import { MEALS, todayInSaoPaulo, WATER_SHORTCUTS_ML, type Meal } from '@olympia/shared';
 import { useRouter } from 'expo-router';
-import { Apple, Droplet, Plus } from 'lucide-react-native';
+import { Apple, Droplet, Dumbbell, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,6 +33,8 @@ export function HomeScreen() {
   const logFood = (meal?: Meal) =>
     router.push({ pathname: '/log/food', params: { date, ...(meal ? { meal } : {}) } });
   const logWater = () => router.push({ pathname: '/log/water', params: { date } });
+  const logWorkout = (id?: string) =>
+    router.push({ pathname: '/log/workout', params: { date, ...(id ? { id } : {}) } });
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -52,6 +54,7 @@ export function HomeScreen() {
             onChanged={refresh}
             onLogFood={logFood}
             onLogWater={logWater}
+            onOpenWorkout={logWorkout}
             onOpenLog={(log) =>
               router.push({ pathname: '/log/food', params: { id: log.id, date } })
             }
@@ -69,6 +72,10 @@ export function HomeScreen() {
           setMenuOpen(false);
           logWater();
         }}
+        onWorkout={() => {
+          setMenuOpen(false);
+          logWorkout();
+        }}
       />
     </SafeAreaView>
   );
@@ -80,12 +87,14 @@ function Day({
   onLogFood,
   onLogWater,
   onOpenLog,
+  onOpenWorkout,
 }: {
   dashboard: Dashboard;
   onChanged: () => void;
   onLogFood: (meal?: Meal) => void;
   onLogWater: () => void;
   onOpenLog: (log: FoodLog) => void;
+  onOpenWorkout: (id: string) => void;
 }) {
   const { consumed, targets } = dashboard;
   const empty = MEALS.every((meal) => dashboard.meals[meal].length === 0);
@@ -141,7 +150,29 @@ function Day({
         ))}
       </Card>
       <Card title={t.workoutsTitle}>
-        <Text tone="muted">{t.noWorkouts}</Text>
+        {dashboard.workouts.length === 0 && <Text tone="muted">{t.noWorkouts}</Text>}
+        {dashboard.workouts.map((workout) => {
+          const names = workout.exercises.map((exercise) => exercise.name).join(', ');
+          return (
+            <Pressable
+              key={workout.id}
+              onPress={() => onOpenWorkout(workout.id)}
+              accessibilityRole="button"
+              accessibilityLabel={t.workoutLabel(
+                names,
+                formatNumber(workout.durationMin),
+                int(workout.kcalBurned),
+              )}
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+            >
+              <Text style={styles.flex} numberOfLines={2}>
+                {names}
+              </Text>
+              <Text variant="caption">{`${formatNumber(workout.durationMin)} min`}</Text>
+              <Text variant="label">{`${int(workout.kcalBurned)} kcal`}</Text>
+            </Pressable>
+          );
+        })}
       </Card>
     </>
   );
@@ -372,17 +403,19 @@ function MealSection({
   );
 }
 
-/** Botão "+": escolher o que registrar (treino entra na fase 7). */
+/** Botão "+": escolher o que registrar. */
 function AddMenu({
   visible,
   onClose,
   onFood,
   onWater,
+  onWorkout,
 }: {
   visible: boolean;
   onClose: () => void;
   onFood: () => void;
   onWater: () => void;
+  onWorkout: () => void;
 }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -399,6 +432,13 @@ function AddMenu({
             icon={Droplet}
             variant="secondary"
             onPress={onWater}
+            fullWidth
+          />
+          <Button
+            label={t.addWorkoutOption}
+            icon={Dumbbell}
+            variant="secondary"
+            onPress={onWorkout}
             fullWidth
           />
           <Button label={messages.common.cancel} variant="ghost" onPress={onClose} fullWidth />

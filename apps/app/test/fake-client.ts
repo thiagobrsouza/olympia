@@ -2,6 +2,8 @@ import { todayInSaoPaulo } from '@olympia/shared';
 import type {
   ApiClient,
   Dashboard,
+  Exercise,
+  Workout,
   Food,
   FoodLog,
   FoodPage,
@@ -113,6 +115,31 @@ export const fakeDashboard = (overrides: Partial<Dashboard> = {}): Dashboard => 
 });
 
 /** Refeição padrão: ovo + arroz. */
+export const fakeExercise = (overrides: Partial<Exercise> = {}): Exercise => ({
+  id: '55555555-5555-4555-8555-555555555555',
+  name: 'Supino reto',
+  type: 'strength',
+  met: 3.5,
+  ...overrides,
+});
+
+export const fakeWorkout = (overrides: Partial<Workout> = {}): Workout => ({
+  id: '66666666-6666-4666-8666-666666666666',
+  date: todayInSaoPaulo(),
+  durationMin: 60,
+  kcalBurned: 280,
+  exercises: [
+    {
+      exerciseId: fakeExercise().id,
+      name: 'Supino reto',
+      type: 'strength',
+      met: 3.5,
+      sets: [{ setNumber: 1, reps: 10, loadKg: 40, durationMin: null, distanceKm: null }],
+    },
+  ],
+  ...overrides,
+});
+
 export const fakeMealTemplate = (overrides: Partial<MealTemplate> = {}): MealTemplate => ({
   id: '44444444-4444-4444-8444-444444444444',
   name: 'Café de sempre',
@@ -176,6 +203,20 @@ export function createFakeClient(overrides: Partial<Record<keyof ApiClient, jest
     updateMealTemplate: jest.fn().mockResolvedValue(fakeMealTemplate()),
     deleteMealTemplate: jest.fn().mockResolvedValue(undefined),
     logMealTemplate: jest.fn().mockResolvedValue({ foodLogs: [fakeFoodLog()] }),
+    listExercises: jest.fn().mockResolvedValue([]),
+    exerciseSuggestions: jest.fn().mockResolvedValue([
+      { name: 'Corrida a cerca de 8 km/h', type: 'cardio', met: 8.5, compendiumCode: '12030' },
+      { name: 'Pilates', type: 'other', met: 2.8, compendiumCode: '02105' },
+    ]),
+    getExercise: jest.fn().mockResolvedValue(fakeExercise()),
+    createExercise: jest.fn().mockResolvedValue(fakeExercise()),
+    updateExercise: jest.fn().mockResolvedValue(fakeExercise()),
+    deleteExercise: jest.fn().mockResolvedValue(undefined),
+    exerciseHistory: jest.fn().mockResolvedValue([]),
+    listWorkouts: jest.fn().mockResolvedValue([]),
+    getWorkout: jest.fn().mockResolvedValue(fakeWorkout()),
+    putWorkout: jest.fn().mockResolvedValue(fakeWorkout()),
+    deleteWorkout: jest.fn().mockResolvedValue(undefined),
     ...overrides,
   };
   return client as typeof client & ApiClient;

@@ -72,7 +72,7 @@
 - [x] **T037** Migrações `exercises`, `workouts`, `workout_exercises`, `workout_sets` + lista fixa de sugestões (MET do Compendium). · H13, H14 · Dep: T023 · **Pronto quando:** migração testada. ✔ Migração `0006_training` (nome, tipo e MET copiados no treino); 15 sugestões do Compendium 2024 com código (ADR-034).
 - [x] **T038** API de exercícios (CRUD, sugestões, histórico de cargas). · H13, H14 · Dep: T037 · **Pronto quando:** critérios da H13 testados + isolamento. ✔ CRUD, `/suggestions`, `/:id/history` (30 treinos mais recentes); isolamento de exercício e treino.
 - [x] **T039** API de treinos (`PUT` idempotente, cálculo do gasto) e inclusão no painel. · H14 · Dep: T038, T034 · **Pronto quando:** critérios da H14 testados. ✔ `PUT` idempotente com gasto guardado; sem peso → 409 `weight_required`; painel soma os treinos no saldo.
-- [ ] **T040** App: aba Exercícios, formulário de exercício, histórico, Registrar treino. · H13, H14 · Dep: T035, T039 · **Pronto quando:** testes de tela.
+- [x] **T040** App: aba Exercícios, formulário de exercício, histórico, Registrar treino. · H13, H14 · Dep: T035, T039 · **Pronto quando:** testes de tela. ✔ Aba Exercícios (sugestões na lista vazia, treinos recentes), `/exercises/[id]` com histórico, `/log/workout` com séries e gasto estimado; treinos no Início e no "+".
 
 ## Fase 8: Check-in, evolução e privacidade (demonstrável: check-in, gráfico de evolução, excluir conta)
 

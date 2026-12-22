@@ -18,6 +18,11 @@ export {
   type WaterLog,
   type MealTemplate,
   type MealTemplateItem,
+  type Exercise,
+  type ExerciseSuggestion,
+  type ExerciseHistoryEntry,
+  type Workout,
+  type WorkoutSet,
 } from './client';
 export { createMemoryTokenStore, type TokenStore } from './token-store';
 

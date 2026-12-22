@@ -13,6 +13,10 @@ import type {
   MealTemplateInput,
   Nutrients,
   WaterLogInput,
+  ExerciseInput,
+  ExercisePatch,
+  ExerciseType,
+  WorkoutInput,
   BiologicalSex,
   DailyTargets,
   Goal,
@@ -115,7 +119,7 @@ export interface Dashboard {
   balanceKcal: number | null;
   water: { totalMl: number; targetMl: number | null; items: WaterLog[] };
   meals: Record<Meal, FoodLog[]>;
-  workouts: never[];
+  workouts: Workout[];
   checkInDue: boolean;
 }
 
@@ -127,6 +131,51 @@ export interface MealTemplateItem {
   unit: FoodUnit | null;
   removed: boolean;
   nutrients: Nutrients | null;
+}
+
+/** Exercício (H13). */
+export interface Exercise {
+  id: string;
+  name: string;
+  type: ExerciseType;
+  met: number;
+}
+
+export interface ExerciseSuggestion {
+  name: string;
+  type: ExerciseType;
+  met: number;
+  compendiumCode: string;
+}
+
+export interface WorkoutSet {
+  setNumber: number;
+  reps: number | null;
+  loadKg: number | null;
+  durationMin: number | null;
+  distanceKm: number | null;
+}
+
+/** Treino (H14): nome, tipo e MET copiados de cada exercício; gasto estimado. */
+export interface Workout {
+  id: string;
+  date: string;
+  durationMin: number;
+  kcalBurned: number;
+  exercises: {
+    exerciseId: string | null;
+    name: string;
+    type: ExerciseType;
+    met: number;
+    sets: WorkoutSet[];
+  }[];
+}
+
+/** Cargas de um exercício por treino (H14). */
+export interface ExerciseHistoryEntry {
+  workoutId: string;
+  date: string;
+  sets: WorkoutSet[];
 }
 
 /** Refeição padrão (H10) com totais pelos valores atuais dos alimentos. */
@@ -368,6 +417,39 @@ export function createApiClient({ baseUrl, platform, store, fetchImpl = fetch }:
         method: 'POST',
         body: input,
       }),
+
+    listExercises: () => request<Exercise[]>('/exercises'),
+
+    exerciseSuggestions: () => request<ExerciseSuggestion[]>('/exercises/suggestions'),
+
+    getExercise: (id: string) => request<Exercise>(`/exercises/${encodeURIComponent(id)}`),
+
+    createExercise: (input: ExerciseInput) =>
+      request<Exercise>('/exercises', { method: 'POST', body: input }),
+
+    updateExercise: (id: string, input: ExercisePatch) =>
+      request<Exercise>(`/exercises/${encodeURIComponent(id)}`, { method: 'PATCH', body: input }),
+
+    deleteExercise: (id: string) =>
+      request<void>(`/exercises/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+    exerciseHistory: (id: string) =>
+      request<ExerciseHistoryEntry[]>(`/exercises/${encodeURIComponent(id)}/history`),
+
+    listWorkouts: (range: { from?: string; to?: string } = {}) => {
+      const query = new URLSearchParams(
+        Object.entries(range).filter((entry): entry is [string, string] => Boolean(entry[1])),
+      ).toString();
+      return request<Workout[]>(`/workouts${query ? `?${query}` : ''}`);
+    },
+
+    getWorkout: (id: string) => request<Workout>(`/workouts/${encodeURIComponent(id)}`),
+
+    putWorkout: (id: string, input: WorkoutInput) =>
+      request<Workout>(`/workouts/${encodeURIComponent(id)}`, { method: 'PUT', body: input }),
+
+    deleteWorkout: (id: string) =>
+      request<void>(`/workouts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
     resetPassword: (token: string, password: string) =>
       request<void>('/auth/reset-password', {

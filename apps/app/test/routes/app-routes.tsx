@@ -9,6 +9,9 @@ import MealTemplateRoute from '../../app/foods/meals/[id]';
 import LogLayout from '../../app/log/_layout';
 import FoodLogRoute from '../../app/log/food';
 import WaterLogRoute from '../../app/log/water';
+import WorkoutLogRoute from '../../app/log/workout';
+import ExerciseRoute from '../../app/exercises/[id]';
+import ExercisesStackLayout from '../../app/exercises/_layout';
 import LoginRoute from '../../app/(auth)/login';
 import RegisterRoute from '../../app/(auth)/register';
 import ResetRoute from '../../app/reset';
@@ -55,6 +58,8 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     '(tabs)/profile': ProfileRoute,
     'profile/_layout': ProfileStackLayout,
     'profile/data': MyDataRoute,
+    'exercises/_layout': ExercisesStackLayout,
+    'exercises/[id]': ExerciseRoute,
     'foods/_layout': FoodsStackLayout,
     'foods/[id]': FoodDetailRoute,
     'foods/custom/[id]': FoodFormRoute,
@@ -62,6 +67,7 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     'log/_layout': LogLayout,
     'log/food': FoodLogRoute,
     'log/water': WaterLogRoute,
+    'log/workout': WorkoutLogRoute,
     'verify-email': VerifyEmailRoute,
     'legal/terms': TermsRoute,
     'legal/privacy': PrivacyRoute,
