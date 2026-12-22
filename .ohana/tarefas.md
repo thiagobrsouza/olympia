@@ -57,7 +57,7 @@
 - [x] **T028** API `GET /foods` (busca sem acento, categoria, escopo, paginação), `GET /foods/:id`, CRUD de alimentos próprios (403 em oficiais, aviso de macros incoerentes). · H07, H08 · Dep: T027 · **Pronto quando:** critérios da H07/H08 testados + isolamento. ✔ Feito: `GET /foods` (cada palavra sem acento precisa aparecer, prefixo primeiro, categoria, escopo all/official/mine, paginação até 100), `GET /foods/:id`, `POST/PATCH/DELETE` de alimentos próprios (403 `official_food` em oficiais; 422 `macro_mismatch` sem confirmação quando 4P+4C+9G > kcal + 20%); validações no shared; 11 testes + caso de isolamento.
 - [x] **T029** App: aba Alimentos (Oficiais por categoria, Meus alimentos), detalhe com fonte TACO, formulário de alimento próprio. · H07, H08 · Dep: T025, T028 · **Pronto quando:** testes de tela, incluindo busca sem resultado. ✔ Feito: aba Alimentos (busca com espera de 300 ms, Oficiais por categoria, Meus alimentos, paginação, "Não achamos esse alimento" com "Cadastrar alimento meu"), detalhe `/foods/[id]` (por 100 e por porção, fonte "TACO 4ª ed., NEPA/UNICAMP · item N") e formulário `/foods/custom/[id]` (cadastrar, editar, excluir, confirmação de macros incoerentes); 18 testes de tela; texto buscado oculto nos logs da API.
 
-## Fase 6: Diário e tela inicial (demonstrável: registrar comida e água e ver o dia)
+## Fase 6: Diário e tela inicial (demonstrável: registrar comida e água e ver o dia) ✔ concluída e aprovada em 2026-12-22
 
 - [x] **T030** Migrações `food_logs`, `water_logs`, `meal_templates`, `meal_template_items`. · H09–H11 · Dep: T027 · **Pronto quando:** migração testada. ✔ Feito: `food_logs` e `water_logs` com ID vindo do app, cópia de nome/unidade/nutrientes, índice (user_id, date) e restrições (refeição, 0 < quantidade ≤ 5.000); `meal_templates` e `meal_template_items` (alimento excluído → nulo, nome copiado); migração `0005_diary`, testada do zero e por restrições.
 - [x] **T031** API de consumo (`PUT` idempotente com ID do app, cópia dos nutrientes, data no fuso SP). · H09 · Dep: T030 · **Pronto quando:** critérios da H09 testados, incluindo repetição sem duplicar. ✔ Feito: `GET /food-logs?date`, `PUT /food-logs/:id` idempotente (201/200) com nutrientes calculados e copiados, data até hoje, alimento de outra pessoa → 404; alimento excluído mantém a cópia e permite ajustar a quantidade; `DELETE`; regras no shared (`nutrientsFor`, `sumNutrients`).
@@ -69,9 +69,9 @@
 
 ## Fase 7: Exercícios e treinos (demonstrável: registrar treino e ver gasto no saldo)
 
-- [ ] **T037** Migrações `exercises`, `workouts`, `workout_exercises`, `workout_sets` + lista fixa de sugestões (MET do Compendium). · H13, H14 · Dep: T023 · **Pronto quando:** migração testada.
-- [ ] **T038** API de exercícios (CRUD, sugestões, histórico de cargas). · H13, H14 · Dep: T037 · **Pronto quando:** critérios da H13 testados + isolamento.
-- [ ] **T039** API de treinos (`PUT` idempotente, cálculo do gasto) e inclusão no painel. · H14 · Dep: T038, T034 · **Pronto quando:** critérios da H14 testados.
+- [x] **T037** Migrações `exercises`, `workouts`, `workout_exercises`, `workout_sets` + lista fixa de sugestões (MET do Compendium). · H13, H14 · Dep: T023 · **Pronto quando:** migração testada. ✔ Migração `0006_training` (nome, tipo e MET copiados no treino); 15 sugestões do Compendium 2024 com código (ADR-034).
+- [x] **T038** API de exercícios (CRUD, sugestões, histórico de cargas). · H13, H14 · Dep: T037 · **Pronto quando:** critérios da H13 testados + isolamento. ✔ CRUD, `/suggestions`, `/:id/history` (30 treinos mais recentes); isolamento de exercício e treino.
+- [x] **T039** API de treinos (`PUT` idempotente, cálculo do gasto) e inclusão no painel. · H14 · Dep: T038, T034 · **Pronto quando:** critérios da H14 testados. ✔ `PUT` idempotente com gasto guardado; sem peso → 409 `weight_required`; painel soma os treinos no saldo.
 - [ ] **T040** App: aba Exercícios, formulário de exercício, histórico, Registrar treino. · H13, H14 · Dep: T035, T039 · **Pronto quando:** testes de tela.
 
 ## Fase 8: Check-in, evolução e privacidade (demonstrável: check-in, gráfico de evolução, excluir conta)

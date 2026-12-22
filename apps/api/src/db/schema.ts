@@ -293,3 +293,91 @@ export const mealTemplateItems = pgTable(
     ),
   ],
 );
+
+const EXERCISE_TYPES_SQL = sql.raw(`('strength', 'cardio', 'other')`);
+const met = (name: string) => numeric(name, { precision: 4, scale: 1, mode: 'number' });
+
+/** Meus exercícios (H13). MET do Compendium, editável (1–20). */
+export const exercises = pgTable(
+  'exercises',
+  {
+    id: id(),
+    userId: userId(),
+    name: text('name').notNull(),
+    type: text('type').notNull(),
+    met: met('met').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index('exercises_user_id_idx').on(table.userId),
+    check('exercises_type_check', sql`${table.type} in ${EXERCISE_TYPES_SQL}`),
+    check('exercises_met_check', sql`${table.met} >= 1 and ${table.met} <= 20`),
+  ],
+);
+
+/** Treinos (H14). ID vem do app; o gasto é calculado e guardado ao salvar. */
+export const workouts = pgTable(
+  'workouts',
+  {
+    id: uuid('id').primaryKey(),
+    userId: userId(),
+    date: date('date', { mode: 'string' }).notNull(),
+    durationMin: integer('duration_min').notNull(),
+    kcalBurned: nutrient('kcal_burned').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index('workouts_user_id_date_idx').on(table.userId, table.date),
+    check(
+      'workouts_duration_check',
+      sql`${table.durationMin} >= 1 and ${table.durationMin} <= 600`,
+    ),
+    check('workouts_kcal_check', sql`${table.kcalBurned} >= 0`),
+  ],
+);
+
+/** Exercícios do treino: nome, tipo e MET copiados (editar o exercício não muda o passado). */
+export const workoutExercises = pgTable(
+  'workout_exercises',
+  {
+    id: id(),
+    workoutId: uuid('workout_id')
+      .notNull()
+      .references(() => workouts.id, { onDelete: 'cascade' }),
+    exerciseId: uuid('exercise_id').references(() => exercises.id, { onDelete: 'set null' }),
+    exerciseName: text('exercise_name').notNull(),
+    exerciseType: text('exercise_type').notNull(),
+    met: met('met').notNull(),
+    position: integer('position').notNull(),
+  },
+  (table) => [
+    index('workout_exercises_workout_idx').on(table.workoutId, table.position),
+    index('workout_exercises_exercise_idx').on(table.exerciseId),
+    check('workout_exercises_type_check', sql`${table.exerciseType} in ${EXERCISE_TYPES_SQL}`),
+  ],
+);
+
+/** Séries: repetições e carga ou duração e distância. */
+export const workoutSets = pgTable(
+  'workout_sets',
+  {
+    id: id(),
+    workoutExerciseId: uuid('workout_exercise_id')
+      .notNull()
+      .references(() => workoutExercises.id, { onDelete: 'cascade' }),
+    setNumber: integer('set_number').notNull(),
+    reps: integer('reps'),
+    loadKg: nutrient('load_kg'),
+    durationMin: nutrient('duration_min'),
+    distanceKm: nutrient('distance_km'),
+  },
+  (table) => [
+    index('workout_sets_exercise_idx').on(table.workoutExerciseId, table.setNumber),
+    check(
+      'workout_sets_values_check',
+      sql`(${table.reps} is null or ${table.reps} >= 0) and (${table.loadKg} is null or ${table.loadKg} >= 0) and (${table.durationMin} is null or ${table.durationMin} >= 0) and (${table.distanceKm} is null or ${table.distanceKm} >= 0)`,
+    ),
+  ],
+);

@@ -12,6 +12,37 @@ const today = todayInSaoPaulo();
 const foodLogBody = { date: today, meal: 'lunch', foodId: '', quantity: 100 };
 const templateBody = { name: 'Café', items: [{ foodId: '', quantity: 100 }] };
 const logTemplateBody = { date: today, meal: 'breakfast', ids: [randomUUID()] };
+const workoutBody = {
+  date: today,
+  durationMin: 30,
+  exercises: [{ exerciseId: '', sets: [{ reps: 10, loadKg: 20 }] }],
+};
+
+/** Exercício da dona (e perfil com peso, para o gasto do treino). */
+async function ownerExercise(ctx: TestContext, owner: TestUser) {
+  await ctx.app.inject({
+    method: 'PUT',
+    url: '/api/v1/profile',
+    headers: bearer(owner.accessToken),
+    payload: {
+      sex: 'female',
+      birthDate: '1990-01-01',
+      heightCm: 165,
+      weightKg: 60,
+      activityLevel: 'light',
+      goal: 'maintain',
+    },
+  });
+  const response = await ctx.app.inject({
+    method: 'POST',
+    url: '/api/v1/exercises',
+    headers: bearer(owner.accessToken),
+    payload: { name: 'Supino', type: 'strength', met: 3.5 },
+  });
+  const id = response.json().id as string;
+  workoutBody.exercises[0]!.exerciseId = id;
+  return id;
+}
 
 async function officialFoodId(ctx: TestContext, user: TestUser) {
   const response = await ctx.app.inject({
@@ -100,6 +131,35 @@ const ISOLATION_CASES: IsolationCase[] = [
       { method: 'PUT', url: '/api/v1/meal-templates/:id', payload: templateBody },
       { method: 'POST', url: '/api/v1/meal-templates/:id/log', payload: logTemplateBody },
       { method: 'DELETE', url: '/api/v1/meal-templates/:id' },
+    ],
+  },
+  {
+    resource: 'exercício',
+    create: ownerExercise,
+    routes: [
+      { method: 'GET', url: '/api/v1/exercises/:id' },
+      { method: 'GET', url: '/api/v1/exercises/:id/history' },
+      { method: 'PATCH', url: '/api/v1/exercises/:id', payload: { met: 4 } },
+      { method: 'DELETE', url: '/api/v1/exercises/:id' },
+    ],
+  },
+  {
+    resource: 'treino',
+    create: async (ctx, owner) => {
+      await ownerExercise(ctx, owner);
+      const id = randomUUID();
+      await ctx.app.inject({
+        method: 'PUT',
+        url: `/api/v1/workouts/${id}`,
+        headers: bearer(owner.accessToken),
+        payload: workoutBody,
+      });
+      return id;
+    },
+    routes: [
+      { method: 'GET', url: '/api/v1/workouts/:id' },
+      { method: 'PUT', url: '/api/v1/workouts/:id', payload: workoutBody },
+      { method: 'DELETE', url: '/api/v1/workouts/:id' },
     ],
   },
 ];

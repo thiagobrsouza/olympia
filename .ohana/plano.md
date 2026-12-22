@@ -253,6 +253,7 @@ erDiagram
     uuid workout_id FK
     uuid exercise_id FK "SET NULL"
     text exercise_name "cópia"
+    text exercise_type "cópia"
     numeric met "cópia"
     int position
   }
@@ -269,7 +270,7 @@ erDiagram
 
 **Índices principais:** `food_logs (user_id, date)`, `water_logs (user_id, date)`, `workouts (user_id, date)`, `check_ins (user_id, date)`, `foods (owner_id)`, índice trigram (`pg_trgm`) em `foods.search_name` para a busca.
 
-**Gasto do treino:** `kcal = peso do último check-in × (duration_min / 60) × média dos MET dos exercícios do treino`. Simples, transparente e alinhado ao ADR-011 (detalhamento por exercício não foi pedido).
+**Gasto do treino:** `kcal = peso do último check-in × (duration_min / 60) × média dos MET dos exercícios do treino`, calculado ao salvar e guardado. Simples, transparente e alinhado ao ADR-011 (detalhamento por exercício não foi pedido). MET padrão e sugestões: [ADR-034](decisoes.md#adr-034-met-padrão-e-sugestões-de-exercícios).
 
 Este diagrama é copiado para `specs/06-dados.md` (diretriz da spec) antes da primeira migração.
 
@@ -360,9 +361,9 @@ Base `/api/v1`. JSON em UTF-8. Datas de dia em `YYYY-MM-DD` (o app converte para
 | GET | `/exercises/suggestions` 🔒 | — | lista fixa (nome, tipo, MET do Compendium) | — |
 | POST / PATCH / DELETE | `/exercises[/:id]` 🔒 | `{name, type, met}` | exercício / `204` | 400, 404 |
 | GET | `/exercises/:id/history` 🔒 | — | séries por data | 404 |
-| GET | `/workouts` 🔒 | `?from=&to=` | lista | 400 |
+| GET | `/workouts` 🔒 | `?from=&to=` (padrão: últimos 30 dias) | lista | 400 |
 | GET | `/workouts/:id` 🔒 | — | treino com exercícios e séries | 404 |
-| PUT | `/workouts/:id` 🔒 | `{date, durationMin, exercises:[{exerciseId, sets:[{reps?, loadKg?, durationMin?, distanceKm?}]}]}` | `201/200` com `kcalBurned` | 400, 404 |
+| PUT | `/workouts/:id` 🔒 | `{date, durationMin, exercises:[{exerciseId, sets:[{reps?, loadKg?, durationMin?, distanceKm?}]}]}` | `201/200` com `kcalBurned` | 400, 404 (treino de outra pessoa; `exercise_not_found`), 409 `weight_required` (sem peso no perfil) |
 | DELETE | `/workouts/:id` 🔒 | — | `204` | 404 |
 
 ### Painel (H12)

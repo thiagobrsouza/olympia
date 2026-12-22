@@ -43,6 +43,13 @@
       "when": 1797960812965,
       "tag": "0005_diary",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797962615666,
+      "tag": "0006_training",
+      "breakpoints": true
     }
   ]
 }

@@ -171,6 +171,7 @@ erDiagram
     uuid workout_id FK
     uuid exercise_id FK "SET NULL"
     text exercise_name "cópia"
+    text exercise_type "cópia"
     numeric met "cópia"
     int position
   }

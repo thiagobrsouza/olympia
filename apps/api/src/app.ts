@@ -26,6 +26,8 @@ import { createMealTemplatesService } from './modules/meal-templates/service.ts'
 import { createFoodsService } from './modules/foods/service.ts';
 import { profileRoutes } from './modules/profile/routes.ts';
 import { createProfileService } from './modules/profile/service.ts';
+import { trainingRoutes } from './modules/training/routes.ts';
+import { createTrainingService } from './modules/training/service.ts';
 import { healthRoutes } from './modules/health/routes.ts';
 import { createFieldCipher } from './lib/security/field-cipher.ts';
 import { registerErrorHandlers } from './plugins/errors.ts';
@@ -161,7 +163,9 @@ export async function buildApp({ config, database, logger, mailer }: AppDependen
   await app.register(foodsRoutes({ foods: createFoodsService({ database }), accessTokens }), {
     prefix: '/api/v1',
   });
-  const diary = createDiaryService({ database, profile });
+  const training = createTrainingService({ database, profile });
+  await app.register(trainingRoutes({ training, accessTokens }), { prefix: '/api/v1' });
+  const diary = createDiaryService({ database, profile, training });
   await app.register(diaryRoutes({ diary, accessTokens }), { prefix: '/api/v1' });
   const mealTemplates = createMealTemplatesService({ database, diary });
   await app.register(mealTemplatesRoutes({ mealTemplates, accessTokens }), { prefix: '/api/v1' });

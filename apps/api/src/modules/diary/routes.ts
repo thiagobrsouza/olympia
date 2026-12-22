@@ -13,6 +13,7 @@ import { z } from 'zod';
 import type { AccessTokens } from '../../lib/security/access-token.ts';
 import { requireAuth } from '../../plugins/authenticate.ts';
 import { problem } from '../../plugins/errors.ts';
+import { workoutResponse } from '../training/schemas.ts';
 import type { DiaryService, PutResult } from './service.ts';
 
 export const problemResponse = z.object({
@@ -74,7 +75,7 @@ const dashboardResponse = z.object({
       [K in (typeof MEALS)[number]]: z.ZodArray<typeof foodLogResponse>;
     },
   ),
-  workouts: z.array(z.never()),
+  workouts: z.array(workoutResponse),
   checkInDue: z.boolean(),
 });
 

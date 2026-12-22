@@ -324,3 +324,12 @@
 - **Decisão:** O catálogo entra pela migração `0004_taco_foods.sql`, gerada por `npm run taco:generate -w @olympia/api` a partir da planilha versionada em `apps/api/data/taco/`. Um teste falha se a migração não bater com o que o script gera. As categorias são escolhidas por regras objetivas (grupo da TACO + palavras do nome), escritas em `src/db/taco/convert.ts`. Itens sem energia ou macros publicados ficam de fora: nenhum valor é inventado. O projeto lê o `.xlsx` com um leitor mínimo próprio (`node:zlib`), sem dependência nova. `db:seed` fica só com os dados de exemplo.
 - **Alternativas consideradas:** Rodar o seed também em produção (mistura dados de exemplo com dados reais); biblioteca de planilhas (dependência para uma leitura única); completar os leites com valores de outra tabela (fere o ADR-010).
 - **Consequências:** A categoria Leite tem leite de cabra e leites em pó; quem toma leite de vaca líquido cadastra o seu como "alimento meu" (H08). Trocar de versão da TACO = baixar a planilha, rodar o script e criar uma nova migração.
+
+### ADR-034: MET padrão e sugestões de exercícios
+- **Data:** 2026-12-22
+- **Status:** Aceita (2026-12-22)
+- **Contexto:** A H13 pede um MET padrão por tipo e uma lista fixa de sugestões "com nome e MET do Compendium", mas os valores não estavam definidos.
+- **Decisão:** Usar o **Compendium of Physical Activities, edição 2024 para adultos** (pacompendium.com, consultado em 22/12/2026), guardando o código de cada atividade em `packages/shared/src/training.ts`. Padrão por tipo: musculação 3,5 (02054, "multiple exercises, 8-15 reps"), cardio 7,3 (02000, "Aerobic, general"), outro 3,8 (02064, "Home exercise, general"). Sugestões: 15 atividades comuns (musculação, agachamento/terra, calistenia, caminhada 5 km/h, corrida 8 e 10 km/h, bicicleta ergométrica, elíptico, remo ergômetro, pular corda, natação leve, HIIT moderado, ioga, pilates, alongamento), só nome, tipo e MET.
+- **Gasto do treino:** como no plano, `peso do último check-in × horas × média dos MET dos exercícios do treino`, calculado ao salvar e guardado no treino (editar um exercício depois não muda treinos passados; editar o treino recalcula). Sem peso registrado, a API recusa com 409 `weight_required` (o onboarding sempre registra o peso).
+- **Alternativas consideradas:** Compendium 2011 (desatualizado); MET por série ou por exercício ponderado pelo tempo (detalhe não pedido, ADR-011).
+- **Consequências:** Os valores são estimativas populacionais; o app mostra o gasto como "estimado".

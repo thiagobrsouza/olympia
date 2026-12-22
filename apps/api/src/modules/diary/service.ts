@@ -13,6 +13,7 @@ import { and, asc, eq, isNull, or } from 'drizzle-orm';
 import type { Database } from '../../db/client.ts';
 import { foodLogs, foods, waterLogs } from '../../db/schema.ts';
 import type { ProfileService, ProfileView } from '../profile/service.ts';
+import type { TrainingService } from '../training/service.ts';
 
 export interface FoodLogView {
   id: string;
@@ -80,9 +81,11 @@ function rescale(row: FoodLogRow, quantity: number) {
 export function createDiaryService({
   database,
   profile,
+  training,
 }: {
   database: Database;
   profile: ProfileService;
+  training: Pick<TrainingService, 'dayWorkouts'>;
 }) {
   const { db } = database;
 
@@ -212,16 +215,17 @@ export function createDiaryService({
       return deleted.length > 0;
     },
 
-    /** Painel do dia (H12). Treinos entram na fase 7 (por ora, gasto 0 e lista vazia). */
+    /** Painel do dia (H12): saldo = meta + gasto dos treinos − consumido. */
     async dashboard(userId: string, date: string) {
-      const [view, logs, water] = await Promise.all([
+      const [view, logs, water, workouts] = await Promise.all([
         profile.get(userId),
         foodLogsOf(userId, date),
         waterLogsOf(userId, date),
+        training.dayWorkouts(userId, date),
       ]);
       const targets: ProfileView['targets'] = view?.targets ?? null;
       const consumed = sumNutrients(logs);
-      const burnedKcal = 0;
+      const burnedKcal = workouts.reduce((sum, workout) => sum + workout.kcalBurned, 0);
       const meals = Object.fromEntries(
         MEALS.map((meal) => [meal, logs.filter((log) => log.meal === meal)]),
       ) as Record<Meal, FoodLogView[]>;
@@ -238,7 +242,7 @@ export function createDiaryService({
         balanceKcal: targets ? balanceKcal(targets.kcal, burnedKcal, consumed.kcal) : null,
         water: { totalMl: water.totalMl, targetMl: targets?.waterMl ?? null, items: water.items },
         meals,
-        workouts: [] as never[],
+        workouts,
         checkInDue: view?.checkInDue ?? false,
       };
     },
