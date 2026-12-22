@@ -1,6 +1,7 @@
 import { todayInSaoPaulo } from '@olympia/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { bornYearsAgo } from '../../../test/dates.ts';
 import { bearer, createTestApp, createUser, type TestContext } from '../../../test/helpers.ts';
 import { checkIns, profiles } from '../../db/schema.ts';
 import { createFieldCipher, DecryptionError } from '../../lib/security/field-cipher.ts';
@@ -11,12 +12,6 @@ beforeAll(async () => {
   ctx = await createTestApp();
 });
 afterAll(() => ctx.close());
-
-/** Nascimento para ter exatamente `age` anos hoje. */
-const bornYearsAgo = (age: number) => {
-  const [year] = todayInSaoPaulo().split('-');
-  return `${Number(year) - age}-01-01`;
-};
 
 /** Dados do exemplo da H06: homem, 30 anos, 180 cm, 80 kg, moderado. */
 const h06 = (overrides: Record<string, unknown> = {}) => ({

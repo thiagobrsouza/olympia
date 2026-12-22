@@ -351,7 +351,7 @@ Base `/api/v1`. JSON em UTF-8. Datas de dia em `YYYY-MM-DD` (o app converte para
 | Método | Caminho | Entrada | Saída | Erros |
 |---|---|---|---|---|
 | GET | `/food-logs` 🔒 | `?date=` | lista do dia | 400 |
-| PUT | `/food-logs/:id` 🔒 | `{date, meal, foodId, quantity}` | `201` criado / `200` atualizado | 400, 404 (alimento), 409 |
+| PUT | `/food-logs/:id` 🔒 | `{date, meal, foodId, quantity}` (quantidade em g/ml; porções convertidas no app; data até hoje) | `201` criado / `200` atualizado | 400, 404 (alimento ou ID de outra pessoa) |
 | DELETE | `/food-logs/:id` 🔒 | — | `204` | 404 |
 | GET | `/water-logs` 🔒 | `?date=` | lista + total | 400 |
 | PUT | `/water-logs/:id` 🔒 | `{date, amountMl}` | `201/200` | 400 |
@@ -369,7 +369,7 @@ Base `/api/v1`. JSON em UTF-8. Datas de dia em `YYYY-MM-DD` (o app converte para
 
 | Método | Caminho | Entrada | Saída |
 |---|---|---|---|
-| GET | `/dashboard` 🔒 | `?date=` (padrão: hoje em SP; futuro → 400) | `{date, targets, consumed:{kcal, proteinG, carbsG, fatG}, burnedKcal, balanceKcal, water:{totalMl, targetMl}, meals:{breakfast:[...],...}, workouts[], checkInDue}` |
+| GET | `/dashboard` 🔒 | `?date=` (padrão: hoje em SP; futuro → 400) | `{date, targets, consumed:{kcal, proteinG, carbsG, fatG}, burnedKcal, balanceKcal, water:{totalMl, targetMl, items[]}, meals:{breakfast:[...],...}, workouts[], checkInDue}` (sem metas ainda: `targets`, `balanceKcal` e `targetMl` nulos) |
 
 **Rate limits (ADR-016):** `register`, `login`, `forgot-password`, `resend-verification`, `google`: 5 por 15 min por IP + e-mail. Demais rotas: 100/min por usuário.
 

@@ -18,7 +18,11 @@ import { createSmtpMailer, type Mailer } from './lib/mail/mailer.ts';
 import { createAccessTokens } from './lib/security/access-token.ts';
 import { authRoutes } from './modules/auth/routes.ts';
 import { createAuthService } from './modules/auth/service.ts';
+import { diaryRoutes } from './modules/diary/routes.ts';
+import { createDiaryService } from './modules/diary/service.ts';
 import { foodsRoutes } from './modules/foods/routes.ts';
+import { mealTemplatesRoutes } from './modules/meal-templates/routes.ts';
+import { createMealTemplatesService } from './modules/meal-templates/service.ts';
 import { createFoodsService } from './modules/foods/service.ts';
 import { profileRoutes } from './modules/profile/routes.ts';
 import { createProfileService } from './modules/profile/service.ts';
@@ -157,6 +161,10 @@ export async function buildApp({ config, database, logger, mailer }: AppDependen
   await app.register(foodsRoutes({ foods: createFoodsService({ database }), accessTokens }), {
     prefix: '/api/v1',
   });
+  const diary = createDiaryService({ database, profile });
+  await app.register(diaryRoutes({ diary, accessTokens }), { prefix: '/api/v1' });
+  const mealTemplates = createMealTemplatesService({ database, diary });
+  await app.register(mealTemplatesRoutes({ mealTemplates, accessTokens }), { prefix: '/api/v1' });
 
   return app;
 }

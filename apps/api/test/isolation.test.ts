@@ -1,6 +1,43 @@
+import { todayInSaoPaulo } from '@olympia/shared';
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bearer, createTestApp, createUser, type TestContext } from './helpers.ts';
-import { expectIsolated, uncoveredRoutes, type IsolationCase } from './isolation.ts';
+import { expectIsolated, uncoveredRoutes, type IsolationCase, type TestUser } from './isolation.ts';
+
+const today = todayInSaoPaulo();
+/**
+ * Corpos dos PUT/POST com um alimento oficial. O id do alimento só existe depois que o
+ * banco sobe, então o create() de cada caso preenche estes objetos antes das requisições.
+ */
+const foodLogBody = { date: today, meal: 'lunch', foodId: '', quantity: 100 };
+const templateBody = { name: 'Café', items: [{ foodId: '', quantity: 100 }] };
+const logTemplateBody = { date: today, meal: 'breakfast', ids: [randomUUID()] };
+
+async function officialFoodId(ctx: TestContext, user: TestUser) {
+  const response = await ctx.app.inject({
+    method: 'GET',
+    url: '/api/v1/foods?scope=official&pageSize=1',
+    headers: bearer(user.accessToken),
+  });
+  const id = response.json().items[0].id as string;
+  foodLogBody.foodId = id;
+  templateBody.items[0]!.foodId = id;
+  return id;
+}
+
+/** PUT com ID gerado no app (consumo, água): cria para a dona e devolve o id. */
+const putCreate =
+  (path: string, body: () => object) => async (ctx: TestContext, owner: TestUser) => {
+    await officialFoodId(ctx, owner);
+    const id = randomUUID();
+    await ctx.app.inject({
+      method: 'PUT',
+      url: `/api/v1/${path}/${id}`,
+      headers: bearer(owner.accessToken),
+      payload: body(),
+    });
+    return id;
+  };
 
 /** Registro de recursos com rotas /:id. Cada funcionalidade nova com :id entra aqui. */
 const ISOLATION_CASES: IsolationCase[] = [
@@ -27,6 +64,42 @@ const ISOLATION_CASES: IsolationCase[] = [
       { method: 'GET', url: '/api/v1/foods/:id' },
       { method: 'PATCH', url: '/api/v1/foods/:id', payload: { name: 'Bolo da Ana' } },
       { method: 'DELETE', url: '/api/v1/foods/:id' },
+    ],
+  },
+  {
+    resource: 'consumo',
+    create: putCreate('food-logs', () => foodLogBody),
+    routes: [
+      { method: 'PUT', url: '/api/v1/food-logs/:id', payload: foodLogBody },
+      { method: 'DELETE', url: '/api/v1/food-logs/:id' },
+    ],
+  },
+  {
+    resource: 'água',
+    create: putCreate('water-logs', () => ({ date: today, amountMl: 300 })),
+    routes: [
+      { method: 'PUT', url: '/api/v1/water-logs/:id', payload: { date: today, amountMl: 500 } },
+      { method: 'DELETE', url: '/api/v1/water-logs/:id' },
+    ],
+  },
+  {
+    resource: 'refeição padrão',
+    create: async (ctx, owner) => {
+      await officialFoodId(ctx, owner);
+      const response = await ctx.app.inject({
+        method: 'POST',
+        url: '/api/v1/meal-templates',
+        headers: bearer(owner.accessToken),
+        payload: templateBody,
+      });
+      logTemplateBody.ids = [randomUUID()];
+      return response.json().id;
+    },
+    routes: [
+      { method: 'GET', url: '/api/v1/meal-templates/:id' },
+      { method: 'PUT', url: '/api/v1/meal-templates/:id', payload: templateBody },
+      { method: 'POST', url: '/api/v1/meal-templates/:id/log', payload: logTemplateBody },
+      { method: 'DELETE', url: '/api/v1/meal-templates/:id' },
     ],
   },
 ];
