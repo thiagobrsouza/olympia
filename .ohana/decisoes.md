@@ -284,6 +284,7 @@
 - **Alternativas consideradas:** EAS Build na nuvem (cota gratuita limitada, conta externa); publicar nas lojas já (custo).
 - **Consequências:** Gerar o APK exige Android SDK/JDK na máquina de build (gratuitos); vira comando `run build:android`.
 - **Complemento (2026-12-23):** O endereço da API do APK é o primeiro entre `PUBLIC_URL` e `EXPO_PUBLIC_API_URL` que não seja localhost. Quando é `http://` (teste com a API do computador na rede), o plugin `apps/app/plugins/with-test-cleartext.js` libera tráfego sem criptografia só nesse APK (o Android bloqueia em release); com `https://` (produção) o manifesto não muda.
+- **Complemento (2026-12-23, Windows):** o primeiro build falhou após 38 min com "Filename longer than 260 characters" (ninja 1.10 do CMake 3.22 padrão). O `run build:android` passa a exigir, no Windows, um CMake do SDK com ninja 1.12+ (aponta `cmake.dir` em `local.properties`) e `LongPathsEnabled=1`, conferidos antes de compilar. O APK sai só para `arm64-v8a` por padrão (`OLYMPIA_ANDROID_ARCHS` muda).
 
 ### ADR-029: Docker via WSL, banco de teste no compose e API no host durante o desenvolvimento
 - **Data:** 2026-12-22

@@ -78,6 +78,8 @@ A foto da tabela nutricional (cadastro de alimento) só funciona no APK: o Expo 
 `run build:android` gera `dist/olympia-<versão>.apk` com `expo prebuild` e Gradle, na sua máquina e de graça (ADR-028). Antes, ele confere o JDK (17 ou mais novo, pelo `JAVA_HOME` ou pelo `PATH`) e o Android SDK (`ANDROID_HOME` ou a pasta padrão do Android Studio) e, se faltar algo, diz o que instalar.
 
 - O APK leva embutido o endereço da API: o primeiro entre `PUBLIC_URL` e `EXPO_PUBLIC_API_URL` que não seja `localhost`. Para testar com a API do computador, deixe `EXPO_PUBLIC_API_URL` com o IP da rede (ex.: `http://192.168.0.10:3000`) e mantenha o `run dev` rodando.
+- No Windows, o C++ do React Native gera caminhos com mais de 260 caracteres. É preciso (1) instalar o CMake 3.31+ pelo SDK Manager do Android Studio (SDK Tools > CMake, com "Show Package Details") e (2) ligar os caminhos longos do Windows uma vez, num PowerShell como administrador: `New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force`. O comando confere os dois antes de compilar.
+- O APK sai só para `arm64-v8a` (quase todo celular atual), o que corta bastante o tempo. Para emulador: `OLYMPIA_ANDROID_ARCHS=x86_64`.
 - Com endereço `http://` (teste na rede), só esse APK libera tráfego sem criptografia, que o Android bloqueia por padrão. Para distribuir, use `PUBLIC_URL` com `https://`.
 - Para entrar com Google no APK, defina também `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`.
 - O APK sai assinado com a chave de depuração do Android: serve para instalar manualmente. Publicar na Play Store exige uma chave própria e a conta de desenvolvedor (custo, ADR-028).

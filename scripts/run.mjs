@@ -4,7 +4,14 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
@@ -410,6 +417,33 @@ function androidSdk() {
   return candidates.find((dir) => dir && existsSync(join(dir, 'platform-tools'))) ?? null;
 }
 
+/** Windows: caminhos com mais de 260 caracteres liberados no sistema (exige admin para ligar). */
+function longPathsEnabled() {
+  const result = spawnSync(
+    'reg',
+    ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem', '/v', 'LongPathsEnabled'],
+    { encoding: 'utf8' },
+  );
+  return /LongPathsEnabled\s+REG_DWORD\s+0x1\b/.test(result.stdout ?? '');
+}
+
+/**
+ * Windows: o C++ do React Native gera caminhos com mais de 260 caracteres, e só o ninja 1.12+
+ * aceita isso. Devolve a pasta do CMake mais novo do SDK cujo ninja seja 1.12+, ou null.
+ */
+function cmakeWithLongPaths(sdk) {
+  const base = join(sdk, 'cmake');
+  if (!existsSync(base)) return null;
+  const newer = (a, b) => b.localeCompare(a, undefined, { numeric: true });
+  for (const version of readdirSync(base).sort(newer)) {
+    const ninja = join(base, version, 'bin', 'ninja.exe');
+    const out = spawnSync(ninja, ['--version'], { encoding: 'utf8' }).stdout ?? '';
+    const [major, minor] = out.trim().split('.').map(Number);
+    if (major > 1 || (major === 1 && minor >= 12)) return join(base, version);
+  }
+  return null;
+}
+
 function buildAndroid() {
   step('Conferindo JDK e Android SDK');
   const java = javaMajor();
@@ -421,6 +455,15 @@ function buildAndroid() {
       `JDK ${MIN_JDK} ou mais novo (encontrado: Java ${java}; aponte JAVA_HOME para o JDK novo)`,
     );
   if (!sdk) missing.push('Android SDK (com platform-tools)');
+  const cmake = IS_WINDOWS && sdk ? cmakeWithLongPaths(sdk) : null;
+  if (IS_WINDOWS && sdk && !cmake)
+    missing.push(
+      'CMake 3.31 ou mais novo no SDK (Android Studio > SDK Manager > SDK Tools > CMake; marque "Show Package Details")',
+    );
+  if (IS_WINDOWS && !longPathsEnabled())
+    missing.push(
+      'Caminhos longos do Windows ligados (PowerShell como administrador): New-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem" -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force',
+    );
   if (missing.length > 0) {
     throw new CliError(
       `Para gerar o APK falta instalar:\n${missing.map((item) => `  - ${item}`).join('\n')}`,
@@ -438,6 +481,7 @@ function buildAndroid() {
     );
   }
   ok(`JDK ${java} e Android SDK em ${sdk}`);
+  if (cmake) ok(`CMake em ${cmake} e caminhos longos ligados`);
 
   // O APK leva o endereço da API embutido: o primeiro que não seja localhost (no celular,
   // localhost é o próprio celular). PUBLIC_URL é o de produção; EXPO_PUBLIC_API_URL, o IP da rede.
@@ -475,13 +519,28 @@ function buildAndroid() {
     cwd: appDir,
     env,
   });
-  step('Compilando o APK (Gradle; a primeira vez demora)');
   const androidDir = join(appDir, 'android');
-  exec(IS_WINDOWS ? 'gradlew.bat' : './gradlew', ['assembleRelease'], {
-    cwd: androidDir,
-    env,
-    hint: 'Veja o erro do Gradle acima. Um "run build:android" de novo costuma resolver falhas de download.',
-  });
+  if (cmake) {
+    // O Gradle usa o CMake 3.22 por padrão, cujo ninja não aceita caminhos longos.
+    const dir = (path) => path.replaceAll('\\', '/');
+    writeFileSync(
+      join(androidDir, 'local.properties'),
+      `sdk.dir=${dir(sdk)}\ncmake.dir=${dir(cmake)}\n`,
+    );
+  }
+  // Só arm64-v8a (quase todo celular Android atual): compila 4x menos C++. Para emulador,
+  // OLYMPIA_ANDROID_ARCHS=x86_64 (ou uma lista separada por vírgula).
+  const archs = process.env.OLYMPIA_ANDROID_ARCHS || 'arm64-v8a';
+  step(`Compilando o APK para ${archs} (Gradle; a primeira vez demora)`);
+  exec(
+    IS_WINDOWS ? 'gradlew.bat' : './gradlew',
+    ['assembleRelease', `-PreactNativeArchitectures=${archs}`],
+    {
+      cwd: androidDir,
+      env,
+      hint: 'Veja o erro do Gradle acima. Um "run build:android" de novo costuma resolver falhas de download.',
+    },
+  );
 
   const version = JSON.parse(readFileSync(join(appDir, 'app.json'), 'utf8')).expo.version;
   const apk = join(androidDir, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
