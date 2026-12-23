@@ -91,10 +91,10 @@ export function ExercisesScreen() {
                       accessibilityLabel={`${exercise.name}, ${summary}`}
                       style={({ pressed }) => [styles.item, pressed && styles.pressed]}
                     >
-                      <Text variant="bodyStrong" style={styles.flex}>
-                        {exercise.name}
-                      </Text>
-                      <Text variant="caption">{summary}</Text>
+                      <View style={styles.flex}>
+                        <Text variant="bodyStrong">{exercise.name}</Text>
+                        <Text variant="caption">{summary}</Text>
+                      </View>
                     </Pressable>
                   );
                 })}

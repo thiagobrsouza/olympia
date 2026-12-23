@@ -8,7 +8,7 @@ import { messages } from '../../i18n/pt-BR';
 import type { ApiClient, CheckIn } from '../../lib/api';
 import { colors, minTouchTarget, radius, space } from '../../theme';
 import { Badge, Button, Card, ErrorState, Loading, PageHeader, Text } from '../../ui';
-import { dateLabel } from '../diary/dates';
+import { dateLabel, dateSpoken } from '../diary/dates';
 import { formatNumber } from '../profile/format';
 import { useSession } from '../session/session';
 import { formatDelta } from './format';
@@ -85,7 +85,7 @@ export function HistoryScreen() {
             <Card title={t.checkIns}>
               {state.items.map((checkIn) => {
                 const lines = deltaLines(checkIn);
-                const label = t.itemLabel(dateLabel(checkIn.date), formatNumber(checkIn.weightKg));
+                const label = t.itemLabel(dateSpoken(checkIn.date), formatNumber(checkIn.weightKg));
                 return (
                   <Pressable
                     key={checkIn.id}
@@ -97,12 +97,14 @@ export function HistoryScreen() {
                     style={({ pressed }) => [styles.item, pressed && styles.pressed]}
                   >
                     <View style={styles.row}>
-                      <Text variant="bodyStrong" style={styles.flex}>
+                      <Text variant="bodyStrong" nowrap style={styles.flex}>
                         {dateLabel(checkIn.date)}
                       </Text>
-                      {checkIn.isFirst && <Badge label={t.first} tone="info" />}
-                      <Text variant="bodyStrong">{`${formatNumber(checkIn.weightKg)} kg`}</Text>
+                      <Text variant="bodyStrong" nowrap>
+                        {`${formatNumber(checkIn.weightKg)} kg`}
+                      </Text>
                     </View>
+                    {checkIn.isFirst && <Badge label={t.first} tone="info" />}
                     {lines.map((line) => (
                       <Text key={line} variant="caption">
                         {line}

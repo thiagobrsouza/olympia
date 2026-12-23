@@ -72,7 +72,7 @@ describe('Aba Alimentos (H07)', () => {
     ).toBeOnTheScreen();
   });
 
-  it('busca sem resultado oferece cadastrar um alimento meu', async () => {
+  it('busca sem resultado oferece cadastrar um alimento personalizado', async () => {
     const client = createFakeClient();
     client.searchFoods
       .mockResolvedValueOnce(foodPage([fakeFood()]))
@@ -83,7 +83,7 @@ describe('Aba Alimentos (H07)', () => {
     await user.type(screen.getByLabelText('Buscar alimento'), 'tapioca recheada');
     await afterTyping();
     expect(await screen.findByText('Não achamos esse alimento')).toBeOnTheScreen();
-    const create = screen.getAllByRole('button', { name: 'Cadastrar alimento meu' });
+    const create = screen.getAllByRole('button', { name: 'Cadastrar personalizado' });
     await user.press(create[create.length - 1]!);
     expect(await screen.findByRole('header', { name: 'Novo alimento' })).toBeOnTheScreen();
   });

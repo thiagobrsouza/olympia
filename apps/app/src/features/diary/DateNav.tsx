@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { messages } from '../../i18n/pt-BR';
 import { colors, minTouchTarget, radius, space } from '../../theme';
 import { Text } from '../../ui';
-import { dateLabel } from './dates';
+import { dateLabel, dateSpoken } from './dates';
 
 const t = messages.diary;
 
@@ -15,7 +15,14 @@ export function DateNav({ date, onChange }: { date: string; onChange: (date: str
   return (
     <View style={styles.row}>
       <Arrow label={t.previousDay} onPress={() => onChange(shiftDate(date, -1))} direction="prev" />
-      <Text variant="heading" accessibilityRole="header" style={styles.label}>
+      <Text
+        variant="heading"
+        accessibilityRole="header"
+        accessibilityLabel={dateSpoken(date, today)}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={styles.label}
+      >
         {dateLabel(date, today)}
       </Text>
       <Arrow

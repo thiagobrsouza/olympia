@@ -10,7 +10,7 @@ import type { Dashboard, FoodLog } from '../../lib/api';
 import type { OutboxItem } from '../../lib/offline';
 import { newId } from '../../lib/ids';
 import { colors, minTouchTarget, radius, space } from '../../theme';
-import { Button, Card, ErrorState, Loading, Text, useToast } from '../../ui';
+import { Button, Card, ErrorState, Loading, Text, useNarrow, useToast, Values } from '../../ui';
 import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
 import { CheckInBanner } from '../check-in/CheckInBanner';
 import { DateNav } from '../diary/DateNav';
@@ -28,6 +28,7 @@ export function HomeScreen() {
   const [date, setDate] = useState(todayInSaoPaulo);
   const { state, reload, refresh } = useDashboard(date);
   const [menuOpen, setMenuOpen] = useState(false);
+  const narrow = useNarrow();
   const { client } = useSession();
 
   // A fila mudou (enviou, falhou, descartou): atualiza o painel.
@@ -60,7 +61,7 @@ export function HomeScreen() {
           <View style={styles.dateNav}>
             <DateNav date={date} onChange={changeDate} />
           </View>
-          <Button label={t.add} icon={Plus} onPress={() => setMenuOpen(true)} />
+          <Button label={t.add} icon={Plus} iconOnly={narrow} onPress={() => setMenuOpen(true)} />
         </View>
         {state.status === 'loading' && <Loading />}
         {state.status === 'error' && <ErrorState message={t.loadError} onRetry={reload} />}
@@ -188,8 +189,10 @@ function Day({
               <Text style={styles.flex} numberOfLines={2}>
                 {names}
               </Text>
-              <Text variant="caption">{`${formatNumber(workout.durationMin)} min`}</Text>
-              <Text variant="label">{`${int(workout.kcalBurned)} kcal`}</Text>
+              <Values
+                primary={`${int(workout.kcalBurned)} kcal`}
+                secondary={`${formatNumber(workout.durationMin)} min`}
+              />
             </Pressable>
           );
         })}
@@ -390,7 +393,7 @@ function MealSection({
         <Text variant="bodyStrong" style={styles.flex}>
           {name}
         </Text>
-        {logs.length > 0 && <Text variant="caption">{`${int(kcal)} kcal`}</Text>}
+        {logs.length > 0 && <Text variant="caption" nowrap>{`${int(kcal)} kcal`}</Text>}
         <Pressable
           onPress={onAdd}
           accessibilityRole="button"
@@ -416,8 +419,10 @@ function MealSection({
           <Text style={styles.flex} numberOfLines={2}>
             {log.foodName}
           </Text>
-          <Text variant="caption">{`${formatNumber(log.quantity)} ${log.unit}`}</Text>
-          <Text variant="label">{`${int(log.kcal)} kcal`}</Text>
+          <Values
+            primary={`${int(log.kcal)} kcal`}
+            secondary={`${formatNumber(log.quantity)} ${log.unit}`}
+          />
         </Pressable>
       ))}
     </View>

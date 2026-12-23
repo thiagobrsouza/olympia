@@ -9,7 +9,15 @@ export type TextTone =
 export interface TextProps extends RNTextProps {
   variant?: TextVariant;
   tone?: TextTone;
+  /** Valores curtos (kcal, kg, datas, selos): uma linha só, sem encolher no meio de uma linha. */
+  nowrap?: boolean;
 }
+
+/**
+ * Teto para a fonte ampliada nas configurações do celular: 1,4× ainda é acessível e não
+ * quebra as telas. Quem precisar de mais usa a lupa do sistema.
+ */
+export const MAX_FONT_SCALE = 1.4;
 
 const toneColor: Record<TextTone, string> = {
   default: colors.text,
@@ -23,19 +31,27 @@ const toneColor: Record<TextTone, string> = {
 };
 
 /** Texto com a tipografia do design system. Títulos (display/title/heading) viram "header" para leitores de tela. */
-export function Text({ variant = 'body', tone, style, ...props }: TextProps) {
+export function Text({ variant = 'body', tone, nowrap = false, style, ...props }: TextProps) {
   const isHeading = variant === 'display' || variant === 'title' || variant === 'heading';
   const defaultTone: TextTone = variant === 'caption' ? 'muted' : 'default';
   return (
     <RNText
       accessibilityRole={isHeading ? 'header' : undefined}
-      style={[styles[variant], { color: toneColor[tone ?? defaultTone] }, style]}
+      maxFontSizeMultiplier={MAX_FONT_SCALE}
+      numberOfLines={nowrap ? 1 : undefined}
+      style={[
+        styles[variant],
+        { color: toneColor[tone ?? defaultTone] },
+        nowrap && styles.nowrap,
+        style,
+      ]}
       {...props}
     />
   );
 }
 
 const styles = StyleSheet.create({
+  nowrap: { flexShrink: 0 },
   display: { fontFamily: fonts.titleBold, fontSize: fontSizes.xxl, lineHeight: 40 },
   title: { fontFamily: fonts.title, fontSize: fontSizes.xl, lineHeight: 32 },
   heading: { fontFamily: fonts.title, fontSize: fontSizes.lg, lineHeight: 28 },

@@ -116,7 +116,7 @@ Como pessoa interessada, quero criar uma conta com meu e-mail para guardar meus 
 #### H07: Consultar alimentos oficiais
 - **Dado** que abro Alimentos, **quando** escolho uma categoria (Frutas; Tubérculos e grãos; Carboidratos preparados; Proteínas e ovos; Leite) ou busco por nome (sem diferenciar acento e maiúscula), **então** vejo a lista com kcal por 100 g.
 - **Dado** um alimento, **quando** abro o detalhe, **então** vejo kcal, proteína, carboidrato, gordura e fibra por 100 g e a fonte ("TACO 4ª ed., NEPA/UNICAMP", com código do item).
-- **Dado** uma busca sem resultado, **quando** termino de digitar, **então** vejo "Não achamos esse alimento" com botão "Cadastrar alimento meu" (H08).
+- **Dado** uma busca sem resultado, **quando** termino de digitar, **então** vejo "Não achamos esse alimento" com botão "Cadastrar personalizado" (H08).
 - **Dado** que sou usuário comum, **quando** tento alterar um alimento oficial (pela interface ou pela API), **então** não é possível (a API responde 403/405).
 - **Resultado (2026-12-23):** ✅ Testes: `api/db/taco/taco.test.ts`, `api/modules/foods/foods.test.ts`, `app/test/routes/foods.test.tsx`.
 

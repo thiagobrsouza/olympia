@@ -292,7 +292,7 @@ describe('Registrar alimento (H09)', () => {
     const { user } = await setup('/log/food', client);
     await user.type(await screen.findByLabelText('Buscar alimento'), 'tapioca');
     expect(await screen.findByText('Não achamos esse alimento')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Cadastrar alimento meu' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Cadastrar personalizado' })).toBeOnTheScreen();
 
     await setup(`/log/food?foodId=${fakeFood().id}&meal=lunch`, client);
     await user.press(await screen.findByRole('button', { name: 'Salvar registro' }));

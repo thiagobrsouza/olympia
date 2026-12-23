@@ -13,6 +13,8 @@ export interface ButtonProps {
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
+  /** Só o ícone (telas estreitas); o texto continua para leitores de tela. Exige `icon`. */
+  iconOnly?: boolean;
   accessibilityHint?: string;
   testID?: string;
 }
@@ -33,9 +35,11 @@ export function Button({
   loading = false,
   disabled = false,
   fullWidth = false,
+  iconOnly = false,
   accessibilityHint,
   testID,
 }: ButtonProps) {
+  const showLabel = !(iconOnly && Icon);
   const { bg, fg, border } = palette[variant];
   const inactive = disabled || loading;
   return (
@@ -52,15 +56,18 @@ export function Button({
         styles.base,
         { backgroundColor: bg, borderColor: border },
         fullWidth && styles.fullWidth,
+        !showLabel && styles.iconOnly,
         pressed && !inactive && styles.pressed,
         inactive && styles.inactive,
       ]}
     >
       <View style={styles.content}>
         {loading ? <ActivityIndicator color={fg} /> : Icon && <Icon color={fg} size={20} />}
-        <Text variant="bodyStrong" style={{ color: fg }}>
-          {label}
-        </Text>
+        {showLabel && (
+          <Text variant="bodyStrong" style={[styles.label, { color: fg }]}>
+            {label}
+          </Text>
+        )}
       </View>
     </Pressable>
   );
@@ -77,7 +84,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   fullWidth: { alignSelf: 'stretch' },
-  content: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  iconOnly: { paddingHorizontal: space.sm, minWidth: Math.max(minTouchTarget, 48) },
+  content: { flexDirection: 'row', alignItems: 'center', gap: space.xs, maxWidth: '100%' },
+  label: { textAlign: 'center', flexShrink: 1 },
   pressed: { opacity: 0.85 },
   inactive: { opacity: 0.5 },
 });

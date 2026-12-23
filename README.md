@@ -48,7 +48,7 @@ Linux/macOS:
 - O `setup` confere os pré-requisitos, instala as dependências, cria o `.env` (com segredos locais aleatórios), sobe o banco, aplica as migrações e carrega os dados iniciais.
 - O `dev` sobe o banco e o Mailpit no Docker e roda a API (http://localhost:3000) e o Expo com recarga automática. No terminal do Expo, tecle **w** para abrir a web (http://localhost:8081) ou leia o QR code com o **Expo Go** no celular.
 
-> No celular, troque `EXPO_PUBLIC_API_URL` no `.env` pelo IP da sua máquina na rede local (ex.: `http://192.168.0.17:3000`).
+> No celular, troque `EXPO_PUBLIC_API_URL` no `.env` pelo IP da sua máquina na rede local (ex.: `http://192.168.0.17:3000`). Com isso, abra a web também pelo IP (`http://192.168.0.17:8081`, não `localhost`): com endereços diferentes, o navegador não manda o cookie da sessão e cada recarga pede login de novo.
 
 ## Comandos (`run`)
 

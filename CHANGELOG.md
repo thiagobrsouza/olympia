@@ -7,6 +7,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ### Corrigido
 
+- Textos quebrando linha no celular (abas, datas, kcal e gramas, peso no histórico): valores não quebram mais, a data fica curta ("21/12"), o botão "Registrar" vira só "+" em telas estreitas e a fonte ampliada do sistema tem teto de 1,4×.
+- Botão "Cadastrar alimento meu" agora se chama "Cadastrar personalizado".
 - A API passa a liberar PUT, PATCH e DELETE para o app web (CORS).
 - O texto buscado em alimentos não aparece mais nos logs da API, que também deixam de registrar o IP de quem fez a requisição.
 

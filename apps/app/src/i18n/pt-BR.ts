@@ -175,7 +175,7 @@ export const messages = {
     mineBadge: 'Meu',
     notFoundTitle: 'Não achamos esse alimento',
     notFoundDescription: 'Você pode cadastrar do seu jeito, com os valores do rótulo.',
-    createMine: 'Cadastrar alimento meu',
+    createMine: 'Cadastrar personalizado',
     noMineTitle: 'Você ainda não cadastrou alimentos',
     noMineDescription: 'Cadastre os que não estão na tabela oficial, com os valores do rótulo.',
     loadError: 'Não deu para carregar os alimentos.',
