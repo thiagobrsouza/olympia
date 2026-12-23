@@ -354,7 +354,8 @@ const commands = {
     },
   },
   'db:seed': {
-    description: 'Carrega o catálogo oficial (TACO) e os dados de exemplo (só em desenvolvimento).',
+    description:
+      'Cria a conta de demonstração (só em desenvolvimento; o catálogo TACO vem das migrações).',
     run: ({ skipServices } = {}) => {
       if (!skipServices) ensureDevServices();
       step('Carregando dados iniciais');

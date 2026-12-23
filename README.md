@@ -2,7 +2,9 @@
 
 Sistema web e mobile para controle de gasto calórico, alimentação e treino: anote o que comeu, a água que bebeu e o treino que fez, e acompanhe suas metas e sua evolução. Os alimentos vêm da base oficial TACO (NEPA/UNICAMP).
 
-> **Estado atual:** Fundação concluída (esqueleto que anda: tela → API → banco). As funcionalidades entram fase a fase. Andamento em [`.ohana/tarefas.md`](.ohana/tarefas.md).
+> **Estado atual:** versão 0.1.0 com todas as funcionalidades essenciais (H01 a H19): conta com e-mail ou Google, metas, alimentos TACO e próprios, refeições, água, treino, check-in de 30 dias com evolução, exclusão de conta (LGPD) e uso parcial sem internet. Andamento em [`.ohana/tarefas.md`](.ohana/tarefas.md).
+
+**Para ver rápido:** `run setup`, `run dev`, abra http://localhost:8081 e entre com a conta de demonstração `demo@olympia.local` / `demo-olympia-2026` (35 dias de dados).
 
 ## Pré-requisitos
 
@@ -120,8 +122,9 @@ apps/app/             app Expo (Android, iOS e web)
   assets/brand/       logo (placeholder: substitua logo.svg mantendo o nome)
 packages/shared/      cálculos e validações compartilhados entre API e app
 deploy/Caddyfile      servidor web de produção (HTTPS automático)
+deploy/backup.sh      backup diário do banco com rotação de 7 dias
 compose.yaml          desenvolvimento (banco + Mailpit)
-compose.prod.yaml     produção (banco + API + web)
+compose.prod.yaml     produção (banco + API + web + backup)
 .ohana/               especificação, decisões (ADR), plano e tarefas
 ```
 
@@ -137,7 +140,8 @@ Todas estão em [`.env.example`](.env.example), com comentários. O `run setup` 
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DB_HOST`, `DB_PORT` | Banco (ou `DATABASE_URL`) |
 | `JWT_SECRET` | Assinatura dos tokens de acesso |
 | `ENCRYPTION_KEY` | Chave AES-256 dos dados de saúde. **Guarde uma cópia segura**: sem ela, esses dados ficam ilegíveis |
-| `SMTP_HOST`, `SMTP_PORT`, `MAILPIT_*` | E-mail (Mailpit em desenvolvimento) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `MAILPIT_*` | E-mail (Mailpit em desenvolvimento) |
+| `APP_URL` | Endereço do app usado nos links dos e-mails (em produção vem do `PUBLIC_URL`) |
 | `EXPO_PUBLIC_API_URL` | Endereço da API visto pelo app (vai para o build; nunca coloque segredos em `EXPO_PUBLIC_*`) |
 | `PUBLIC_URL`, `SITE_ADDRESS`, `WEB_BIND`, `WEB_PORT`, `WEB_HTTPS_PORT` | Produção (`run start` / VPS) |
 | `GOOGLE_CLIENT_IDS`, `EXPO_PUBLIC_GOOGLE_*_CLIENT_ID` | Entrar com Google (opcional; veja abaixo) |
