@@ -226,6 +226,11 @@ interface Options {
   platform: string;
   store: TokenStore;
   fetchImpl?: typeof fetch;
+  /**
+   * Tempo máximo de cada chamada. Sem ele, um endereço que não responde (servidor fora, IP
+   * errado) deixa a tela carregando por minutos; com ele, vira erro de conexão (e o offline).
+   */
+  timeoutMs?: number;
   /** Offline (H18): sem estes, tudo fica só na memória. */
   cache?: ResponseCache;
   outbox?: Outbox;
@@ -249,6 +254,7 @@ export function createApiClient({
   platform,
   store,
   fetchImpl = fetch,
+  timeoutMs = 15_000,
   cache = createResponseCache(createMemoryStore()),
   outbox = createOutbox(createMemoryStore()),
   connectivity = createConnectivity(),
@@ -262,15 +268,20 @@ export function createApiClient({
     const headers: Record<string, string> = { 'x-client': web ? 'web' : 'native' };
     if (body !== undefined) headers['content-type'] = 'application/json';
     if (auth && accessToken) headers.authorization = `Bearer ${accessToken}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       return await fetchImpl(`${baseUrl}/api/v1${path}`, {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         credentials: web ? 'include' : 'omit',
+        signal: controller.signal,
       });
     } catch {
       throw ApiError.network();
+    } finally {
+      clearTimeout(timer);
     }
   }
 

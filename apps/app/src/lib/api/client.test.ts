@@ -187,6 +187,25 @@ describe('cliente da API (web)', () => {
 });
 
 describe('erros', () => {
+  it('servidor que não responde vira erro de conexão depois do tempo limite', async () => {
+    const hanging = jest.fn(
+      (_url: string, init: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new Error('abortado')));
+        }),
+    );
+    const client = createApiClient({
+      baseUrl: 'http://api.test',
+      platform: 'android',
+      store: createMemoryTokenStore(),
+      fetchImpl: hanging as unknown as typeof fetch,
+      timeoutMs: 20,
+    });
+    const error = await client.login('a@b.co', 'senha-forte').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).isNetwork).toBe(true);
+  });
+
   it('traduz problem+json com erros por campo', async () => {
     const { impl } = fakeFetch(() => ({
       status: 400,
