@@ -3,6 +3,8 @@ import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import type { Session } from '../../src/features/session/session';
 import { ApiError } from '../../src/lib/api';
+import { Platform } from 'react-native';
+import { scanNutritionLabel } from '../../src/features/foods/scanLabel';
 import { createFakeClient, fakeFood, fakeMyFood, foodPage } from '../fake-client';
 import { appRoutes } from './app-routes';
 
@@ -310,5 +312,99 @@ describe('Meu alimento (H08)', () => {
     await setup(`/foods/custom/${fakeFood().id}`);
     expect(await screen.findByText('Não achamos esse alimento')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Salvar alimento' })).toBeNull();
+  });
+});
+
+// A câmera e o leitor de texto são do aparelho: aqui a leitura é simulada.
+jest.mock('../../src/features/foods/scanLabel', () => ({ scanNutritionLabel: jest.fn() }));
+
+describe('Foto da tabela nutricional (H21)', () => {
+  const scan = jest.mocked(scanNutritionLabel);
+
+  async function openNew(client = createFakeClient()) {
+    const user = userEvent.setup();
+    await renderRouter(appRoutes({ session, client }), { initialUrl: '/foods/custom/new' });
+    await screen.findByRole('header', { name: 'Novo alimento' });
+    return { user, client };
+  }
+
+  it('pré-preenche os campos para revisar e salva o que a pessoa conferiu', async () => {
+    scan.mockResolvedValue({
+      status: 'read',
+      reading: {
+        unit: 'ml',
+        servingSize: 200,
+        kcal100: 60,
+        protein100: 3.2,
+        carbs100: 4.8,
+        fat100: 3,
+      },
+    });
+    const client = createFakeClient({ getFood: jest.fn().mockResolvedValue(fakeMyFood()) });
+    const { user } = await openNew(client);
+
+    await user.press(screen.getByRole('button', { name: 'Ler tabela nutricional' }));
+    expect(
+      await screen.findByText('Tabela lida. Confira os valores antes de salvar.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText('Calorias (kcal por 100)')).toHaveDisplayValue('60');
+    expect(screen.getByLabelText('Proteína (g por 100)')).toHaveDisplayValue('3,2');
+    expect(screen.getByLabelText('Porção de referência (ml)')).toHaveDisplayValue('200');
+
+    await user.type(screen.getByLabelText('Nome'), 'Leite da fazenda');
+    await user.press(screen.getByRole('button', { name: 'Salvar alimento' }));
+    expect(client.createFood).toHaveBeenCalledWith({
+      name: 'Leite da fazenda',
+      unit: 'ml',
+      servingSize: 200,
+      kcal100: 60,
+      protein100: 3.2,
+      carbs100: 4.8,
+      fat100: 3,
+      fiber100: null,
+    });
+  });
+
+  it('se a leitura falha, oferece preencher à mão', async () => {
+    scan.mockResolvedValue({ status: 'failed' });
+    const { user } = await openNew();
+    await user.press(screen.getByRole('button', { name: 'Ler tabela nutricional' }));
+    expect(await screen.findByText('Não consegui ler a tabela, preenche à mão?')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Calorias (kcal por 100)')).toHaveDisplayValue('');
+  });
+
+  it('sem permissão da câmera, explica e segue com o formulário', async () => {
+    scan.mockResolvedValue({ status: 'denied' });
+    const { user } = await openNew();
+    await user.press(screen.getByRole('button', { name: 'Ler tabela nutricional' }));
+    expect(
+      await screen.findByText(
+        'Sem acesso à câmera. Libere nas configurações do celular ou preencha à mão.',
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it('desistir da foto não mostra aviso', async () => {
+    scan.mockResolvedValue({ status: 'cancelled' });
+    const { user } = await openNew();
+    await user.press(screen.getByRole('button', { name: 'Ler tabela nutricional' }));
+    await waitFor(() => expect(scan).toHaveBeenCalled());
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('não aparece na web nem ao editar um alimento', async () => {
+    const original = Platform.OS;
+    Platform.OS = 'web';
+    try {
+      await openNew();
+      expect(screen.queryByRole('button', { name: 'Ler tabela nutricional' })).toBeNull();
+    } finally {
+      Platform.OS = original;
+    }
+
+    const client = createFakeClient({ getFood: jest.fn().mockResolvedValue(fakeMyFood()) });
+    await renderRouter(appRoutes({ session, client }), { initialUrl: '/foods/custom/f-mine' });
+    await screen.findByRole('header', { name: 'Editar alimento' });
+    expect(screen.queryByRole('button', { name: 'Ler tabela nutricional' })).toBeNull();
   });
 });

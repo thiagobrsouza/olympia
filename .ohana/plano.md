@@ -427,7 +427,7 @@ Criptografia AES-256-GCM e geração de tokens usam o módulo `node:crypto` (sem
 | @expo-google-fonts/inter, /poppins + expo-font | 0.4.x | Fontes empacotadas (offline) |
 | react-hook-form + @hookform/resolvers | atuais | Formulários validados com os schemas Zod compartilhados |
 
-Desejáveis (só depois das essenciais): `@react-native-ml-kit/text-recognition` (H21).
+Desejáveis (só depois das essenciais): `expo-text-extractor` 2.0.0, `expo-image-picker` e `expo-file-system` (H21, ADR-027 revisado).
 
 ### Qualidade e testes
 

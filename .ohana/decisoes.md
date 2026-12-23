@@ -274,6 +274,7 @@
 - **Decisão:** Desejável (H21). Reconhecimento de texto **no próprio aparelho** (ML Kit, gratuito, exige build de desenvolvimento do Expo, não funciona no Expo Go), preenchendo o formulário de alimento próprio. A foto não é enviada nem guardada. Na web, preenchimento manual.
 - **Alternativas consideradas:** OCR no servidor (upload de imagem, contraria a spec); serviço de OCR em nuvem (custo).
 - **Consequências:** Só depois de todas as essenciais.
+- **Revisão (2026-12-23, T053):** O responsável pediu a funcionalidade e disse que na web ela não faz sentido: o botão "Ler tabela nutricional" só aparece no app, ao cadastrar um alimento. Biblioteca: **`expo-text-extractor`** (MIT, gratuita) no lugar de `@react-native-ml-kit/text-recognition`: usa o mesmo ML Kit no Android (e o Vision da Apple no iOS), mas é um módulo Expo, feito para a nova arquitetura do React Native exigida pelo SDK 58; a outra não tinha atualização desde 2025-09. Foto com `expo-image-picker` (só câmera; sem galeria nem microfone) e apagada com `expo-file-system` logo depois da leitura. O módulo nativo é carregado com `requireOptionalNativeModule`: no Expo Go ele não existe e a tela mostra "Não consegui ler a tabela, preenche à mão?". Para testar de verdade é preciso o APK (`run build:android`). A leitura entende o modelo atual de tabela (RDC 429/2020, coluna de 100 g) e o antigo (só porção, convertido para 100).
 
 ### ADR-028: Distribuição: web no VPS + APK Android
 - **Data:** 2026-12-22

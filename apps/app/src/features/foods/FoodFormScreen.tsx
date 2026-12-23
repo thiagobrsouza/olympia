@@ -7,9 +7,9 @@ import {
   type FoodUnit,
 } from '@olympia/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Trash2 } from 'lucide-react-native';
+import { Camera, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { Platform, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { messages } from '../../i18n/pt-BR';
 import { ApiError, type ApiClient, type Food } from '../../lib/api';
@@ -31,6 +31,8 @@ import { errorMessage, zodFieldErrors, type FieldErrors } from '../auth/form';
 import { formatNumber, parseDecimal, toFieldText } from '../profile/format';
 import { useSession } from '../session/session';
 import { FOODS_HREF, useBackToFoods } from './FoodDetailScreen';
+import type { LabelReading } from './nutritionLabel';
+import { scanNutritionLabel } from './scanLabel';
 
 const t = messages.foods;
 export const NEW_FOOD_ID = 'new';
@@ -67,6 +69,19 @@ const valuesOf = (food: Food): Values => ({
   fat100: toFieldText(food.fat100),
   fiber100: toFieldText(food.fiber100 ?? undefined),
 });
+
+/** Põe no formulário o que a foto da tabela leu (H21); o resto fica como estava. */
+export function applyReading(values: Values, reading: LabelReading): Values {
+  const next = { ...values, ...(reading.unit && { unit: reading.unit }) };
+  for (const field of NUMBER_FIELDS) {
+    const value = reading[field];
+    if (value !== undefined) next[field] = toFieldText(value);
+  }
+  return next;
+}
+
+/** Foto da tabela só no app: na web não faz sentido (H21). */
+const canScan = () => Platform.OS !== 'web';
 
 /** Valida o formulário com as mesmas regras da API. */
 export function validateFood(values: Values) {
@@ -161,6 +176,8 @@ function FoodForm({ food }: { food: Food | null }) {
   const [pending, setPending] = useState<FoodInput | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [scanNotice, setScanNotice] = useState<string | null>(null);
 
   const set = (field: keyof Values) => (value: string) =>
     setValues((current) => ({ ...current, [field]: value }));
@@ -214,6 +231,21 @@ function FoodForm({ food }: { food: Food | null }) {
     }
   }
 
+  async function scan() {
+    setScanning(true);
+    setScanNotice(null);
+    const result = await scanNutritionLabel();
+    setScanning(false);
+    if (result.status === 'cancelled') return;
+    if (result.status === 'read') {
+      setValues((current) => applyReading(current, result.reading));
+      setErrors({});
+      setScanNotice(t.scanRead);
+    } else {
+      setScanNotice(result.status === 'denied' ? t.scanDenied : t.scanFailed);
+    }
+  }
+
   const numberField = (field: NumberField, label: string) => (
     <TextField
       key={field}
@@ -228,6 +260,18 @@ function FoodForm({ food }: { food: Food | null }) {
 
   return (
     <>
+      {canScan() && !food && (
+        <Button
+          label={t.scanLabel}
+          icon={Camera}
+          variant="secondary"
+          onPress={scan}
+          loading={scanning}
+          accessibilityHint={t.scanHint}
+          fullWidth
+        />
+      )}
+      {scanNotice && <FormAlert tone="info" message={scanNotice} />}
       <Card>
         <TextField
           label={t.name}

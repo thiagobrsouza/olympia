@@ -73,6 +73,8 @@ Todo comando sai com código diferente de zero quando algo falha.
 
 ### APK Android
 
+A foto da tabela nutricional (cadastro de alimento) só funciona no APK: o Expo Go não tem o leitor de texto do aparelho e mostra "Não consegui ler a tabela, preenche à mão?".
+
 `run build:android` gera `dist/olympia-<versão>.apk` com `expo prebuild` e Gradle, na sua máquina e de graça (ADR-028). Antes, ele confere o JDK (17 ou mais novo, pelo `JAVA_HOME` ou pelo `PATH`) e o Android SDK (`ANDROID_HOME` ou a pasta padrão do Android Studio) e, se faltar algo, diz o que instalar.
 
 - O APK leva embutido o endereço da API: defina `PUBLIC_URL` no `.env` com o endereço público (ou o IP da sua rede, para testar com a API do computador).

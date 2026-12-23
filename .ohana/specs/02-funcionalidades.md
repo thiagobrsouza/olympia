@@ -210,4 +210,6 @@ Como pessoa interessada, quero criar uma conta com meu e-mail para guardar meus 
 
 #### H21: Foto da tabela nutricional
 - **Dado** que estou cadastrando um alimento meu no celular, **quando** tiro uma foto da tabela nutricional, **então** o texto é lido no próprio aparelho e os campos (porção, kcal, proteína, carboidrato, gordura, fibra) são pré-preenchidos para eu revisar antes de salvar. A foto não é enviada nem guardada.
-- **Dado** que a leitura falha ou estou na web, **quando** tento usar, **então** vejo "Não consegui ler a tabela, preenche à mão?" e sigo com o formulário.
+- **Dado** que a leitura falha (ou estou no Expo Go, sem o leitor), **quando** tento usar, **então** vejo "Não consegui ler a tabela, preenche à mão?" e sigo com o formulário.
+- **Dado** que estou na web, **quando** cadastro um alimento, **então** o botão de foto não aparece (na web não faz sentido; ADR-027).
+- **Resultado (2026-12-23):** ✅ nos testes: `app/src/features/foods/nutritionLabel.test.ts`, `scanLabel.test.ts`, `app/test/routes/foods.test.tsx`. `[!]` Falta testar num celular de verdade, com o APK.

@@ -14,6 +14,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ### Adicionado
 
+- Foto da tabela nutricional (H21): no app, ao cadastrar um alimento, "Ler tabela nutricional" lê o rótulo no próprio celular e pré-preenche porção, calorias e macros para revisar. A foto não é enviada nem guardada. Precisa do APK (não funciona no Expo Go).
 - `run build:android` confere JDK 17+ e Android SDK, explica o que falta instalar e gera o APK em `dist/`.
 - Produção: backup diário do banco com rotação de 7 dias, guia de instalação, atualização e restauração no README, e imagem da API menor (sem os pacotes do app).
 
