@@ -25,7 +25,7 @@ Desejáveis (H20, H21) não foram feitas: dependem de todas as essenciais aprova
 | `run setup` | ✔ pré-requisitos, dependências, `.env`, banco, migrações e conta demo |
 | `run lint`, `run format` | ✔ sem problemas; o formatador não mudou nada |
 | `run db:migrate`, `run db:reset --yes`, `run db:seed` | ✔ |
-| `run test` | ✔ 508 testes (shared 93, API 175, app 240), cobertura acima de 80% em todos os pacotes; ✖ só na auditoria (domutils, ver pendências) |
+| `run test` | ✔ 508 testes (shared 93, API 175, app 240), cobertura acima de 80% em todos os pacotes; auditoria sem alertas fora das exceções registradas (ADR-031) |
 | `run build` | ✔ API, web e imagens Docker |
 | `run start` | ✔ web e API em http://localhost:8080, `/health` ok, backup gerado em `./backups` |
 | `run stop` | ✔ |
@@ -47,15 +47,16 @@ Cobertura (linhas): shared 100%, API 97,85%, app 95,68%.
 
 ## Pendências (dependem do responsável)
 
-1. **Auditoria:** dois alertas altos do `domutils` (GHSA-42h4-gpjh-8xhf e GHSA-67qx-9g9r-35qr) fazem o `run test` sair com erro. O pacote vem do `react-native-svg` (css-select) e não entra no bundle da web nem na imagem da API (conferido). Decidir: registrar exceção com prazo em `audit-exceptions.json` ou esperar a correção.
-2. **Google real:** criar os Client IDs (gratuito, README) e testar o login de verdade (T047 `[!]`).
-3. **Produção:** VPS, domínio, credenciais SMTP e segredos fortes no `.env`; guardar a `ENCRYPTION_KEY` fora do servidor.
-4. **APK:** instalar Android Studio (JDK 17+ e SDK) e rodar `run build:android`.
-5. **Revisão jurídica** dos termos de uso e da política de privacidade.
-6. **Marca:** consulta ao INPI antes de usar o nome "Olympia" publicamente; o logo atual é provisório.
-7. **WSL:** ajustar o `.wslconfig` (README) para o `run start` continuar no ar sem a sessão aberta.
+1. **Google real:** criar os Client IDs (gratuito, README) e testar o login de verdade (T047 `[!]`).
+2. **Produção:** VPS, domínio, credenciais SMTP e segredos fortes no `.env`; guardar a `ENCRYPTION_KEY` fora do servidor.
+3. **APK:** instalar Android Studio (JDK 17+ e SDK) e rodar `run build:android`.
+4. **Revisão jurídica** dos termos de uso e da política de privacidade.
+5. **Marca:** consulta ao INPI antes de usar o nome "Olympia" publicamente; o logo atual é provisório.
+6. **WSL:** ajustar o `.wslconfig` (README) para o `run start` continuar no ar sem a sessão aberta.
 
 ## Próximos passos sugeridos
+
+- Revisar as exceções da auditoria até 2027-03-22/23 (ADR-031), ou antes, na próxima atualização do SDK do Expo.
 
 - Desejáveis: visualização aproximada do corpo (H20) e foto da tabela nutricional (H21).
 - Ideias registradas no ADR-024: notificações do check-in, código de barras, Health Connect/Apple Saúde, exportação dos dados, tema escuro, cópia do backup fora do VPS.

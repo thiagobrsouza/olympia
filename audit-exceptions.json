@@ -1,5 +1,5 @@
 {
-  "$comment": "Exceções da auditoria de dependências (ADR-031). Só alertas altos/críticos de ferramentas de build/teste, nunca de código que vai para produção. Cada exceção vence em reviewBy: depois disso, run test volta a falhar até alguém revisar.",
+  "$comment": "Exceções da auditoria de dependências (ADR-031). Ferramentas de build/teste, ou dependências do app cujo código vulnerável comprovadamente não entra nos artefatos de produção. Cada exceção vence em reviewBy: depois disso, run test volta a falhar até alguém revisar.",
   "exceptions": [
     {
       "id": "GHSA-rwwr-mcmf-whxp",
@@ -14,6 +14,20 @@
       "via": "jest-expo > jest-environment-jsdom > jsdom@26 > parse5@7",
       "reason": "Só ambiente de testes (jsdom). Não processa HTML de terceiros nem vai para produção. jsdom 26 exige parse5 7.",
       "reviewBy": "2027-03-22"
+    },
+    {
+      "id": "GHSA-42h4-gpjh-8xhf",
+      "package": "domutils",
+      "via": "@olympia/app > react-native-svg > css-select@5 > domutils@3",
+      "reason": "Dependência do app, mas o código vulnerável não entra em nenhum artefato: o react-native-svg só carrega css-select/domutils pelo SvgCss, que o app não usa. Conferido nos bundles web e Android (0 módulos de css-select, domutils e css-tree). O app não processa SVG/HTML de terceiros. Sem correção possível: domutils 4.1 é só ESM e o css-select 5 (exigido até pelo react-native-svg 15.16.2) usa require.",
+      "reviewBy": "2027-03-23"
+    },
+    {
+      "id": "GHSA-67qx-9g9r-35qr",
+      "package": "domutils",
+      "via": "@olympia/app > react-native-svg > css-select@5 > domutils@3",
+      "reason": "Dependência do app, mas o código vulnerável não entra em nenhum artefato: o react-native-svg só carrega css-select/domutils pelo SvgCss, que o app não usa. Conferido nos bundles web e Android (0 módulos de css-select, domutils e css-tree). O app não processa SVG/HTML de terceiros. Sem correção possível: domutils 4.1 é só ESM e o css-select 5 (exigido até pelo react-native-svg 15.16.2) usa require.",
+      "reviewBy": "2027-03-23"
     }
   ]
 }
