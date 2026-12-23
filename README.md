@@ -77,7 +77,8 @@ A foto da tabela nutricional (cadastro de alimento) só funciona no APK: o Expo 
 
 `run build:android` gera `dist/olympia-<versão>.apk` com `expo prebuild` e Gradle, na sua máquina e de graça (ADR-028). Antes, ele confere o JDK (17 ou mais novo, pelo `JAVA_HOME` ou pelo `PATH`) e o Android SDK (`ANDROID_HOME` ou a pasta padrão do Android Studio) e, se faltar algo, diz o que instalar.
 
-- O APK leva embutido o endereço da API: defina `PUBLIC_URL` no `.env` com o endereço público (ou o IP da sua rede, para testar com a API do computador).
+- O APK leva embutido o endereço da API: o primeiro entre `PUBLIC_URL` e `EXPO_PUBLIC_API_URL` que não seja `localhost`. Para testar com a API do computador, deixe `EXPO_PUBLIC_API_URL` com o IP da rede (ex.: `http://192.168.0.10:3000`) e mantenha o `run dev` rodando.
+- Com endereço `http://` (teste na rede), só esse APK libera tráfego sem criptografia, que o Android bloqueia por padrão. Para distribuir, use `PUBLIC_URL` com `https://`.
 - Para entrar com Google no APK, defina também `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`.
 - O APK sai assinado com a chave de depuração do Android: serve para instalar manualmente. Publicar na Play Store exige uma chave própria e a conta de desenvolvedor (custo, ADR-028).
 - Para instalar: copie o arquivo para o celular e abra (permita "instalar apps desconhecidos").

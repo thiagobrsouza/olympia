@@ -32,7 +32,8 @@
           "photosPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "./plugins/with-test-cleartext"
     ]
   }
 }

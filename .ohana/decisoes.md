@@ -283,6 +283,7 @@
 - **Decisão:** Nesta versão: **web** servida pelo VPS e **APK Android** gerado localmente (`expo prebuild` + Gradle, gratuito) para instalação manual. iOS só em desenvolvimento (Expo Go). Lojas quando o responsável autorizar o custo.
 - **Alternativas consideradas:** EAS Build na nuvem (cota gratuita limitada, conta externa); publicar nas lojas já (custo).
 - **Consequências:** Gerar o APK exige Android SDK/JDK na máquina de build (gratuitos); vira comando `run build:android`.
+- **Complemento (2026-12-23):** O endereço da API do APK é o primeiro entre `PUBLIC_URL` e `EXPO_PUBLIC_API_URL` que não seja localhost. Quando é `http://` (teste com a API do computador na rede), o plugin `apps/app/plugins/with-test-cleartext.js` libera tráfego sem criptografia só nesse APK (o Android bloqueia em release); com `https://` (produção) o manifesto não muda.
 
 ### ADR-029: Docker via WSL, banco de teste no compose e API no host durante o desenvolvimento
 - **Data:** 2026-12-22

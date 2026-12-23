@@ -439,21 +439,42 @@ function buildAndroid() {
   }
   ok(`JDK ${java} e Android SDK em ${sdk}`);
 
-  // O APK leva o endereço da API embutido: precisa ser o público, não localhost.
+  // O APK leva o endereço da API embutido: o primeiro que não seja localhost (no celular,
+  // localhost é o próprio celular). PUBLIC_URL é o de produção; EXPO_PUBLIC_API_URL, o IP da rede.
   const envPath = join(ROOT, '.env');
   if (existsSync(envPath)) process.loadEnvFile(envPath);
+  const isLocal = (url) => /\/\/(localhost|127\.0\.0\.1)\b/.test(url);
+  const candidates = [process.env.PUBLIC_URL, process.env.EXPO_PUBLIC_API_URL].filter(Boolean);
   const apiUrl =
-    process.env.PUBLIC_URL || process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
-  if (/localhost|127\.0\.0\.1/.test(apiUrl)) {
+    candidates.find((url) => !isLocal(url)) ?? candidates[0] ?? 'http://localhost:3000';
+  if (isLocal(apiUrl)) {
     warn(
-      `O APK vai procurar a API em ${apiUrl}, que no celular não é o seu computador. Defina PUBLIC_URL no .env com o endereço público (ou o IP da sua rede para testar).`,
+      `O APK vai procurar a API em ${apiUrl}, que no celular não é o seu computador. Defina PUBLIC_URL no .env com o endereço público (ou EXPO_PUBLIC_API_URL com o IP da sua rede para testar).`,
     );
   }
+  // O Android bloqueia http:// em APK de release. Para testar com a API do computador na rede,
+  // só este APK libera http (plugin with-test-cleartext). Com https (produção), nada muda.
+  const allowHttp = apiUrl.startsWith('http://');
+  if (allowHttp) {
+    warn(
+      `API em ${apiUrl} (http, sem criptografia): este APK é só para teste na sua rede. Para distribuir, use PUBLIC_URL com https.`,
+    );
+  }
+  ok(`API do APK: ${apiUrl}`);
 
   const appDir = join(ROOT, 'apps', 'app');
-  const env = { ANDROID_HOME: sdk, EXPO_PUBLIC_API_URL: apiUrl, NODE_ENV: 'production' };
+  const env = {
+    ANDROID_HOME: sdk,
+    EXPO_PUBLIC_API_URL: apiUrl,
+    OLYMPIA_ALLOW_HTTP: allowHttp ? '1' : '',
+    NODE_ENV: 'production',
+  };
   step('Gerando o projeto Android (expo prebuild)');
-  exec('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install'], { cwd: appDir, env });
+  // --clean: a pasta android/ é gerada (fora do git) e precisa refletir o endereço e o http.
+  exec('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install', '--clean'], {
+    cwd: appDir,
+    env,
+  });
   step('Compilando o APK (Gradle; a primeira vez demora)');
   const androidDir = join(appDir, 'android');
   exec(IS_WINDOWS ? 'gradlew.bat' : './gradlew', ['assembleRelease'], {
