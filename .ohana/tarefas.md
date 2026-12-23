@@ -88,7 +88,7 @@
 - [x] **T047** App: botão "Entrar com Google" (expo-auth-session) e aceites no primeiro acesso. · H04 · Dep: T046, T021 · **Pronto quando:** testes de tela; teste real `[!]` até o responsável fornecer o Client ID. ✔ Botão no Entrar, tela de aceites `/consent` (guarda de rota), confirmar exclusão com Google na Privacidade; passo a passo do Client ID no README. `[!]` Teste real com o Google aguarda o Client ID.
 - [x] **T048** Seed de demonstração (conta demo, 30+ dias de registros, 2 check-ins) só em dev. · H19 · Dep: T041, T039 · **Pronto quando:** critérios da H19 testados (produção não cria demo). ✔ `run db:seed` recria a conta demo pelos serviços da API (35 dias, 2 check-ins, alimentos, refeição padrão, exercícios, treinos e água); recusa em produção.
 
-## Fase 10: Entrega
+## Fase 10: Entrega ✔ concluída e aprovada em 2026-12-23
 
 - [x] **T049** Produção: backup diário com rotação de 7 dias, variáveis de produção documentadas, HTTPS via Caddy; enxugar a imagem da API (o `npm ci --workspace` traz ~30 MB de pacotes do app). · ADR-021/023 · Dep: T008 · **Pronto quando:** `run start` local com backup gerando arquivo. ✔ Contêiner `backup` (pg_dump ao subir e às 3h, 7 mais recentes em `./backups`), restauração testada, guia de produção no README, variáveis do Google na produção; imagem da API de 384 para 332 MB (node_modules de 107 para 66 MB).
 - [x] **T050** `run build:android` (APK local) com verificação de Android SDK/JDK. · ADR-028 · Dep: T045 · **Pronto quando:** APK gerado ou mensagem clara do que falta instalar. ✔ Confere a versão do JDK (17+) e acha o SDK; diz o que falta e onde baixar; gera e copia o APK para `dist/`. Nesta máquina (Java 8, sem SDK) sai a mensagem; o APK em si não foi gerado aqui.
