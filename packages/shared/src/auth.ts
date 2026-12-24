@@ -22,12 +22,14 @@ export const newPasswordSchema = z
   .min(PASSWORD_MIN_LENGTH, `A senha precisa ter pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`)
   .max(PASSWORD_MAX_LENGTH, `A senha pode ter no máximo ${PASSWORD_MAX_LENGTH} caracteres.`);
 
+export const nameSchema = z
+  .string({ error: 'Diga como quer ser chamado.' })
+  .trim()
+  .min(1, 'Diga como quer ser chamado.')
+  .max(80, 'Use no máximo 80 caracteres.');
+
 export const registerSchema = z.object({
-  name: z
-    .string({ error: 'Diga como quer ser chamado.' })
-    .trim()
-    .min(1, 'Diga como quer ser chamado.')
-    .max(80, 'Use no máximo 80 caracteres.'),
+  name: nameSchema,
   email: emailSchema,
   password: newPasswordSchema,
   isAdult: z.literal(true, { error: 'O Olympia é só para maiores de 18 anos.' }),
@@ -56,7 +58,32 @@ export const resetPasswordSchema = z.object({
   password: newPasswordSchema,
 });
 
+/** Dados de acesso (H22, ADR-037). */
+export const updateNameSchema = z.object({ name: nameSchema });
+
+const currentPasswordSchema = z
+  .string({ error: 'Informe sua senha atual.' })
+  .min(1, 'Informe sua senha atual.')
+  .max(PASSWORD_MAX_LENGTH);
+
+/** Sem senha atual só a conta que entra apenas com o Google (cria a primeira senha). */
+export const changePasswordSchema = z.object({
+  currentPassword: currentPasswordSchema.optional(),
+  newPassword: newPasswordSchema,
+  /** Sessão deste aparelho, que continua aberta (no nativo; na web vem do cookie). */
+  refreshToken: z.string().max(200).optional(),
+});
+
+export const changeEmailSchema = z.object({
+  newEmail: emailSchema,
+  password: currentPasswordSchema,
+});
+
+export const confirmEmailChangeSchema = z.object({ token: linkTokenSchema });
+
 export type RegisterInput = z.input<typeof registerSchema>;
+export type ChangePasswordInput = z.input<typeof changePasswordSchema>;
+export type ChangeEmailInput = z.input<typeof changeEmailSchema>;
 export type LoginInput = z.input<typeof loginSchema>;
 
 /** Confirmar a exclusão da conta com a senha (H17). */

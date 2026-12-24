@@ -50,6 +50,13 @@
       "when": 1797962615666,
       "tag": "0006_training",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798146740188,
+      "tag": "0007_account_changes",
+      "breakpoints": true
     }
   ]
 }

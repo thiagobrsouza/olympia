@@ -315,6 +315,10 @@ Base `/api/v1`. JSON em UTF-8. Datas de dia em `YYYY-MM-DD` (o app converte para
 | Método | Caminho | Entrada | Saída | Erros |
 |---|---|---|---|---|
 | GET | `/me` 🔒 | — | `{id, name, email, emailVerified, hasPassword, onboardingStep, consents[]}` | 401 |
+| PATCH | `/me` 🔒 | `{name}` | `200` (a conta) | 400 |
+| POST | `/auth/change-password` 🔒 | `{currentPassword?, newPassword, refreshToken?}` (sem a atual só a conta só com Google) | `204` (encerra as outras sessões, avisa por e-mail) | 400, 403 `wrong_password`; limite de 5 a cada 15 min |
+| POST | `/me/email` 🔒 | `{newEmail, password}` | `202` (link no e-mail novo, aviso no antigo; igual se o e-mail já tiver conta) | 400 (mesmo e-mail), 403 `wrong_password`, 409 `google_account` |
+| POST | `/auth/confirm-email-change` | `{token}` | `204` | 400 `link_expired` |
 | POST | `/me/consents` 🔒 | `{kind, version}` (só a versão vigente) | `201` | 400 |
 | DELETE | `/me` 🔒 | `{password}` ou `{googleIdToken}` (novo login na mesma conta Google) | `204` (apaga tudo, envia e-mail, limpa o cookie) | 400, 403 `wrong_password` (não 401, para o app não tentar renovar a sessão), 403 `google_failed`/`google_mismatch`, 409 `google_reauth_required`; limite de 5 tentativas a cada 15 min |
 

@@ -8,6 +8,8 @@ import FoodsStackLayout from '../../app/foods/_layout';
 import MealTemplateRoute from '../../app/foods/meals/[id]';
 import LogLayout from '../../app/log/_layout';
 import FoodLogRoute from '../../app/log/food';
+import ConfirmEmailRoute from '../../app/confirm-email';
+import AccessRoute from '../../app/profile/access';
 import MealLogRoute from '../../app/log/meal';
 import WaterLogRoute from '../../app/log/water';
 import WorkoutLogRoute from '../../app/log/workout';
@@ -69,6 +71,7 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     'profile/check-in': CheckInRoute,
     'profile/history': HistoryRoute,
     'profile/privacy': ProfilePrivacyRoute,
+    'profile/access': AccessRoute,
     'exercises/_layout': ExercisesStackLayout,
     'exercises/[id]': ExerciseRoute,
     'foods/_layout': FoodsStackLayout,
@@ -81,6 +84,7 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     'log/water': WaterLogRoute,
     'log/workout': WorkoutLogRoute,
     'verify-email': VerifyEmailRoute,
+    'confirm-email': ConfirmEmailRoute,
     'legal/terms': TermsRoute,
     'legal/privacy': PrivacyRoute,
   };

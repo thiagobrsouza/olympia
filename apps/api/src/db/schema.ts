@@ -77,10 +77,10 @@ export const refreshTokens = pgTable(
   ],
 );
 
-export const EMAIL_TOKEN_KINDS = ['verify_email', 'reset_password'] as const;
+export const EMAIL_TOKEN_KINDS = ['verify_email', 'reset_password', 'change_email'] as const;
 export type EmailTokenKind = (typeof EMAIL_TOKEN_KINDS)[number];
 
-/** Links de uso único enviados por e-mail (confirmação e nova senha), guardados como hash. */
+/** Links de uso único enviados por e-mail (confirmação, nova senha, troca de e-mail), como hash. */
 export const emailTokens = pgTable(
   'email_tokens',
   {
@@ -88,13 +88,18 @@ export const emailTokens = pgTable(
     userId: userId(),
     kind: text('kind').$type<EmailTokenKind>().notNull(),
     tokenHash: text('token_hash').notNull().unique(),
+    /** Troca de e-mail (H22): o e-mail novo, que só vale depois de confirmado pelo link. */
+    newEmail: citext('new_email'),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     usedAt: timestamp('used_at', { withTimezone: true }),
     createdAt: createdAt(),
   },
   (table) => [
     index('email_tokens_user_id_idx').on(table.userId),
-    check('email_tokens_kind_check', sql`${table.kind} in ('verify_email', 'reset_password')`),
+    check(
+      'email_tokens_kind_check',
+      sql`${table.kind} in ('verify_email', 'reset_password', 'change_email')`,
+    ),
   ],
 );
 

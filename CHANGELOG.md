@@ -10,6 +10,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 - Textos quebrando linha no celular (abas, datas, kcal e gramas, peso no histórico): valores não quebram mais, a data fica curta ("21/12"), o botão "Registrar" vira só "+" em telas estreitas e a fonte ampliada do sistema tem teto de 1,4×.
 - Botão "Cadastrar alimento meu" agora se chama "Cadastrar personalizado".
 - Nova paleta: fundo #FAF6F5, principal #C93612 e verde #06B885 (botão secundário verde), painel alternando as cores (ADR-036).
+- Perfil > Dados de acesso: alterar nome, senha (com a atual) e e-mail (com confirmação no e-mail novo); conta só com Google pode criar senha (H22).
 - Refeições salvas (lanches combinados) direto do Início: aparecem em "Registrar alimento" e registram todos os itens de uma vez.
 - Tocar na data ("Hoje", "Ontem", "21/12") abre um calendário para escolher o dia.
 - Alimentos: título em cima e botões de cadastro embaixo, como em Exercícios.

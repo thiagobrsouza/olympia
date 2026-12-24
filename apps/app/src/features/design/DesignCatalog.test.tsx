@@ -38,7 +38,7 @@ describe('DesignCatalog', () => {
     for (const section of ['Cores', 'Tipografia', 'Espaçamento e cantos', 'Botões', 'Campos']) {
       expect(screen.getByRole('header', { name: section })).toBeOnTheScreen();
     }
-    expect(screen.getByText('#B8500C')).toBeOnTheScreen();
+    expect(screen.getByText('#A62C0F')).toBeOnTheScreen();
 
     await user.type(screen.getByLabelText('Nome'), 'Ana');
     await user.press(screen.getByRole('checkbox', { name: 'Aceito os Termos de Uso' }));

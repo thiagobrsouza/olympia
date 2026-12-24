@@ -193,6 +193,13 @@ export function createFakeClient(overrides: Partial<Record<keyof ApiClient, jest
     logout: jest.fn().mockResolvedValue(undefined),
     me: jest.fn().mockResolvedValue(fakeMe()),
     verifyEmail: jest.fn().mockResolvedValue(undefined),
+    updateName: jest.fn().mockImplementation(async (name: string) => fakeMe({ name })),
+    changePassword: jest.fn().mockResolvedValue(undefined),
+    requestEmailChange: jest.fn().mockResolvedValue({
+      message:
+        'Enviamos um link para o e-mail novo. O e-mail da conta só muda depois de você confirmar.',
+    }),
+    confirmEmailChange: jest.fn().mockResolvedValue(undefined),
     resendVerification: jest.fn().mockResolvedValue({ message: 'ok' }),
     forgotPassword: jest.fn().mockResolvedValue({
       message: 'Se existir uma conta com este e-mail, você vai receber um link.',

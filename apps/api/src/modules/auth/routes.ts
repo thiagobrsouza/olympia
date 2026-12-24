@@ -1,6 +1,10 @@
 // Rotas de conta e sessão: /api/v1/auth/* e /api/v1/me (H01–H03). Contratos em .ohana/plano.md §4.
 import {
+  changeEmailSchema,
+  changePasswordSchema,
+  confirmEmailChangeSchema,
   consentInputSchema,
+  updateNameSchema,
   deleteAccountRequestSchema,
   googleSignInSchema,
   emailOnlySchema,
@@ -26,6 +30,8 @@ const GENERIC_REGISTER_MESSAGE = 'Se este e-mail puder ser usado, você vai rece
 const GENERIC_FORGOT_MESSAGE =
   'Se existir uma conta com este e-mail, você vai receber um link para criar uma nova senha.';
 const EXPIRED_LINK = 'Esse link expirou ou já foi usado. Peça outro, por favor.';
+const EMAIL_CHANGE_SENT =
+  'Enviamos um link para o e-mail novo. O e-mail da conta só muda depois de você confirmar.';
 
 const messageResponse = z.object({ message: z.string() });
 const problemResponse = z.object({
@@ -360,6 +366,164 @@ export function authRoutes({ auth, accessTokens, corsOrigins, google }: Deps) {
             .send(problem(400, EXPIRED_LINK, { code: 'link_expired' }));
         }
         return reply.code(204).send(null);
+      },
+    );
+
+    // Dados de acesso (H22, ADR-037). Fica em /auth porque o cookie da web só vai para /auth.
+    app.post(
+      '/auth/change-password',
+      {
+        preHandler: authenticate,
+        config: authRateLimit(false),
+        schema: {
+          tags: ['conta'],
+          summary: 'Troca a senha (pede a atual) e encerra as outras sessões (H22).',
+          security: [{ bearerAuth: [] }],
+          body: changePasswordSchema,
+          response: {
+            204: z.null().describe('Sem conteúdo'),
+            400: problemResponse,
+            403: problemResponse,
+          },
+        },
+      },
+      async (request, reply) => {
+        const { currentPassword, newPassword, refreshToken } = request.body;
+        const result = await auth.changePassword(
+          request.userId,
+          { currentPassword, newPassword },
+          readRefreshToken(request, refreshToken),
+        );
+        if (result === 'wrong_password') {
+          return reply
+            .code(403)
+            .type('application/problem+json')
+            .send(
+              problem(403, 'Senha atual incorreta.', {
+                code: 'wrong_password',
+                errors: [{ field: 'currentPassword', message: 'Senha atual incorreta.' }],
+              }),
+            );
+        }
+        if (result === 'current_required') {
+          return reply
+            .code(400)
+            .type('application/problem+json')
+            .send(
+              problem(400, 'Informe sua senha atual.', {
+                code: 'validation_error',
+                errors: [{ field: 'currentPassword', message: 'Informe sua senha atual.' }],
+              }),
+            );
+        }
+        return reply.code(204).send(null);
+      },
+    );
+
+    app.post(
+      '/auth/confirm-email-change',
+      {
+        config: authRateLimit(false),
+        schema: {
+          tags: ['conta'],
+          summary: 'Conclui a troca de e-mail pelo link enviado ao e-mail novo (H22).',
+          body: confirmEmailChangeSchema,
+          response: { 204: z.null().describe('Sem conteúdo'), 400: problemResponse },
+        },
+      },
+      async (request, reply) => {
+        if (!(await auth.confirmEmailChange(request.body.token))) {
+          return reply
+            .code(400)
+            .type('application/problem+json')
+            .send(problem(400, EXPIRED_LINK, { code: 'link_expired' }));
+        }
+        return reply.code(204).send(null);
+      },
+    );
+
+    app.patch(
+      '/me',
+      {
+        preHandler: authenticate,
+        schema: {
+          tags: ['conta'],
+          summary: 'Altera o nome (H22).',
+          security: [{ bearerAuth: [] }],
+          body: updateNameSchema,
+          response: { 200: meResponse, 400: problemResponse, 401: problemResponse },
+        },
+      },
+      async (request, reply) => {
+        await auth.updateName(request.userId, request.body.name);
+        const me = await auth.getMe(request.userId);
+        if (!me) {
+          return reply
+            .code(401)
+            .type('application/problem+json')
+            .send(problem(401, 'Sua sessão expirou. Entra de novo, por favor.'));
+        }
+        return me;
+      },
+    );
+
+    app.post(
+      '/me/email',
+      {
+        preHandler: authenticate,
+        config: authRateLimit(false),
+        schema: {
+          tags: ['conta'],
+          summary: 'Pede a troca de e-mail: link no e-mail novo, aviso no antigo (H22).',
+          security: [{ bearerAuth: [] }],
+          body: changeEmailSchema,
+          response: {
+            202: messageResponse,
+            400: problemResponse,
+            403: problemResponse,
+            409: problemResponse,
+          },
+        },
+      },
+      async (request, reply) => {
+        const result = await auth.requestEmailChange(
+          request.userId,
+          request.body.newEmail,
+          request.body.password,
+        );
+        if (result === 'wrong_password') {
+          return reply
+            .code(403)
+            .type('application/problem+json')
+            .send(
+              problem(403, 'Senha atual incorreta.', {
+                code: 'wrong_password',
+                errors: [{ field: 'password', message: 'Senha atual incorreta.' }],
+              }),
+            );
+        }
+        if (result === 'google_account') {
+          return reply
+            .code(409)
+            .type('application/problem+json')
+            .send(
+              problem(409, 'Esta conta entra com o Google, então o e-mail é o da conta Google.', {
+                code: 'google_account',
+              }),
+            );
+        }
+        if (result === 'same_email') {
+          return reply
+            .code(400)
+            .type('application/problem+json')
+            .send(
+              problem(400, 'Esse já é o e-mail da sua conta.', {
+                code: 'validation_error',
+                errors: [{ field: 'newEmail', message: 'Esse já é o e-mail da sua conta.' }],
+              }),
+            );
+        }
+        return reply.code(202).send({ message: EMAIL_CHANGE_SENT });
       },
     );
 

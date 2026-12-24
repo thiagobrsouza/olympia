@@ -361,7 +361,7 @@
 - **Data:** 2026-12-24
 - **Status:** Aceita (responsável aprovou a recomendação)
 - **Contexto:** Não havia como alterar nome, e-mail ou senha estando logado.
-- **Decisão:** Tela "Dados de acesso" no Perfil (H22). Nome: muda direto. Senha: exige a senha atual, encerra as outras sessões e avisa por e-mail. E-mail: exige a senha atual e só muda depois de confirmar o link enviado ao e-mail novo (token de uso único, 24 h, guardado só como hash, como os demais tokens); o antigo recebe aviso; resposta igual se o e-mail já tiver conta. Conta só com Google: não troca o e-mail; pode criar uma senha (sem pedir a atual).
+- **Decisão:** Tela "Dados de acesso" no Perfil (H22). Nome: muda direto. Senha: exige a senha atual, encerra as outras sessões e avisa por e-mail. E-mail: exige a senha atual e só muda depois de confirmar o link enviado ao e-mail novo (token de uso único, 30 min, guardado só como hash, como os demais links); o antigo recebe aviso; resposta igual se o e-mail já tiver conta. Conta só com Google: não troca o e-mail; pode criar uma senha (sem pedir a atual).
 - **Alternativas consideradas:** trocar o e-mail na hora (permite sequestro de conta com a sessão aberta e erro de digitação); trocar o e-mail confirmando pelo antigo (quem perdeu o e-mail antigo ficaria preso).
 - **Consequências:** Novos e-mails transacionais (confirmar e-mail novo, aviso de troca de e-mail e de senha).
 

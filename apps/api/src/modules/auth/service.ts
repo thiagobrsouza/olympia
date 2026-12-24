@@ -1,7 +1,7 @@
 // Regras de conta e sessão (H01–H03, ADR-007). As rotas só traduzem HTTP para estas funções.
 import { randomUUID } from 'node:crypto';
 import { EMAIL_VERIFICATION_GRACE_DAYS, TERMS_VERSION, type ConsentKind } from '@olympia/shared';
-import { and, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, eq, gt, isNull, ne, sql } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
 import type { Database } from '../../db/client.ts';
 import {
@@ -16,6 +16,9 @@ import type { GoogleIdentity } from '../../lib/google/id-token.ts';
 import type { Mailer } from '../../lib/mail/mailer.ts';
 import {
   accountDeletedMessage,
+  confirmEmailChangeMessage,
+  emailChangeRequestedMessage,
+  passwordChangedMessage,
   resetPasswordMessage,
   verifyEmailMessage,
 } from '../../lib/mail/templates.ts';
@@ -47,6 +50,9 @@ export type DeleteAccountResult =
   'deleted' | 'wrong_password' | 'password_required' | 'google_mismatch';
 /** `needsConsent`: ainda não aceitou os termos vigentes (primeiro acesso pelo Google). */
 export type GoogleSignInResult = (Session & { needsConsent: boolean }) | 'conflict';
+
+export type ChangePasswordResult = 'changed' | 'wrong_password' | 'current_required';
+export type EmailChangeResult = 'sent' | 'wrong_password' | 'google_account' | 'same_email';
 
 /** Como a pessoa confirma a exclusão: senha, ou novo login no Google (conta sem senha). */
 export type DeleteConfirmation = { password: string } | { google: GoogleIdentity };
@@ -81,7 +87,7 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
   }
 
   /** Invalida os links anteriores do mesmo tipo e cria um novo (uso único, 30 min). */
-  async function issueEmailToken(userId: string, kind: EmailTokenKind) {
+  async function issueEmailToken(userId: string, kind: EmailTokenKind, newEmail?: string) {
     const token = generateToken();
     await db.transaction(async (tx) => {
       await tx
@@ -98,6 +104,7 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
         userId,
         kind,
         tokenHash: hashToken(token),
+        newEmail: newEmail ?? null,
         expiresAt: new Date(Date.now() + EMAIL_LINK_TTL_MS),
       });
     });
@@ -117,8 +124,8 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
           gt(emailTokens.expiresAt, new Date()),
         ),
       )
-      .returning({ userId: emailTokens.userId });
-    return row?.userId ?? null;
+      .returning({ userId: emailTokens.userId, newEmail: emailTokens.newEmail });
+    return row ?? null;
   }
 
   async function sendVerification(user: Pick<UserRow, 'id' | 'email' | 'name'>) {
@@ -197,7 +204,7 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
     },
 
     async verifyEmail(token: string): Promise<boolean> {
-      const userId = await consumeEmailToken('verify_email', token);
+      const userId = (await consumeEmailToken('verify_email', token))?.userId;
       if (!userId) return false;
       await db
         .update(users)
@@ -315,7 +322,7 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
 
     /** Troca a senha pelo link e encerra todas as sessões abertas (H03). */
     async resetPassword(token: string, password: string): Promise<boolean> {
-      const userId = await consumeEmailToken('reset_password', token);
+      const userId = (await consumeEmailToken('reset_password', token))?.userId;
       if (!userId) return false;
       const passwordHash = await hashPassword(password);
       await db.transaction(async (tx) => {
@@ -327,6 +334,17 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
           .update(refreshTokens)
           .set({ revokedAt: new Date() })
           .where(and(eq(refreshTokens.userId, userId), isNull(refreshTokens.revokedAt)));
+        // Quem troca a senha por suspeita derruba também um pedido de troca de e-mail pendente.
+        await tx
+          .update(emailTokens)
+          .set({ usedAt: new Date() })
+          .where(
+            and(
+              eq(emailTokens.userId, userId),
+              eq(emailTokens.kind, 'change_email'),
+              isNull(emailTokens.usedAt),
+            ),
+          );
       });
       return true;
     },
@@ -354,6 +372,116 @@ export function createAuthService({ database, mailer, accessTokens, appUrl, log 
       await db.delete(users).where(eq(users.id, userId));
       await sendSafely(() => mailer.send(accountDeletedMessage(user.email, user.name)), 'exclusão');
       return 'deleted';
+    },
+
+    /** Dados de acesso (H22): o nome muda direto. */
+    async updateName(userId: string, name: string) {
+      await db.update(users).set({ name, updatedAt: new Date() }).where(eq(users.id, userId));
+    },
+
+    /**
+     * Troca a senha (H22, ADR-037): pede a atual; a conta só com Google cria a primeira sem ela.
+     * Encerra as outras sessões (a deste aparelho, do `keepToken`, continua) e avisa por e-mail.
+     */
+    async changePassword(
+      userId: string,
+      input: { currentPassword?: string; newPassword: string },
+      keepToken: string | undefined,
+    ): Promise<ChangePasswordResult> {
+      const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+      if (!user) return 'wrong_password';
+      if (user.passwordHash) {
+        if (!input.currentPassword) return 'current_required';
+        if (!(await verifyPassword(user.passwordHash, input.currentPassword))) {
+          return 'wrong_password';
+        }
+      }
+      const passwordHash = await hashPassword(input.newPassword);
+      const [current] = keepToken
+        ? await db
+            .select({ familyId: refreshTokens.familyId })
+            .from(refreshTokens)
+            .where(
+              and(
+                eq(refreshTokens.tokenHash, hashToken(keepToken)),
+                eq(refreshTokens.userId, userId),
+              ),
+            )
+            .limit(1)
+        : [];
+      await db.transaction(async (tx) => {
+        await tx
+          .update(users)
+          .set({ passwordHash, updatedAt: new Date() })
+          .where(eq(users.id, userId));
+        await tx
+          .update(refreshTokens)
+          .set({ revokedAt: new Date() })
+          .where(
+            and(
+              eq(refreshTokens.userId, userId),
+              isNull(refreshTokens.revokedAt),
+              current ? ne(refreshTokens.familyId, current.familyId) : undefined,
+            ),
+          );
+        // Quem troca a senha por suspeita derruba também um pedido de troca de e-mail pendente.
+        await tx
+          .update(emailTokens)
+          .set({ usedAt: new Date() })
+          .where(
+            and(
+              eq(emailTokens.userId, userId),
+              eq(emailTokens.kind, 'change_email'),
+              isNull(emailTokens.usedAt),
+            ),
+          );
+      });
+      await sendSafely(() => mailer.send(passwordChangedMessage(user.email, user.name)), 'senha');
+      return 'changed';
+    },
+
+    /**
+     * Pede a troca de e-mail (H22, ADR-037): confere a senha e manda o link para o e-mail novo;
+     * o antigo recebe um aviso. Se o e-mail novo já tem conta, responde igual e não manda nada.
+     */
+    async requestEmailChange(
+      userId: string,
+      newEmail: string,
+      password: string,
+    ): Promise<EmailChangeResult> {
+      const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+      if (!user) return 'wrong_password';
+      if (!user.passwordHash) return 'google_account';
+      if (!(await verifyPassword(user.passwordHash, password))) return 'wrong_password';
+      if (newEmail === user.email.toLowerCase()) return 'same_email';
+      if (await findByEmail(newEmail)) return 'sent';
+      const token = await issueEmailToken(user.id, 'change_email', newEmail);
+      const url = `${appUrl}/confirm-email?token=${token}`;
+      await sendSafely(
+        () => mailer.send(confirmEmailChangeMessage(newEmail, user.name, url)),
+        'troca de e-mail',
+      );
+      await sendSafely(
+        () => mailer.send(emailChangeRequestedMessage(user.email, user.name, newEmail)),
+        'aviso de troca de e-mail',
+      );
+      return 'sent';
+    },
+
+    /** Conclui a troca pelo link. Falha se o link venceu ou se o e-mail foi usado nesse meio tempo. */
+    async confirmEmailChange(token: string): Promise<boolean> {
+      const row = await consumeEmailToken('change_email', token);
+      if (!row?.newEmail) return false;
+      try {
+        await db
+          .update(users)
+          .set({ email: row.newEmail, emailVerifiedAt: new Date(), updatedAt: new Date() })
+          .where(eq(users.id, row.userId));
+      } catch (err) {
+        if ((err as { cause?: { code?: string } }).cause?.code === '23505') return false;
+        throw err;
+      }
+      return true;
     },
 
     /** Novo aceite versionado (ADR-017). */

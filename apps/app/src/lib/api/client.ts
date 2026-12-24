@@ -450,6 +450,29 @@ export function createApiClient({
 
     me: () => request<Me>('/me'),
 
+    /** Dados de acesso (H22): nome. */
+    updateName: (name: string) => request<Me>('/me', { method: 'PATCH', body: { name } }),
+
+    /** Troca a senha; a sessão deste aparelho continua e as outras são encerradas. */
+    async changePassword(input: { currentPassword?: string; newPassword: string }) {
+      const refreshToken = web ? undefined : ((await store.get()) ?? undefined);
+      await request<void>('/auth/change-password', {
+        method: 'POST',
+        body: { ...input, ...(refreshToken ? { refreshToken } : {}) },
+      });
+    },
+
+    /** Pede a troca de e-mail: só muda depois do link enviado ao e-mail novo. */
+    requestEmailChange: (input: { newEmail: string; password: string }) =>
+      request<{ message: string }>('/me/email', { method: 'POST', body: input }),
+
+    confirmEmailChange: (token: string) =>
+      request<void>('/auth/confirm-email-change', {
+        method: 'POST',
+        body: { token },
+        auth: false,
+      }),
+
     /** Entra com o ID token do Google (H04). `needsConsent`: falta aceitar os termos. */
     async googleSignIn(idToken: string): Promise<{ needsConsent: boolean }> {
       const result = await request<SessionTokens & { needsConsent: boolean }>('/auth/google', {

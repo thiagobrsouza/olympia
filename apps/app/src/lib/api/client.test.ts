@@ -162,6 +162,47 @@ describe('cliente da API (nativo)', () => {
   });
 });
 
+describe('dados de acesso (H22)', () => {
+  it('trocar a senha manda a sessão deste aparelho para ela continuar aberta', async () => {
+    const store = createMemoryTokenStore();
+    await store.set('R9');
+    const { impl, calls } = fakeFetch(() => ({ status: 204 }));
+    const client = createApiClient({
+      baseUrl: 'http://api.test',
+      platform: 'android',
+      store,
+      fetchImpl: impl,
+    });
+    await client.changePassword({ currentPassword: 'velha-123', newPassword: 'nova-senha-1' });
+    expect(calls[0]!.url).toBe('http://api.test/api/v1/auth/change-password');
+    expect(bodyOf(calls[0]!.init)).toEqual({
+      currentPassword: 'velha-123',
+      newPassword: 'nova-senha-1',
+      refreshToken: 'R9',
+    });
+  });
+
+  it('nome por PATCH /me e troca de e-mail por POST /me/email', async () => {
+    const responses = [
+      { status: 200, body: { ...me, name: 'Bia' } },
+      { status: 202, body: { message: 'Enviamos um link.' } },
+    ];
+    const { impl, calls } = fakeFetch(() => responses.shift()!);
+    const client = createApiClient({
+      baseUrl: 'http://api.test',
+      platform: 'web',
+      store: createMemoryTokenStore(),
+      fetchImpl: impl,
+    });
+    expect((await client.updateName('Bia')).name).toBe('Bia');
+    expect(calls[0]!.init.method).toBe('PATCH');
+    expect(await client.requestEmailChange({ newEmail: 'b@c.co', password: 'x' })).toEqual({
+      message: 'Enviamos um link.',
+    });
+    expect(calls[1]!.url).toBe('http://api.test/api/v1/me/email');
+  });
+});
+
 describe('cliente da API (web)', () => {
   it('usa cookie (credentials include) e não guarda refresh token no JS', async () => {
     const store = createMemoryTokenStore();

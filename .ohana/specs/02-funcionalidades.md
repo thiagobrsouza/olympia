@@ -221,6 +221,6 @@ Como pessoa interessada, quero criar uma conta com meu e-mail para guardar meus 
 - **Dado** que estou no Perfil > Dados de acesso, **quando** altero meu nome e salvo, **então** o novo nome aparece no app.
 - **Dado** que informo a senha atual e uma nova senha com 8+ caracteres, **quando** salvo, **então** a senha muda, as outras sessões abertas são encerradas (esta continua) e recebo um e-mail avisando da troca.
 - **Dado** que informo a senha atual errada, **quando** salvo, **então** vejo "Senha atual incorreta" e nada muda.
-- **Dado** que informo um e-mail novo e a senha atual, **quando** salvo, **então** recebo um link de confirmação no e-mail novo (válido por 24 h, uso único); o e-mail só muda depois de abrir o link, e o e-mail antigo recebe um aviso. Se o e-mail novo já tiver conta, vejo a mesma mensagem (sem revelar contas).
+- **Dado** que informo um e-mail novo e a senha atual, **quando** salvo, **então** recebo um link de confirmação no e-mail novo (válido por 30 min e uso único, como os outros links); o e-mail só muda depois de abrir o link, e o e-mail antigo recebe um aviso. Se o e-mail novo já tiver conta, vejo a mesma mensagem (sem revelar contas).
 - **Dado** uma conta criada só com o Google, **quando** abro Dados de acesso, **então** não posso trocar o e-mail (é o do Google), mas posso criar uma senha para entrar também com e-mail e senha.
-- **Resultado:** pendente (T058).
+- **Resultado (2026-12-24):** ✅ Testes: `api/modules/auth/account-access.test.ts`, `app/test/routes/access.test.tsx`, `app/src/lib/api/client.test.ts`. Conferido no navegador (salvar nome).

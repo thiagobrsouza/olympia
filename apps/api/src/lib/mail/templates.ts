@@ -31,13 +31,13 @@ function render({ to, subject, greeting, paragraphs, action, footer }: Layout): 
 
   const html = `<!doctype html>
 <html lang="pt-BR">
-  <body style="margin:0;padding:24px;background:#FFFBF5;font-family:Arial,sans-serif;color:#1F2A24">
+  <body style="margin:0;padding:24px;background:#FAF6F5;font-family:Arial,sans-serif;color:#1F2A24">
     <div style="max-width:520px;margin:0 auto;background:#FFFFFF;border-radius:12px;padding:24px">
       <h1 style="font-size:22px;margin:0 0 16px">${escapeHtml(greeting)}</h1>
       ${paragraphs.map((p) => `<p style="font-size:16px;line-height:24px">${escapeHtml(p)}</p>`).join('\n      ')}
       ${
         action
-          ? `<p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="background:#B8500C;color:#FFFFFF;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:bold">${escapeHtml(action.label)}</a></p>
+          ? `<p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="background:#C93612;color:#FFFFFF;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:bold">${escapeHtml(action.label)}</a></p>
       <p style="font-size:13px;color:#5E6B64">Se o botão não abrir, copie este endereço: ${escapeHtml(action.url)}</p>`
           : ''
       }
@@ -77,6 +77,50 @@ export function resetPasswordMessage(to: string, name: string, url: string): Mai
     ],
     action: { label: 'Criar nova senha', url },
     footer: 'Se não foi você, pode ignorar este e-mail: sua senha continua a mesma.',
+  });
+}
+
+export function passwordChangedMessage(to: string, name: string): MailMessage {
+  return render({
+    to,
+    subject: 'Sua senha do Olympia foi alterada',
+    greeting: `Oi, ${firstName(name)}!`,
+    paragraphs: [
+      'A senha da sua conta acabou de ser alterada pelo app. As outras sessões abertas foram encerradas.',
+    ],
+    footer:
+      'Se não foi você, use "Esqueci minha senha" na tela de entrar para criar uma nova agora mesmo.',
+  });
+}
+
+export function confirmEmailChangeMessage(to: string, name: string, url: string): MailMessage {
+  return render({
+    to,
+    subject: 'Confirma seu novo e-mail no Olympia',
+    greeting: `Oi, ${firstName(name)}!`,
+    paragraphs: [
+      'Você pediu para usar este e-mail na sua conta do Olympia. Confirme para concluir a troca.',
+      'O link vale por 30 minutos e só funciona uma vez. Até confirmar, o e-mail antigo continua valendo.',
+    ],
+    action: { label: 'Confirmar novo e-mail', url },
+    footer: 'Se você não pediu isso, pode ignorar este e-mail: nada muda.',
+  });
+}
+
+export function emailChangeRequestedMessage(
+  to: string,
+  name: string,
+  newEmail: string,
+): MailMessage {
+  return render({
+    to,
+    subject: 'Pedido de troca de e-mail no Olympia',
+    greeting: `Oi, ${firstName(name)}.`,
+    paragraphs: [
+      `Recebemos um pedido para trocar o e-mail da sua conta para ${newEmail}. A troca só acontece se o link enviado para o e-mail novo for confirmado.`,
+    ],
+    footer:
+      'Se não foi você, troque sua senha no app (ou use "Esqueci minha senha") e o link deixa de valer.',
   });
 }
 
