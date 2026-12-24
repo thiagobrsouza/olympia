@@ -127,6 +127,7 @@ apps/app/             app Expo (Android, iOS e web)
   assets/brand/       logo (placeholder: substitua logo.svg mantendo o nome)
 packages/shared/      cálculos e validações compartilhados entre API e app
 deploy/Caddyfile      servidor web de produção (HTTPS automático)
+deploy/vps/           produção na VPS no padrão /srv com cloudflared (ADR-035)
 deploy/backup.sh      backup diário do banco com rotação de 7 dias
 compose.yaml          desenvolvimento (banco + Mailpit)
 compose.prod.yaml     produção (banco + API + web + backup)
@@ -161,9 +162,80 @@ Sem Client ID, o botão "Entrar com Google" avisa que não está disponível e o
 3. Para o APK, crie também um ID do tipo **Android**, com o pacote do app e a impressão digital SHA-1 da chave de assinatura.
 4. No `.env`: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` e `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` com os IDs, e `GOOGLE_CLIENT_IDS` com todos eles separados por vírgula (a API só aceita tokens emitidos para esses IDs). Reinicie o `run dev`.
 
-## Produção (VPS com Docker)
+## Produção na VPS (padrão `/srv` com cloudflared)
 
-Tudo roda em contêineres (`compose.prod.yaml`): banco PostgreSQL, API, web estática com o Caddy (HTTPS automático) e backup diário. Precisa só de Docker com Compose e de um domínio apontando para o servidor.
+Segue o mesmo padrão das outras aplicações do servidor: compose em `/srv/apps/olympia`, banco em `/srv/data/olympia`, senhas em `/srv/secrets/olympia`, cópias em `/srv/backups/olympia`. Nenhuma porta é aberta: o `cloudflared` chega no Olympia pela rede Docker `proxy` e entrega o HTTPS. As imagens são montadas no próprio servidor, a partir do código (arquivos em `deploy/vps/`).
+
+Requisitos: Docker Engine com Compose 2.30 ou superior, Git e OpenSSL.
+
+### 1. Instalar
+
+```sh
+git clone <repositório> ~/olympia
+cd ~/olympia
+sudo bash deploy/vps/instalar.sh olympia.seudominio.com.br
+```
+
+O instalador cria as pastas em `/srv` e a rede `proxy` (se ainda não existirem), gera as senhas em `/srv/secrets/olympia`, monta as imagens e sobe tudo, esperando ficar saudável. Pode rodar de novo: nunca altera senhas nem dados. Para testar na rede sem o túnel: `sudo bash deploy/vps/instalar.sh http://IP-DO-SERVIDOR:8080 --porta 0.0.0.0:8080` (sem HTTPS, não use assim em produção).
+
+### 2. Rota no túnel
+
+No Cloudflare (Zero Trust › Networks › Tunnels), em **Published application routes**:
+
+| Campo | Valor |
+|---|---|
+| Hostname | `olympia.seudominio.com.br` |
+| Service | `http://olympia:80` |
+
+O Caddy confia no `X-Forwarded-For` vindo da rede Docker, então a API vê o IP de quem acessa (limite de tentativas), não o do túnel.
+
+### 3. E-mail, Google e chave
+
+- Preencha os `SMTP_*` em `/srv/secrets/olympia/api.env` (sem aspas) e rode `cd /srv/apps/olympia && sudo docker compose up -d`. Sem SMTP, o cadastro não consegue mandar o e-mail de confirmação.
+- Google (opcional): `GOOGLE_CLIENT_IDS` e `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` no mesmo arquivo; depois rode o `atualizar.sh` (o Client ID web vai embutido na web).
+- **Guarde a `ENCRYPTION_KEY`** do `api.env` no gerenciador de senhas: sem ela, os dados de saúde do banco e dos backups ficam ilegíveis.
+
+### 4. APK apontando para a produção
+
+No computador, defina `PUBLIC_URL=https://olympia.seudominio.com.br` no `.env` e rode `run build:android`. Com `https://` o APK não libera tráfego sem criptografia.
+
+### Atualizar
+
+```sh
+cd ~/olympia
+git pull
+sudo bash deploy/vps/atualizar.sh
+```
+
+Monta a versão nova, copia o banco (`/srv/backups/olympia/antes-de-atualizar`, as 7 mais recentes) e só então troca. Se a versão nova não ficar saudável, a anterior volta sozinha. As migrações do banco não são desfeitas.
+
+### Backup
+
+A rotina de backup do servidor encontra `/srv/apps/olympia/backup.sh <destino>`, como nas outras aplicações. Na mão:
+
+```sh
+sudo mkdir -p /srv/backups/olympia/manual
+sudo /srv/apps/olympia/backup.sh /srv/backups/olympia/manual
+```
+
+Guarde as cópias fora do servidor junto com `/srv/secrets/olympia`. Para restaurar (substitui os dados atuais):
+
+```sh
+cd /srv/apps/olympia
+sudo docker compose stop olympia olympia-api
+sudo cat /srv/backups/olympia/manual/olympia.dump | sudo docker compose exec -T olympia-db pg_restore -U olympia -d olympia --clean --if-exists
+sudo docker compose up -d
+```
+
+### Outros comandos
+
+- **Logs:** `cd /srv/apps/olympia && sudo docker compose logs --tail 100 olympia-api`
+- **Estado:** `cd /srv/apps/olympia && sudo docker compose ps`
+- **Desligar sem apagar dados:** `cd /srv/apps/olympia && sudo docker compose down`
+
+## Produção sem túnel (Caddy com HTTPS próprio)
+
+Alternativa para um servidor sem cloudflared. Tudo roda em contêineres (`compose.prod.yaml`, o mesmo do `run start`): banco PostgreSQL, API, web estática com o Caddy (HTTPS automático) e backup diário. Precisa só de Docker com Compose e de um domínio apontando para o servidor.
 
 ### Primeira instalação
 

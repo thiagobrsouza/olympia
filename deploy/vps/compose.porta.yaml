@@ -1,0 +1,5 @@
+# Usado só com a opção --porta do instalador: abre o Olympia numa porta do servidor.
+services:
+  olympia:
+    ports:
+      - '${OLYMPIA_PORTA:?defina OLYMPIA_PORTA}:80'

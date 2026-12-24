@@ -8,7 +8,7 @@ Nenhuma por enquanto
 
 ## Onde vai rodar em produção
 
-Servidor próprio / VPS com Docker
+Servidor próprio / VPS com Docker, no padrão `/srv` do responsável e atrás do `cloudflared` (`deploy/vps/`, [ADR-035](../decisoes.md#adr-035-produção-na-vps-no-padrão-srv-do-responsável-atrás-do-cloudflared))
 
 ## Versionamento de releases
 

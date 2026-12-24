@@ -208,7 +208,7 @@ Até 1 mil registros no primeiro ano
 
 ## Backup e retenção
 
-Sem retenção legal de dados. Backup diário com `pg_dump` no VPS, rotação de 7 dias. [ADR-023](../decisoes.md#adr-023-backup-diário-com-rotação-de-7-dias)
+Sem retenção legal de dados. Backup diário com `pg_dump` no VPS, rotação de 7 dias (na VPS com o padrão `/srv`, pela rotina do servidor via `/srv/apps/olympia/backup.sh`, ADR-035). [ADR-023](../decisoes.md#adr-023-backup-diário-com-rotação-de-7-dias)
 
 ## Diretrizes para o agente
 

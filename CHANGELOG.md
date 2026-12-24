@@ -9,6 +9,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 - Textos quebrando linha no celular (abas, datas, kcal e gramas, peso no histórico): valores não quebram mais, a data fica curta ("21/12"), o botão "Registrar" vira só "+" em telas estreitas e a fonte ampliada do sistema tem teto de 1,4×.
 - Botão "Cadastrar alimento meu" agora se chama "Cadastrar personalizado".
+- Produção na VPS no padrão `/srv` com cloudflared: `deploy/vps/` (instalar, atualizar com volta automática, backup para a rotina do servidor), ADR-035. O Caddy confia no `X-Forwarded-For` do túnel.
+- Foto da tabela nutricional (H21) em beta: botão desativado com aviso até a leitura funcionar no celular.
 - App: chamadas à API desistem após 15 s e mostram erro de conexão (antes, com o servidor fora ou o IP errado, a tela de entrar carregava para sempre).
 - `run build:android` no Windows: confere CMake 3.31+ e caminhos longos antes de compilar (evita falhar no fim por caminho com mais de 260 caracteres) e compila só para arm64-v8a.
 - `run build:android`: o APK usa o endereço da API que não seja localhost (antes pegava o `PUBLIC_URL` de produção local) e, com `http://` na rede, libera esse tráfego só no APK de teste.

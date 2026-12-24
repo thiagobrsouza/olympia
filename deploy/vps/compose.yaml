@@ -1,0 +1,76 @@
+# Olympia em produção na VPS: instalado em /srv/apps/olympia por deploy/vps/instalar.sh.
+# Ver "Produção na VPS" no README. Mesmo padrão das outras aplicações do servidor (/srv).
+# Sem `ports:` de propósito: o cloudflared chega em http://olympia:80 pela rede `proxy`.
+# Para abrir uma porta no servidor, use a opção --porta do instalador (compose.porta.yaml).
+# OLYMPIA_VERSION fica em /srv/apps/olympia/.env e é gravada pelo atualizar.sh.
+name: olympia
+
+services:
+  # Web estática (Caddy) que repassa /api e /health para a API. HTTP: o HTTPS é do túnel.
+  olympia:
+    image: olympia-web:${OLYMPIA_VERSION:?rode o instalador}
+    pull_policy: never
+    restart: unless-stopped
+    networks: [proxy, interna]
+    environment:
+      SITE_ADDRESS: ':80'
+    volumes:
+      - /srv/data/olympia/caddy:/data
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 128m
+    pids_limit: 100
+    depends_on:
+      olympia-api:
+        condition: service_healthy
+
+  olympia-api:
+    image: olympia-api:${OLYMPIA_VERSION:?rode o instalador}
+    pull_policy: never
+    restart: unless-stopped
+    # `saida` dá acesso à internet (SMTP e chaves do Google); `interna` não dá.
+    networks:
+      interna:
+        # O Caddyfile repassa para "api:3000".
+        aliases: [api]
+      saida:
+    env_file:
+      # raw: senhas com $ ou # são lidas como estão (sem aspas no arquivo).
+      - path: /srv/secrets/olympia/api.env
+        format: raw
+    cap_drop: [ALL]
+    mem_limit: 512m
+    pids_limit: 200
+    depends_on:
+      olympia-db:
+        condition: service_healthy
+
+  olympia-db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    networks: [interna]
+    environment:
+      POSTGRES_DB: olympia
+      POSTGRES_USER: olympia
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      TZ: America/Sao_Paulo
+    secrets: [db_password]
+    volumes:
+      - /srv/data/olympia/postgres:/var/lib/postgresql
+    mem_limit: 512m
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U olympia -d olympia']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+networks:
+  proxy:
+    external: true
+  interna:
+    internal: true
+  saida:
+
+secrets:
+  db_password:
+    file: /srv/secrets/olympia/db_password
