@@ -137,6 +137,7 @@ Como pessoa interessada, quero criar uma conta com meu e-mail para guardar meus 
 #### H10: Refeições e lanches padrão
 - **Dado** que estou em Alimentos > Minhas refeições, **quando** crio uma refeição com nome e uma lista de alimentos com quantidades, **então** vejo o total de kcal e macros dela.
 - **Dado** uma refeição padrão, **quando** toco em "Registrar" e escolho refeição do dia e data, **então** todos os itens são registrados de uma vez (cada um vira um registro editável, H09).
+- **Dado** que estou no Início, **quando** toco em "Registrar" ou em "Adicionar" numa refeição do dia, **então** posso escolher uma das minhas refeições salvas e registrar todos os itens de uma vez naquela refeição e data, sem ir até Alimentos (ajuste de 2026-12-24).
 - **Dado** uma refeição sem nenhum alimento ou sem nome, **quando** salvo, **então** vejo o erro.
 - **Dado** que excluo um alimento meu usado numa refeição padrão, **quando** abro a refeição, **então** o item aparece como "alimento removido" e a refeição pede revisão antes de registrar.
 - **Resultado (2026-12-23):** ✅ Testes: `api/modules/diary/diary.test.ts`, `app/test/routes/meal-templates.test.tsx`.
@@ -151,6 +152,7 @@ Como pessoa interessada, quero criar uma conta com meu e-mail para guardar meus 
 - **Dado** que abro o Início, **quando** a tela carrega, **então** vejo: calorias consumidas × meta (anel), saldo do dia (meta + gasto em treinos − consumido), barras de proteína, carboidrato e gordura × meta, água × meta, lista de refeições do dia e treinos do dia.
 - **Dado** um dia sem registros, **quando** abro o Início, **então** vejo o estado vazio com orientação ("Que tal registrar seu café da manhã?") e os botões de adicionar.
 - **Dado** que quero ver outro dia, **quando** navego pelas setas de data, **então** vejo os dados daquele dia (sem ir além de hoje).
+- **Dado** que quero ir direto a uma data, **quando** toco na data ("Hoje", "Ontem", "21/12"), **então** abre um calendário do mês, com os dias futuros bloqueados, e ao escolher um dia vejo os dados dele (ajuste de 2026-12-24).
 - **Dado** que o último check-in tem 30 dias ou mais, **quando** abro o Início, **então** vejo o aviso de check-in (H16).
 - **Dado** 95% das requisições do painel, **quando** medidas em produção, **então** respondem em menos de 500 ms.
 - **Resultado (2026-12-23):** ✅ Testes: `api/modules/diary/diary.test.ts`, `app/test/routes/diary.test.tsx`. Conferido no navegador (Fases 6 e 7).
@@ -214,3 +216,11 @@ Como pessoa interessada, quero criar uma conta com meu e-mail para guardar meus 
 - **Dado** que estou na web, **quando** cadastro um alimento, **então** o botão de foto não aparece (na web não faz sentido; ADR-027).
 - **Dado** que a leitura ainda está em beta, **quando** cadastro um alimento no app, **então** vejo o botão desativado e o aviso "Beta: a leitura da tabela pela foto ainda está em desenvolvimento." (ADR-027, revisão de 2026-12-24).
 - **Resultado (2026-12-24):** 🚧 em beta. No celular, com o APK, a foto foi tirada mas a leitura falhou; o botão ficou desativado com o aviso até a leitura ser melhorada. Testes: `app/src/features/foods/nutritionLabel.test.ts`, `scanLabel.test.ts`, `app/test/routes/foods.test.tsx`.
+
+#### H22: Alterar meus dados de acesso
+- **Dado** que estou no Perfil > Dados de acesso, **quando** altero meu nome e salvo, **então** o novo nome aparece no app.
+- **Dado** que informo a senha atual e uma nova senha com 8+ caracteres, **quando** salvo, **então** a senha muda, as outras sessões abertas são encerradas (esta continua) e recebo um e-mail avisando da troca.
+- **Dado** que informo a senha atual errada, **quando** salvo, **então** vejo "Senha atual incorreta" e nada muda.
+- **Dado** que informo um e-mail novo e a senha atual, **quando** salvo, **então** recebo um link de confirmação no e-mail novo (válido por 24 h, uso único); o e-mail só muda depois de abrir o link, e o e-mail antigo recebe um aviso. Se o e-mail novo já tiver conta, vejo a mesma mensagem (sem revelar contas).
+- **Dado** uma conta criada só com o Google, **quando** abro Dados de acesso, **então** não posso trocar o e-mail (é o do Google), mas posso criar uma senha para entrar também com e-mail e senha.
+- **Resultado:** pendente (T058).

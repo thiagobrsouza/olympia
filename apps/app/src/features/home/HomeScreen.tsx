@@ -9,7 +9,7 @@ import { messages } from '../../i18n/pt-BR';
 import type { Dashboard, FoodLog } from '../../lib/api';
 import type { OutboxItem } from '../../lib/offline';
 import { newId } from '../../lib/ids';
-import { colors, minTouchTarget, radius, space } from '../../theme';
+import { chartColors, colors, minTouchTarget, radius, space } from '../../theme';
 import { Button, Card, ErrorState, Loading, Text, useNarrow, useToast, Values } from '../../ui';
 import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
 import { CheckInBanner } from '../check-in/CheckInBanner';
@@ -121,7 +121,7 @@ function Day({
   const empty = MEALS.every((meal) => dashboard.meals[meal].length === 0);
   return (
     <>
-      <Card>
+      <Card accent="primary">
         <View style={styles.summary}>
           <CaloriesRing consumed={consumed.kcal} target={targets?.kcal ?? null} />
           <View style={styles.balance}>
@@ -146,14 +146,29 @@ function Day({
         </View>
       </Card>
       {targets && (
-        <Card title={t.macros}>
-          <MacroBar name={t.protein} value={consumed.proteinG} target={targets.proteinG} />
-          <MacroBar name={t.carbs} value={consumed.carbsG} target={targets.carbsG} />
-          <MacroBar name={t.fat} value={consumed.fatG} target={targets.fatG} />
+        <Card title={t.macros} accent="secondary">
+          <MacroBar
+            name={t.protein}
+            value={consumed.proteinG}
+            target={targets.proteinG}
+            color={chartColors.red}
+          />
+          <MacroBar
+            name={t.carbs}
+            value={consumed.carbsG}
+            target={targets.carbsG}
+            color={chartColors.green}
+          />
+          <MacroBar
+            name={t.fat}
+            value={consumed.fatG}
+            target={targets.fatG}
+            color={chartColors.blend}
+          />
         </Card>
       )}
       <WaterCard dashboard={dashboard} onChanged={onChanged} onOther={onLogWater} />
-      <Card title={t.mealsTitle}>
+      <Card title={t.mealsTitle} accent="secondary">
         {empty && (
           <View style={styles.emptyDay}>
             <Text variant="bodyStrong">{t.emptyDayTitle}</Text>
@@ -170,7 +185,7 @@ function Day({
           />
         ))}
       </Card>
-      <Card title={t.workoutsTitle}>
+      <Card title={t.workoutsTitle} accent="primary">
         {dashboard.workouts.length === 0 && <Text tone="muted">{t.noWorkouts}</Text>}
         {dashboard.workouts.map((workout) => {
           const names = workout.exercises.map((exercise) => exercise.name).join(', ');
@@ -254,7 +269,17 @@ function CaloriesRing({ consumed, target }: { consumed: number; target: number |
   );
 }
 
-function MacroBar({ name, value, target }: { name: string; value: number; target: number }) {
+function MacroBar({
+  name,
+  value,
+  target,
+  color,
+}: {
+  name: string;
+  value: number;
+  target: number;
+  color: string;
+}) {
   const ratio = target > 0 ? Math.min(value / target, 1) : 0;
   return (
     <View
@@ -269,7 +294,7 @@ function MacroBar({ name, value, target }: { name: string; value: number; target
         <Text variant="caption">{`${int(value)} / ${int(target)} g`}</Text>
       </View>
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${ratio * 100}%` }]} />
+        <View style={[styles.fill, { width: `${ratio * 100}%`, backgroundColor: color }]} />
       </View>
     </View>
   );
@@ -323,7 +348,7 @@ function WaterCard({
 
   const ratio = targetMl ? Math.min(totalMl / targetMl, 1) : 0;
   return (
-    <Card title={t.water}>
+    <Card title={t.water} accent="primary">
       <View
         style={styles.macro}
         accessible
@@ -502,11 +527,11 @@ const styles = StyleSheet.create({
   track: {
     height: 10,
     borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.border,
     overflow: 'hidden',
   },
   fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.primary },
-  waterFill: { backgroundColor: colors.info },
+  waterFill: { backgroundColor: chartColors.green },
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   chip: {
     minHeight: minTouchTarget,

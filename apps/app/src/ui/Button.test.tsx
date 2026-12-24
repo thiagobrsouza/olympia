@@ -13,8 +13,8 @@ describe('Button', () => {
   });
 
   it.each<[ButtonVariant, string]>([
-    ['primary', colors.primaryStrong],
-    ['secondary', colors.surface],
+    ['primary', colors.primary],
+    ['secondary', colors.secondaryStrong],
     ['ghost', 'transparent'],
     ['danger', colors.danger],
   ])('variante %s usa o fundo certo', async (variant, background) => {

@@ -149,7 +149,7 @@
 - **Data:** 2026-12-22
 - **Status:** Aceita (2026-12-22)
 - **Contexto:** Logo ainda não existe; "o que evitar" em aberto.
-- **Decisão:** Placeholder simples em `assets/brand/logo.svg` (círculo na cor primária com a inicial "O"). Evitar: **anéis olímpicos e louros/tochas** (marcas protegidas do COI); balança ou fita métrica (associação a cobrança com o corpo, contrária ao tom acolhedor); corpos estereotipados; vermelho como cor dominante (confunde com erro); gradientes complexos.
+- **Decisão:** Placeholder simples em `assets/brand/logo.svg` (círculo na cor primária com a inicial "O"). Evitar: **anéis olímpicos e louros/tochas** (marcas protegidas do COI); balança ou fita métrica (associação a cobrança com o corpo, contrária ao tom acolhedor); corpos estereotipados; vermelho como cor dominante (confunde com erro); gradientes complexos. *(Revisto em 2026-12-24: o responsável escolheu o vermelho-terroso #C93612 como cor principal, equilibrado pelo verde #06B885; ver ADR-036.)*
 - **Alternativas consideradas:** Gerar um logo definitivo (fora do que foi pedido: o responsável vai gerar pelo prompt do kit).
 - **Consequências:** O arquivo final só substitui o placeholder. Ver também o risco de marca do nome "Olympia" no resumo da Fase 1.
 
@@ -348,3 +348,20 @@
 - **Decisão:** Arquivos próprios em `deploy/vps/`, no mesmo modelo do projeto Osiris do responsável: `instalar.sh` (pastas, rede `proxy`, senhas geradas com `openssl` em `/srv/secrets/olympia/api.env` e `db_password`), `atualizar.sh` (monta as imagens no servidor, copia o banco antes, volta à versão anterior se a nova não ficar saudável), `compose.yaml` (serviços `olympia`, `olympia-api`, `olympia-db`; sem portas; rede `interna` sem internet e `saida` só para a API), `compose.porta.yaml` (opção `--porta`) e `backup.sh <destino>`, chamado pela rotina de backup do servidor. O Caddy passa a confiar no `X-Forwarded-For` de redes privadas (o túnel), para o limite de tentativas ver o IP real. O `compose.prod.yaml` continua para o `run start` e para servidores sem túnel.
 - **Alternativas consideradas:** adaptar o `compose.prod.yaml` com variáveis (misturaria dois modelos de segredo e backup); registro de imagens com CI (fora do escopo: sem CI/CD).
 - **Consequências:** Na VPS, o backup diário (ADR-023) é feito pela rotina do servidor via `backup.sh`, não pelo contêiner `backup`; rotação e cópia para fora são do servidor. Testado localmente com o compose isolado (contêineres saudáveis, TACO carregada, acesso pela rede `proxy`, dump gerado).
+
+### ADR-036: Nova paleta: fundo #FAF6F5, principal #C93612 e verde #06B885
+- **Data:** 2026-12-24
+- **Status:** Aceita (pedido do responsável, com as recomendações aprovadas)
+- **Contexto:** Depois de testar o app, o responsável achou as cores simples demais e pediu 4 cores: fundo #FAF6F5, botões principais #C93612, botões secundários #06B885, painel alternando as duas, com uma mescla entre elas.
+- **Decisão:** Fundo #FAF6F5; botão primário #C93612 com texto branco (5,22:1); botão secundário **preenchido** em verde, no tom **#04815D** (o #06B885 com texto branco dá 2,56:1, abaixo do mínimo de 4,5:1 da WCAG AA), e o #06B885 fica para superfícies, faixas e decoração. Gráficos: vermelho #C93612, verde #06A97A (um tom abaixo do #06B885 para 3:1) e a mescla âmbar #C38913 (proteína, carboidrato e gordura). Os cartões do Início têm uma faixa de 4 px no topo, alternando vermelho e verde. Logo provisório na cor nova. Substitui o laranja #e16614 e o #e48807.
+- **Alternativas consideradas:** botão verde #06B885 com texto escuro (5,80:1; fica diferente do primário); mescla pela média das duas cores (#68775B, um verde-oliva apagado).
+- **Consequências:** O ADR-015 evitava vermelho dominante (confusão com erro); o vermelho de erro (#DC2626) continua mais vivo que o da marca e as mensagens de erro têm ícone e texto. Contraste coberto por teste automático.
+
+### ADR-037: Alterar dados de acesso (nome, e-mail e senha)
+- **Data:** 2026-12-24
+- **Status:** Aceita (responsável aprovou a recomendação)
+- **Contexto:** Não havia como alterar nome, e-mail ou senha estando logado.
+- **Decisão:** Tela "Dados de acesso" no Perfil (H22). Nome: muda direto. Senha: exige a senha atual, encerra as outras sessões e avisa por e-mail. E-mail: exige a senha atual e só muda depois de confirmar o link enviado ao e-mail novo (token de uso único, 24 h, guardado só como hash, como os demais tokens); o antigo recebe aviso; resposta igual se o e-mail já tiver conta. Conta só com Google: não troca o e-mail; pode criar uma senha (sem pedir a atual).
+- **Alternativas consideradas:** trocar o e-mail na hora (permite sequestro de conta com a sessão aberta e erro de digitação); trocar o e-mail confirmando pelo antigo (quem perdeu o e-mail antigo ficaria preso).
+- **Consequências:** Novos e-mails transacionais (confirmar e-mail novo, aviso de troca de e-mail e de senha).
+

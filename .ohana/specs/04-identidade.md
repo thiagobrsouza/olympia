@@ -28,11 +28,11 @@ Anéis olímpicos, louros e tochas (marcas protegidas do COI); balança ou fita 
 
 ## Cor primária
 
-#e16614
+#C93612 (botões principais). Fundo da página: #FAF6F5. [ADR-036](../decisoes.md#adr-036-nova-paleta-fundo-faf6f5-principal-c93612-e-verde-06b885)
 
 ## Cor secundária
 
-#e48807
+#06B885 (verde; botões secundários no tom #04815D, para o texto branco ter contraste). O painel alterna as duas cores, com uma mescla âmbar (#C38913) para a terceira série dos gráficos.
 
 ## Tipografia
 

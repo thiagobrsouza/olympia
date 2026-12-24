@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Olympia">
   <!-- PLACEHOLDER do logo (ADR-015). Substitua este arquivo pelo logo final mantendo o nome. -->
-  <circle cx="64" cy="64" r="60" fill="#e16614"/>
-  <circle cx="64" cy="64" r="34" fill="none" stroke="#FFFBF5" stroke-width="14"/>
+  <circle cx="64" cy="64" r="60" fill="#C93612"/>
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#FAF6F5" stroke-width="14"/>
 </svg>

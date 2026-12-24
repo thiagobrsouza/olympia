@@ -1,20 +1,25 @@
 // Tokens do design system "Acolhedor" (.ohana/specs/03-design.md). Nunca use valores soltos nas telas.
 
+// Paleta de 2026-12-24 (ADR-036): fundo #FAF6F5, principal #C93612, secundária #06B885.
 export const colors = {
-  /** Cor da marca: ícones, gráficos, superfícies grandes e texto ≥ 24 px (3,44:1 sobre branco). */
-  primary: '#e16614',
-  /** Botão primário (texto branco), links, texto em laranja e anel de foco (5,01:1). */
-  primaryStrong: '#B8500C',
-  /** Destaques decorativos. Não usar para texto (2,68:1). */
-  secondary: '#e48807',
-  bg: '#FFFBF5',
+  /** Cor principal: botão primário (texto branco, 5,22:1), gráficos e destaques. */
+  primary: '#C93612',
+  /** Principal mais escura: links, texto e ícones em vermelho, anel de foco (6,55:1 no fundo). */
+  primaryStrong: '#A62C0F',
+  /** Verde da marca: superfícies grandes e decoração. Não usar para texto (2,56:1). */
+  secondary: '#06B885',
+  /** Verde escuro: botão secundário (texto branco, 4,88:1) e texto em verde (4,55:1 no fundo). */
+  secondaryStrong: '#04815D',
+  bg: '#FAF6F5',
   surface: '#FFFFFF',
   text: '#1F2A24',
   textMuted: '#5E6B64',
   textOnPrimary: '#FFFFFF',
-  border: '#EDE6DA',
-  /** Fundo suave da marca (ilustrações de estado vazio, destaques). */
-  primarySoft: '#FDEBDD',
+  border: '#EDE3E0',
+  /** Fundo suave da principal (ilustrações de estado vazio, trilhos de gráfico, destaques). */
+  primarySoft: '#F8E3DC',
+  /** Fundo suave do verde. */
+  secondarySoft: '#DCF4EB',
   /** Fundo suave de erro. */
   dangerSoft: '#FDE7E7',
   /** Véu escuro atrás de modais. */
@@ -23,6 +28,18 @@ export const colors = {
   warning: '#B45309',
   danger: '#DC2626',
   info: '#0369A1',
+} as const;
+
+/**
+ * Cores dos gráficos do painel, alternando as duas principais e uma mescla (âmbar) para a
+ * terceira série. Todas com 3:1 sobre branco (WCAG 1.4.11); os valores também vêm em texto.
+ */
+export const chartColors = {
+  red: colors.primary,
+  /** Mesmo verde da marca, um tom abaixo para atingir 3:1 (3,02:1). */
+  green: '#06A97A',
+  /** Mescla sugerida entre as duas (3,04:1). */
+  blend: '#C38913',
 } as const;
 
 export const fonts = {

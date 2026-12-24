@@ -5,15 +5,27 @@ import { Text } from './Text';
 
 export interface CardProps {
   title?: string;
+  /** Faixa colorida no topo: o painel alterna as duas cores da marca (ADR-036). */
+  accent?: 'primary' | 'secondary';
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
 /** Cartão com sombra suave e cantos arredondados. */
-export function Card({ title, children, style, testID }: CardProps) {
+export function Card({ title, accent, children, style, testID }: CardProps) {
   return (
-    <View style={[styles.card, style]} testID={testID}>
+    <View
+      style={[
+        styles.card,
+        accent && {
+          borderTopWidth: 4,
+          borderTopColor: accent === 'primary' ? colors.primary : colors.secondary,
+        },
+        style,
+      ]}
+      testID={testID}
+    >
       {title && <Text variant="heading">{title}</Text>}
       {children}
     </View>

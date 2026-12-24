@@ -99,6 +99,14 @@
 - [ ] **T052** Visualização aproximada do corpo. · H20
 - [x] **T053** Foto da tabela nutricional com leitura no aparelho. · H21 · ✔ Botão "Ler tabela nutricional" no cadastro (só no app), leitura no aparelho com `expo-text-extractor`, foto apagada em seguida, campos pré-preenchidos para revisar; leitor das tabelas RDC 429/2020 e antiga; 27 testes. 🚧 2026-12-24: no celular a leitura falhou; botão desativado com aviso de beta (ADR-027).
 
+## Fase 12: Ajustes depois do teste no celular (pedidos em 2026-12-24)
+
+- [x] **T054** Nova paleta (fundo #FAF6F5, principal #C93612, secundária #06B885), painel alternando as cores, logo provisório. · ADR-036 · **Pronto quando:** contraste testado, telas conferidas no navegador. ✔ Tokens novos (principal, verde forte, suaves, cores de gráfico), botão secundário verde preenchido, faixa alternada nos cartões do Início, macros em vermelho/verde/âmbar, logo provisório; conferido no navegador.
+- [x] **T055** Cabeçalho de Alimentos como o de Exercícios: título em cima, botões grandes embaixo. · 03-design · ✔ "Cadastrar personalizado" e "Nova refeição" sempre visíveis abaixo do título.
+- [ ] **T056** Calendário ao tocar na data do Início. · H12
+- [ ] **T057** Refeições salvas no registro a partir do Início ("Registrar" e "Adicionar" da refeição). · H10
+- [ ] **T058** Dados de acesso: nome, senha (com a atual) e e-mail (com confirmação); conta só com Google cria senha. · H22, ADR-037
+
 ## Bloqueios e pendências do responsável
 
 1. Docker: resolvido (Docker Engine no WSL, acessado via `wsl -e docker`). **Pendente:** desativar o desligamento por ociosidade do WSL em `%UserProfile%\.wslconfig` (ver README), senão o `run start` cai quando o terminal fecha.

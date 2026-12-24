@@ -71,14 +71,16 @@ Implemente estes valores como tokens (variáveis CSS ou tema da biblioteca). Nen
 
 | Token | Valor | Uso |
 |---|---|---|
-| `color-primary` | #e16614 | Cor da marca: ícones, gráficos, superfícies grandes e texto ≥ 24 px (3,44:1 sobre branco) |
-| `color-primary-strong` | #B8500C | Fundo de botão primário (texto branco), links e texto em laranja, anel de foco (5,01:1) |
-| `color-secondary` | #e48807 | Destaques secundários decorativos (não usar para texto: 2,68:1) |
-| `color-bg` | #FFFBF5 | Fundo da página |
+| `color-primary` | #C93612 | Botão primário (texto branco, 5,22:1), gráficos e destaques |
+| `color-primary-strong` | #A62C0F | Links, texto e ícones em vermelho, anel de foco (6,55:1 no fundo) |
+| `color-secondary` | #06B885 | Verde da marca: superfícies grandes e decoração (não usar para texto: 2,56:1) |
+| `color-secondary-strong` | #04815D | Botão secundário (texto branco, 4,88:1) e texto em verde (4,55:1 no fundo) |
+| `chart-red`, `chart-green`, `chart-blend` | #C93612, #06A97A, #C38913 | Gráficos do painel, alternando as duas cores e a mescla (todas ≥ 3:1 sobre branco) |
+| `color-bg` | #FAF6F5 | Fundo da página |
 | `color-surface` | #FFFFFF | Cards, modais, menus |
 | `color-text` | #1F2A24 | Texto principal |
 | `color-text-muted` | #5E6B64 | Texto de apoio, legendas |
-| `color-border` | #EDE6DA | Bordas e divisórias |
+| `color-border` | #EDE3E0 | Bordas, divisórias e trilho das barras |
 | `color-success` | #15803D | Sucesso (ajustado de #16A34A para 5,02:1) |
 | `color-warning` | #B45309 | Aviso (ajustado de #D97706 para 5,02:1) |
 | `color-danger` | #DC2626 | Erro, ações destrutivas |
@@ -87,6 +89,8 @@ Implemente estes valores como tokens (variáveis CSS ou tema da biblioteca). Nen
 | `radius` | 12px | Cantos de botões, campos e cards |
 | `space` | 8, 16, 24, 32, 48 px | Escala de espaçamento (densidade espaçosa) |
 | `shadow` | Suave | Elevação de cards e menus |
+
+Paleta trocada em 24/12/2026 a pedido do responsável ([ADR-036](../decisoes.md#adr-036-nova-paleta-fundo-faf6f5-principal-c93612-e-verde-06b885)); contraste conferido por teste automático (`theme/contrast.test.ts`). Os cartões do Início têm uma faixa no topo que alterna vermelho e verde. Cabeçalho das listas (Alimentos e Exercícios): título em cima e os botões grandes de cadastro embaixo.
 
 Contraste verificado em 22/12/2026 (WCAG AA 4,5:1 para texto normal): os tons de primário-forte, sucesso, aviso e informação foram ajustados; `color-text` (14,4:1), `color-text-muted` (5,41:1) e `color-danger` (4,83:1) já atendiam. Também: alvo de toque mínimo 44×44 pt, foco sempre visível, rótulos de acessibilidade em ícones e gráficos (com o valor em texto).
 
@@ -160,7 +164,7 @@ flowchart TD
 | 15 | Exercícios | `/(tabs)/exercises` | Meus exercícios, sugestões no estado vazio, treinos recentes, "Registrar treino" | H13, H14 |
 | 16 | Exercício | `/exercises/[id]` | Formulário (nome, tipo, MET) e histórico de cargas | H13, H14 |
 | 17 | Registrar treino | `/log/workout` | Data, duração, exercícios com séries (reps × kg) ou duração/distância, gasto estimado | H14 |
-| 18 | Perfil (Minhas informações) | `/(tabs)/profile` | Resumo (nome, objetivo, metas), atalhos para dados, check-in, histórico, privacidade, sair | H02, H05, H06, H16 |
+| 18 | Perfil (Minhas informações) | `/(tabs)/profile` | Resumo (nome, objetivo, metas), atalhos para dados, dados de acesso, check-in, histórico, privacidade, sair | H02, H05, H06, H16, H22 |
 | 19 | Meus dados e metas | `/profile/data` | Editar dados do onboarding, objetivo e metas (automáticas/fixadas); o peso aparece só para leitura (muda pelo check-in) | H05, H06 |
 | 20 | Check-in | `/profile/check-in` | Peso, nível de atividade, medidas opcionais | H15, H16 |
 | 21 | Histórico e evolução | `/profile/history` | Gráfico de peso, lista de check-ins com variações (H20 entra aqui) | H16 (H20) |

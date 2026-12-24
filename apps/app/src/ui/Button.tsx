@@ -20,8 +20,12 @@ export interface ButtonProps {
 }
 
 const palette: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
-  primary: { bg: colors.primaryStrong, fg: colors.textOnPrimary, border: colors.primaryStrong },
-  secondary: { bg: colors.surface, fg: colors.primaryStrong, border: colors.primaryStrong },
+  primary: { bg: colors.primary, fg: colors.textOnPrimary, border: colors.primary },
+  secondary: {
+    bg: colors.secondaryStrong,
+    fg: colors.textOnPrimary,
+    border: colors.secondaryStrong,
+  },
   ghost: { bg: 'transparent', fg: colors.primaryStrong, border: 'transparent' },
   danger: { bg: colors.danger, fg: colors.textOnPrimary, border: colors.danger },
 };
