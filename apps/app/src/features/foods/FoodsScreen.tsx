@@ -105,21 +105,17 @@ export function FoodsScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <PageHeader
-          title={messages.nav.foods}
-          actions={
-            tab === 'meals' ? (
-              <Button
-                label={messages.mealTemplates.create}
-                icon={Plus}
-                variant="ghost"
-                onPress={() => router.push(`/foods/meals/${NEW_MEAL_TEMPLATE_ID}`)}
-              />
-            ) : (
-              <Button label={t.createMine} icon={Plus} variant="ghost" onPress={createMine} />
-            )
-          }
-        />
+        <PageHeader title={messages.nav.foods} />
+        {/* Como em Exercícios: título em cima, botões grandes de cadastro embaixo. */}
+        <View style={styles.actions}>
+          <Button label={t.createMine} icon={Plus} onPress={createMine} />
+          <Button
+            label={messages.mealTemplates.create}
+            icon={Plus}
+            variant="secondary"
+            onPress={() => router.push(`/foods/meals/${NEW_MEAL_TEMPLATE_ID}`)}
+          />
+        </View>
         {tab !== 'meals' && (
           <TextField
             label={t.searchLabel}
@@ -225,6 +221,7 @@ function Chip({
 }
 
 const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   safe: { flex: 1, backgroundColor: colors.bg },
   container: {
     padding: space.md,
