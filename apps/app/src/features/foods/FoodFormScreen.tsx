@@ -23,6 +23,7 @@ import {
   Loading,
   PageHeader,
   Select,
+  Text,
   TextField,
   useToast,
 } from '../../ui';
@@ -32,7 +33,7 @@ import { formatNumber, parseDecimal, toFieldText } from '../profile/format';
 import { useSession } from '../session/session';
 import { FOODS_HREF, useBackToFoods } from './FoodDetailScreen';
 import type { LabelReading } from './nutritionLabel';
-import { scanNutritionLabel } from './scanLabel';
+import { SCAN_READY, scanNutritionLabel } from './scanLabel';
 
 const t = messages.foods;
 export const NEW_FOOD_ID = 'new';
@@ -267,9 +268,15 @@ function FoodForm({ food }: { food: Food | null }) {
           variant="secondary"
           onPress={scan}
           loading={scanning}
-          accessibilityHint={t.scanHint}
+          disabled={!SCAN_READY}
+          accessibilityHint={SCAN_READY ? t.scanHint : t.scanBeta}
           fullWidth
         />
+      )}
+      {canScan() && !food && !SCAN_READY && (
+        <Text variant="caption" style={styles.center}>
+          {t.scanBeta}
+        </Text>
       )}
       {scanNotice && <FormAlert tone="info" message={scanNotice} />}
       <Card>
@@ -336,6 +343,7 @@ function FoodForm({ food }: { food: Food | null }) {
 }
 
 const styles = StyleSheet.create({
+  center: { textAlign: 'center' },
   safe: { flex: 1, backgroundColor: colors.bg },
   container: {
     padding: space.md,

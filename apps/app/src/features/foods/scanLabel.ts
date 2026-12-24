@@ -3,6 +3,12 @@ import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { parseNutritionLabel, type LabelReading } from './nutritionLabel';
 
+/**
+ * H21 em beta (ADR-027): no primeiro teste num celular a leitura falhou com fotos reais.
+ * Enquanto for false, o botão aparece desativado com o aviso de beta.
+ */
+export const SCAN_READY = false;
+
 export type ScanResult =
   | { status: 'read'; reading: LabelReading }
   | { status: 'failed' }

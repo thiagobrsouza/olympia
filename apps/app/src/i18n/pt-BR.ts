@@ -199,6 +199,7 @@ export const messages = {
     scanLabel: 'Ler tabela nutricional',
     scanHint: 'Tira uma foto da tabela; a foto não é enviada nem guardada.',
     scanRead: 'Tabela lida. Confira os valores antes de salvar.',
+    scanBeta: 'Beta: a leitura da tabela pela foto ainda está em desenvolvimento.',
     scanFailed: 'Não consegui ler a tabela, preenche à mão?',
     scanDenied: 'Sem acesso à câmera. Libere nas configurações do celular ou preencha à mão.',
     name: 'Nome',

@@ -97,7 +97,7 @@
 ## Fase 11: Desejáveis (só depois de todas as essenciais)
 
 - [ ] **T052** Visualização aproximada do corpo. · H20
-- [x] **T053** Foto da tabela nutricional com leitura no aparelho. · H21 · ✔ Botão "Ler tabela nutricional" no cadastro (só no app), leitura no aparelho com `expo-text-extractor`, foto apagada em seguida, campos pré-preenchidos para revisar; leitor das tabelas RDC 429/2020 e antiga; 27 testes. `[!]` Não testado num celular de verdade: precisa do APK (`run build:android`, Android Studio).
+- [x] **T053** Foto da tabela nutricional com leitura no aparelho. · H21 · ✔ Botão "Ler tabela nutricional" no cadastro (só no app), leitura no aparelho com `expo-text-extractor`, foto apagada em seguida, campos pré-preenchidos para revisar; leitor das tabelas RDC 429/2020 e antiga; 27 testes. 🚧 2026-12-24: no celular a leitura falhou; botão desativado com aviso de beta (ADR-027).
 
 ## Bloqueios e pendências do responsável
 

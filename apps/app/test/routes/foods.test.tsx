@@ -316,7 +316,14 @@ describe('Meu alimento (H08)', () => {
 });
 
 // A câmera e o leitor de texto são do aparelho: aqui a leitura é simulada.
-jest.mock('../../src/features/foods/scanLabel', () => ({ scanNutritionLabel: jest.fn() }));
+// SCAN_READY por getter: cada teste escolhe se a função está pronta ou em beta.
+let mockScanReady = true;
+jest.mock('../../src/features/foods/scanLabel', () => ({
+  scanNutritionLabel: jest.fn(),
+  get SCAN_READY() {
+    return mockScanReady;
+  },
+}));
 
 describe('Foto da tabela nutricional (H21)', () => {
   const scan = jest.mocked(scanNutritionLabel);
@@ -390,6 +397,19 @@ describe('Foto da tabela nutricional (H21)', () => {
     await user.press(screen.getByRole('button', { name: 'Ler tabela nutricional' }));
     await waitFor(() => expect(scan).toHaveBeenCalled());
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('em beta, o botão aparece desativado com o aviso', async () => {
+    mockScanReady = false;
+    try {
+      await openNew();
+      expect(screen.getByRole('button', { name: 'Ler tabela nutricional' })).toBeDisabled();
+      expect(
+        screen.getByText('Beta: a leitura da tabela pela foto ainda está em desenvolvimento.'),
+      ).toBeOnTheScreen();
+    } finally {
+      mockScanReady = true;
+    }
   });
 
   it('não aparece na web nem ao editar um alimento', async () => {
