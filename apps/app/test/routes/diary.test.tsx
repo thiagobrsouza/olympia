@@ -3,6 +3,7 @@ import { shiftDate, todayInSaoPaulo } from '@olympia/shared';
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import type { Session } from '../../src/features/session/session';
+import { messages } from '../../src/i18n/pt-BR';
 import { ApiError } from '../../src/lib/api';
 import {
   createFakeClient,
@@ -19,6 +20,11 @@ const session: Session = {
   user: { name: 'Ana', email: 'ana@exemplo.com', emailVerified: true, onboardingStep: 'done' },
 };
 const today = todayInSaoPaulo();
+/** Nome falado de um dia no calendário: "15 de novembro de 2026". */
+const spokenDay = (date: string) => {
+  const [year, month, day] = date.split('-').map(Number);
+  return messages.diary.dayLabel(day!, messages.diary.months[month! - 1]!, year!);
+};
 const yesterday = shiftDate(today, -1);
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -42,7 +48,7 @@ describe('Início (H12)', () => {
     expect(screen.getByLabelText('Proteína: 0 de 128 g')).toBeOnTheScreen();
     expect(screen.getByLabelText('Água: 0 de 2.800 ml')).toBeOnTheScreen();
     expect(screen.getByText('Nenhum treino registrado neste dia.')).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Hoje' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Hoje' })).toBeOnTheScreen();
     expect(client.getDashboard).toHaveBeenCalledWith(today);
   });
 
@@ -96,10 +102,31 @@ describe('Início (H12)', () => {
     await screen.findByText('Refeições do dia');
     expect(screen.getByRole('button', { name: 'Próximo dia' })).toBeDisabled();
     await user.press(screen.getByRole('button', { name: 'Dia anterior' }));
-    expect(await screen.findByRole('header', { name: 'Ontem' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Ontem' })).toBeOnTheScreen();
     await waitFor(() => expect(client.getDashboard).toHaveBeenLastCalledWith(yesterday));
     await user.press(screen.getByRole('button', { name: 'Próximo dia' }));
-    expect(await screen.findByRole('header', { name: 'Hoje' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Hoje' })).toBeOnTheScreen();
+  });
+
+  it('tocar na data abre o calendário: escolhe um dia do mês anterior e bloqueia o futuro', async () => {
+    const { user, client } = await setup('/');
+    await screen.findByText('Refeições do dia');
+    await user.press(screen.getByRole('button', { name: 'Hoje' }));
+    expect(await screen.findByRole('header', { name: 'Escolha o dia' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeDisabled();
+
+    const tomorrow = shiftDate(today, 1);
+    if (tomorrow.slice(0, 7) === today.slice(0, 7)) {
+      expect(screen.getByRole('button', { name: spokenDay(tomorrow) })).toBeDisabled();
+    }
+
+    await user.press(screen.getByRole('button', { name: 'Mês anterior' }));
+    const [year, month] = today.split('-').map(Number);
+    const previous =
+      month === 1 ? `${year! - 1}-12-15` : `${year}-${String(month! - 1).padStart(2, '0')}-15`;
+    await user.press(screen.getByRole('button', { name: spokenDay(previous) }));
+    await waitFor(() => expect(client.getDashboard).toHaveBeenLastCalledWith(previous));
+    expect(screen.queryByRole('header', { name: 'Escolha o dia' })).toBeNull();
   });
 
   it('erro mostra "tentar de novo"', async () => {

@@ -103,7 +103,7 @@
 
 - [x] **T054** Nova paleta (fundo #FAF6F5, principal #C93612, secundária #06B885), painel alternando as cores, logo provisório. · ADR-036 · **Pronto quando:** contraste testado, telas conferidas no navegador. ✔ Tokens novos (principal, verde forte, suaves, cores de gráfico), botão secundário verde preenchido, faixa alternada nos cartões do Início, macros em vermelho/verde/âmbar, logo provisório; conferido no navegador.
 - [x] **T055** Cabeçalho de Alimentos como o de Exercícios: título em cima, botões grandes embaixo. · 03-design · ✔ "Cadastrar personalizado" e "Nova refeição" sempre visíveis abaixo do título.
-- [ ] **T056** Calendário ao tocar na data do Início. · H12
+- [x] **T056** Calendário ao tocar na data do Início. · H12 · ✔ Calendário próprio (domingo a sábado, futuro bloqueado, "Ir para hoje") ao tocar na data; vale em todas as telas com data (Início, registrar alimento, treino, refeição, check-in); conferido no navegador e no celular (375 px).
 - [ ] **T057** Refeições salvas no registro a partir do Início ("Registrar" e "Adicionar" da refeição). · H10
 - [ ] **T058** Dados de acesso: nome, senha (com a atual) e e-mail (com confirmação); conta só com Google cria senha. · H22, ADR-037
 

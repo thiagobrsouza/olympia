@@ -10,6 +10,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 - Textos quebrando linha no celular (abas, datas, kcal e gramas, peso no histórico): valores não quebram mais, a data fica curta ("21/12"), o botão "Registrar" vira só "+" em telas estreitas e a fonte ampliada do sistema tem teto de 1,4×.
 - Botão "Cadastrar alimento meu" agora se chama "Cadastrar personalizado".
 - Nova paleta: fundo #FAF6F5, principal #C93612 e verde #06B885 (botão secundário verde), painel alternando as cores (ADR-036).
+- Tocar na data ("Hoje", "Ontem", "21/12") abre um calendário para escolher o dia.
 - Alimentos: título em cima e botões de cadastro embaixo, como em Exercícios.
 - Produção na VPS no padrão `/srv` com cloudflared: `deploy/vps/` (instalar, atualizar com volta automática, backup para a rotina do servidor), ADR-035. O Caddy confia no `X-Forwarded-For` do túnel.
 - Foto da tabela nutricional (H21) em beta: botão desativado com aviso até a leitura funcionar no celular.
