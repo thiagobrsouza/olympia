@@ -8,6 +8,7 @@ import FoodsStackLayout from '../../app/foods/_layout';
 import MealTemplateRoute from '../../app/foods/meals/[id]';
 import LogLayout from '../../app/log/_layout';
 import FoodLogRoute from '../../app/log/food';
+import MealLogRoute from '../../app/log/meal';
 import WaterLogRoute from '../../app/log/water';
 import WorkoutLogRoute from '../../app/log/workout';
 import ExerciseRoute from '../../app/exercises/[id]';
@@ -76,6 +77,7 @@ export function appRoutes(options: { session?: Session; client?: ApiClient } = {
     'foods/meals/[id]': MealTemplateRoute,
     'log/_layout': LogLayout,
     'log/food': FoodLogRoute,
+    'log/meal': MealLogRoute,
     'log/water': WaterLogRoute,
     'log/workout': WorkoutLogRoute,
     'verify-email': VerifyEmailRoute,

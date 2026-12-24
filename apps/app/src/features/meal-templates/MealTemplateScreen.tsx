@@ -353,11 +353,24 @@ function MealTemplateForm({
 }
 
 /** Registrar todos os itens de uma vez (H10), escolhendo refeição e data. */
-function LogTemplate({ template, blocked }: { template: MealTemplate; blocked: string | null }) {
+export function LogTemplate({
+  template,
+  blocked,
+  initialMeal = null,
+  initialDate,
+  onLogged,
+}: {
+  template: MealTemplate;
+  blocked: string | null;
+  /** Vindo do Início, a refeição e a data já chegam escolhidas. */
+  initialMeal?: Meal | null;
+  initialDate?: string;
+  onLogged?: () => void;
+}) {
   const { client } = useSession();
   const toast = useToast();
-  const [meal, setMeal] = useState<Meal | null>(null);
-  const [date, setDate] = useState(todayInSaoPaulo);
+  const [meal, setMeal] = useState<Meal | null>(initialMeal);
+  const [date, setDate] = useState(() => initialDate ?? todayInSaoPaulo());
   const [error, setError] = useState<string | undefined>();
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -377,6 +390,7 @@ function LogTemplate({ template, blocked }: { template: MealTemplate; blocked: s
       const result = await client.logMealTemplate(template.id, { date, meal: chosen.data, ids });
       toast.show(result === 'queued' ? messages.offline.queued : t.logged);
       setIds(template.items.map(() => newId()));
+      onLogged?.();
     } catch (failure) {
       setAlert(errorMessage(failure));
     } finally {

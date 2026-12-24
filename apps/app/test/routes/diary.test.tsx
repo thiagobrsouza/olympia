@@ -10,6 +10,7 @@ import {
   fakeDashboard,
   fakeFood,
   fakeFoodLog,
+  fakeMealTemplate,
   fakeMyFood,
   foodPage,
 } from '../fake-client';
@@ -168,7 +169,7 @@ describe('Início (H12)', () => {
   it('o "+" abre Registrar alimento e "Outro valor" abre Registrar água', async () => {
     const { user } = await setup('/');
     await user.press(await screen.findByRole('button', { name: 'Registrar' }));
-    await user.press(await screen.findByRole('button', { name: 'Alimento' }));
+    await user.press(await screen.findByRole('button', { name: 'Alimento ou refeição salva' }));
     expect(await screen.findByRole('header', { name: 'Registrar alimento' })).toBeOnTheScreen();
 
     await setup('/');
@@ -200,6 +201,36 @@ describe('Início (H12)', () => {
     await user.press(await screen.findByRole('button', { name: 'Adicionar em Jantar' }));
     expect(await screen.findByRole('header', { name: 'Registrar alimento' })).toBeOnTheScreen();
     expect(screen).toHaveSearchParams({ date: today, meal: 'dinner' });
+  });
+});
+
+describe('Refeição salva a partir do Início (H10)', () => {
+  it('"Adicionar em Lanche" mostra as refeições salvas e registra tudo naquela refeição e data', async () => {
+    const template = fakeMealTemplate({ name: 'Lanche pão, queijo e ovo' });
+    const client = createFakeClient({
+      listMealTemplates: jest.fn().mockResolvedValue([template]),
+      getMealTemplate: jest.fn().mockResolvedValue(template),
+    });
+    const { user } = await setup(`/log/food?date=${yesterday}&meal=snack`, client);
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Lanche pão, queijo e ovo, 1 alimento · 128 kcal',
+      }),
+    );
+    expect(await screen.findByRole('header', { name: 'Registrar refeição' })).toBeOnTheScreen();
+    expect(screen.getByText('Arroz, tipo 1, cozido: 100 g')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Registrar refeição' }));
+    expect(client.logMealTemplate).toHaveBeenCalledWith(template.id, {
+      date: yesterday,
+      meal: 'snack',
+      ids: [expect.any(String)],
+    });
+  });
+
+  it('sem refeições salvas, o registro mostra só a busca', async () => {
+    await setup('/log/food');
+    expect(await screen.findByText(/Digite o nome para buscar/)).toBeOnTheScreen();
+    expect(screen.queryByText('Minhas refeições')).toBeNull();
   });
 });
 

@@ -255,6 +255,10 @@ export const messages = {
     logHint: 'Cada alimento vira um registro que você pode editar depois.',
     log: 'Registrar refeição',
     logged: 'Refeição registrada.',
+    savedTitle: 'Minhas refeições',
+    savedHint: 'Registre uma refeição salva de uma vez, ou busque um alimento acima.',
+    logSavedTitle: 'Registrar refeição',
+    itemLine: (name: string, quantity: string, unit: string) => `${name}: ${quantity} ${unit}`,
     saveFirst: 'Salve as mudanças antes de registrar.',
   },
   diary: {
@@ -324,7 +328,7 @@ export const messages = {
     noWorkouts: 'Nenhum treino registrado neste dia.',
     add: 'Registrar',
     addMenuTitle: 'O que você quer registrar?',
-    addFood: 'Alimento',
+    addFood: 'Alimento ou refeição salva',
     addWaterOption: 'Água',
     addWorkoutOption: 'Treino',
     workoutLabel: (exercises: string, minutes: string, kcal: string) =>

@@ -25,6 +25,7 @@ import { FormAlert } from '../auth/AuthLayout';
 import { errorMessage, zodFieldErrors, type FieldErrors } from '../auth/form';
 import { formatNumber, parseDecimal, toFieldText } from '../profile/format';
 import { useSession } from '../session/session';
+import { SavedMealsPicker } from '../meal-templates/SavedMealsPicker';
 import { DateNav } from './DateNav';
 import { diaryDateParam } from './dates';
 
@@ -152,9 +153,22 @@ export function FoodLogScreen() {
           />
         )}
         {loaded.status === 'pick' && (
-          <FoodPicker
-            onPick={(food) => setLoaded({ status: 'ready', basis: basisFromFood(food), log: null })}
-          />
+          <>
+            <FoodPicker
+              onPick={(food) =>
+                setLoaded({ status: 'ready', basis: basisFromFood(food), log: null })
+              }
+            />
+            {/* H10: o lanche de sempre direto do Início, sem ir até Alimentos. */}
+            <SavedMealsPicker
+              onPick={(template) =>
+                router.replace({
+                  pathname: '/log/meal',
+                  params: { id: template.id, date, ...(initialMeal ? { meal: initialMeal } : {}) },
+                })
+              }
+            />
+          </>
         )}
         {loaded.status === 'ready' && (
           <FoodLogForm
